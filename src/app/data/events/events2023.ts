@@ -52,7 +52,7 @@ export const events2023: MonthlyEvent[] = [
     time: '11:00 AM - 12:30 PM EST',
     type: 'Panel Discussion',
     description: 'To understand the sociocultural and academic aspects of the advisor-advisee relationship, and how an advisor can impact an advisee\'s scholarship and career success.',
-    posterUrl: 'figma:asset/bebd519f34e8822611e65ada3e7c34638b4c4ab4.png',
+    posterUrl: '',
     recordingUrl: '', // Add YouTube link if available
     recordingAvailable: false,
     panelists: [
@@ -80,7 +80,7 @@ export const events2023: MonthlyEvent[] = [
     time: '11:00 AM - 12:30 PM EST',
     type: 'Panel Discussion',
     description: 'Join us to talk about different approaches, institutional and student activism, to build an anti-caste campaign and how to include caste in the protected category list to the anti-discrimination policy.',
-    posterUrl: 'figma:asset/6f35869ff9b9b6c1e35e6f04cf1017c6350c0af3.png',
+    posterUrl: '',
     recordingUrl: '', // Add YouTube link if available
     recordingAvailable: false,
     panelists: [

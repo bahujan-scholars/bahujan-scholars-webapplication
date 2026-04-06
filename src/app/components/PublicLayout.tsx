@@ -8,8 +8,8 @@ import {
   Monitor,
 } from "lucide-react";
 import { useState } from "react";
-import logo from "figma:asset/7d4bd76afeba1276bb229b6ed42e5a390819013e.png";
-import youtubeLogo from "figma:asset/8e65746d901d3cada6dd6a1b7aaaa4294e669072.png";
+import logo from "@/assets/7d4bd76afeba1276bb229b6ed42e5a390819013e.png";
+import youtubeLogo from "@/assets/8e65746d901d3cada6dd6a1b7aaaa4294e669072.png";
 
 export function PublicLayout({
   children,

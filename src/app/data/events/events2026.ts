@@ -3,7 +3,7 @@
  */
 
 import { MonthlyEvent } from './events2023';
-import firstGenWebinar from 'figma:asset/6b4e0baa2714fd971cef22d9b92b6a3cd85dce96.png';
+import firstGenWebinar from '@/assets/6b4e0baa2714fd971cef22d9b92b6a3cd85dce96.png';
 
 export const events2026: MonthlyEvent[] = [
   // JANUARY 2026

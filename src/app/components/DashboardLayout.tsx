@@ -12,7 +12,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/app/components/ui/tooltip';
-import logo from 'figma:asset/7d4bd76afeba1276bb229b6ed42e5a390819013e.png';
+import logo from '@/assets/7d4bd76afeba1276bb229b6ed42e5a390819013e.png';
 
 export function DashboardLayout({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);

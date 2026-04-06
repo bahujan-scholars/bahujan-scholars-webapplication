@@ -24,14 +24,14 @@ import { ImageWithFallback } from "@/app/components/figma/ImageWithFallback";
 import { PublicLayout } from "@/app/components/PublicLayout";
 import { useState, useEffect } from "react";
 import { projectId, publicAnonKey } from "/utils/supabase/info";
-import collaborationImg from "figma:asset/c51121fbbb034e85eff9c23b3f0ca64cd17d5d07.png";
-import akanshaPhoto from "figma:asset/d0f1df8b999339271cc149276c625b3a3b5382f0.png";
-import pradyumnaPhoto from "figma:asset/4fc537a135fb2f9e9dcbecf50447aa07119af3aa.png";
-import shubhamPhoto from "figma:asset/deebc7d15e716daf9a5e241c4733546d18fc3c5c.png";
-import umeshPhoto from "figma:asset/e61cad354a0e531ba3b78cdf8eb30df99b3b7929.png";
-import tasnimPhoto from "figma:asset/0d2acf17ffb7b24dc4b664813d282b965378575a.png";
-import surajPhoto from "figma:asset/b0e6daa7dda4d0b97a5cf2d91cf90e7cd49327e6.png";
-import heroImage from "figma:asset/afa9854488f4c5b7cd0b56736c0e772747a12e3d.png";
+import collaborationImg from "@/assets/c51121fbbb034e85eff9c23b3f0ca64cd17d5d07.png";
+import akanshaPhoto from "@/assets/d0f1df8b999339271cc149276c625b3a3b5382f0.png";
+import pradyumnaPhoto from "@/assets/4fc537a135fb2f9e9dcbecf50447aa07119af3aa.png";
+import shubhamPhoto from "@/assets/deebc7d15e716daf9a5e241c4733546d18fc3c5c.png";
+import umeshPhoto from "@/assets/e61cad354a0e531ba3b78cdf8eb30df99b3b7929.png";
+import tasnimPhoto from "@/assets/0d2acf17ffb7b24dc4b664813d282b965378575a.png";
+import surajPhoto from "@/assets/b0e6daa7dda4d0b97a5cf2d91cf90e7cd49327e6.png";
+import heroImage from "@/assets/afa9854488f4c5b7cd0b56736c0e772747a12e3d.png";
 
 interface TestimonialVideo {
   id: string;

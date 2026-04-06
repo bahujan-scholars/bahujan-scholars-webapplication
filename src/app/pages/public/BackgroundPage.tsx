@@ -2,9 +2,9 @@ import { PublicLayout } from "@/app/components/PublicLayout";
 import { ChevronDown, ChevronUp, Users, GraduationCap, Globe, Award, Linkedin, Mail } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import bharatPhoto from "figma:asset/f646d88909e7e8970da72532ea654a15398886dc.png";
-import poojaPhoto from "figma:asset/9d54f596a945c213fea4e3e2e58767df23422d9b.png";
-import neelaveniPhoto from "figma:asset/a7a678e2585261cc40a84a97d5dafc02304f218a.png";
+import bharatPhoto from "@/assets/f646d88909e7e8970da72532ea654a15398886dc.png";
+import poojaPhoto from "@/assets/9d54f596a945c213fea4e3e2e58767df23422d9b.png";
+import neelaveniPhoto from "@/assets/a7a678e2585261cc40a84a97d5dafc02304f218a.png";
 
 interface TeamMember {
   name: string;
