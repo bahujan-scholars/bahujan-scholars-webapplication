@@ -1,0 +1,61 @@
+🎬 Fetching testimonial videos from: https://etavqyrrlfmhuftuhkfg.supabase.co/functions/v1/make-server/testimonial-videos
+code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:90  GET https://etavqyrrlfmhuftuhkfg.supabase.co/functions/v1/make-server/testimonial-videos 404 (Not Found)
+(anonymous) @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:90
+fetchVideos @ HomePage.tsx:41
+(anonymous) @ HomePage.tsx:68
+TN @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:37
+T8 @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:37
+T7 @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:37
+T6 @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:37
+T4 @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:37
+S1 @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:37
+SQ @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:37
+(anonymous) @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:37
+(anonymous) @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:65
+V @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:61
+B @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:61
+eo @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:61Understand this error
+etavqyrrlfmhuftuhkfg.supabase.co/functions/v1/make-server/testimonial-videos:1  Failed to load resource: the server responded with a status of 404 ()Understand this error
+testimonial-videos:1  Failed to load resource: the server responded with a status of 404 ()Understand this error
+code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:90 📡 Response status: 404
+code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:90 ⚠️ API endpoint not deployed yet - videos will appear after deployment
+code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:90 🎬 Fetching testimonial videos from: https://etavqyrrlfmhuftuhkfg.supabase.co/functions/v1/make-server/testimonial-videos
+code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:90  GET https://etavqyrrlfmhuftuhkfg.supabase.co/functions/v1/make-server/testimonial-videos 404 (Not Found)
+(anonymous) @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:90
+fetchVideos @ HomePage.tsx:41
+(anonymous) @ HomePage.tsx:68
+TN @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:37
+T8 @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:37
+T7 @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:37
+T6 @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:37
+T4 @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:37
+S1 @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:37
+SQ @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:37
+(anonymous) @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:37
+(anonymous) @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:65
+V @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:61
+B @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:61
+eo @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:61Understand this error
+testimonial-videos:1  Failed to load resource: the server responded with a status of 404 ()Understand this error
+code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:90 📡 Response status: 404
+code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:90 ⚠️ API endpoint not deployed yet - videos will appear after deployment
+code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:90 🎬 Fetching testimonial videos from: https://etavqyrrlfmhuftuhkfg.supabase.co/functions/v1/make-server/testimonial-videos
+code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:90  GET https://etavqyrrlfmhuftuhkfg.supabase.co/functions/v1/make-server/testimonial-videos 404 (Not Found)
+(anonymous) @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:90
+fetchVideos @ HomePage.tsx:41
+(anonymous) @ HomePage.tsx:68
+TN @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:37
+T8 @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:37
+T7 @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:37
+T6 @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:37
+T4 @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:37
+S1 @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:37
+SQ @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:37
+(anonymous) @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:37
+(anonymous) @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:65
+V @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:61
+B @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:61
+eo @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:61Understand this error
+testimonial-videos:1  Failed to load resource: the server responded with a status of 404 ()Understand this error
+code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:90 📡 Response status: 404
+code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:90 ⚠️ API endpoint not deployed yet - videos will appear after deployment

@@ -1,0 +1,158 @@
+import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { 
+  LayoutDashboard, Users, Upload, Settings, LogOut, Menu, X, Shield
+} from 'lucide-react';
+import { useState } from 'react';
+import { useAuth } from '@/app/contexts/AuthContext';
+import logo from 'figma:asset/7d4bd76afeba1276bb229b6ed42e5a390819013e.png';
+
+export function AdminLayout({ children }: { children: React.ReactNode }) {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const handleLogout = () => {
+    logout();
+    navigate('/');
+  };
+
+  const isActive = (path: string) => {
+    return location.pathname === path;
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50 flex">
+      {/* Fixed Left Sidebar */}
+      <aside className={`${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} md:translate-x-0 fixed md:static inset-y-0 left-0 z-50 w-72 bg-blue-900 text-white transition-transform duration-300 flex flex-col shadow-xl`}>
+        
+        {/* Brand Area */}
+        <div className="px-6 py-5 border-b border-blue-800">
+          <Link to="/admin" className="flex items-center gap-3 group">
+            <div className="w-12 h-12 bg-white rounded-lg flex items-center justify-center flex-shrink-0">
+              <img src={logo} alt="Bahujan Scholars Logo" className="w-8 h-8 object-contain" />
+            </div>
+            <div>
+              <p className="font-bold text-lg text-white group-hover:text-blue-200 transition-colors">
+                Bahujan Scholars
+              </p>
+              <p className="text-xs text-blue-300 font-medium">Admin Panel</p>
+            </div>
+          </Link>
+          <button 
+            onClick={() => setSidebarOpen(false)} 
+            className="md:hidden absolute top-5 right-4 hover:bg-blue-800 p-1.5 rounded transition-colors"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Navigation - Scrollable Content */}
+        <nav className="flex-1 px-4 py-6 space-y-1 overflow-y-auto">
+          
+          {/* Dashboard */}
+          <Link
+            to="/admin"
+            className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 ${
+              isActive('/admin')
+                ? 'bg-blue-800 text-white shadow-md'
+                : 'hover:bg-blue-800/50 text-blue-50 hover:text-white'
+            }`}
+          >
+            <LayoutDashboard className="w-5 h-5 flex-shrink-0" />
+            <span className="text-sm font-medium">Dashboard</span>
+          </Link>
+
+          {/* Divider */}
+          <div className="py-2">
+            <div className="border-t border-blue-800"></div>
+          </div>
+
+          {/* User Management */}
+          <Link
+            to="/admin/user-management"
+            className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 ${
+              isActive('/admin/user-management')
+                ? 'bg-blue-800 text-white shadow-md'
+                : 'hover:bg-blue-800/50 text-blue-50 hover:text-white'
+            }`}
+          >
+            <Users className="w-5 h-5 flex-shrink-0" />
+            <span className="text-sm font-medium">User Management</span>
+          </Link>
+
+          {/* Directory Management */}
+          <Link
+            to="/admin/directory-management"
+            className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 ${
+              isActive('/admin/directory-management')
+                ? 'bg-blue-800 text-white shadow-md'
+                : 'hover:bg-blue-800/50 text-blue-50 hover:text-white'
+            }`}
+          >
+            <Upload className="w-5 h-5 flex-shrink-0" />
+            <span className="text-sm font-medium">Directory Management</span>
+          </Link>
+
+          {/* Admin Controls */}
+          <Link
+            to="/admin/settings"
+            className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 ${
+              isActive('/admin/settings')
+                ? 'bg-blue-800 text-white shadow-md'
+                : 'hover:bg-blue-800/50 text-blue-50 hover:text-white'
+            }`}
+          >
+            <Shield className="w-5 h-5 flex-shrink-0" />
+            <span className="text-sm font-medium">Admin Controls</span>
+          </Link>
+        </nav>
+
+        {/* Footer Action - Fixed at Bottom */}
+        <div className="px-4 py-4 border-t border-blue-800">
+          <div className="px-4 py-3 bg-blue-800/50 rounded-lg mb-3">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 bg-blue-700 rounded-lg flex items-center justify-center font-bold text-sm">
+                {user?.name?.[0]?.toUpperCase() || 'A'}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-semibold text-white truncate">
+                  {user?.name || 'Admin User'}
+                </p>
+                <p className="text-xs text-blue-300">Administrator</p>
+              </div>
+            </div>
+          </div>
+          
+          <button
+            onClick={handleLogout}
+            className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-red-600 w-full text-left transition-all duration-200 bg-red-700/20 border border-red-700/30 group"
+          >
+            <LogOut className="w-5 h-5 text-red-300 group-hover:text-white transition-colors" />
+            <span className="text-sm font-medium text-red-100 group-hover:text-white transition-colors">
+              Logout
+            </span>
+          </button>
+        </div>
+      </aside>
+
+      {/* Main Content Area */}
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* Top bar - Mobile Menu Toggle */}
+        <header className="bg-white border-b border-gray-200 px-6 py-4 md:hidden">
+          <button 
+            onClick={() => setSidebarOpen(true)} 
+            className="hover:bg-gray-100 p-2 rounded-lg transition-colors"
+          >
+            <Menu className="w-6 h-6" />
+          </button>
+        </header>
+
+        {/* Page Content */}
+        <main className="flex-1 p-6 overflow-y-auto bg-gray-50">
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}

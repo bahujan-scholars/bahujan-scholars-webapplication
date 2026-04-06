@@ -1,0 +1,567 @@
+11
+❌ [Supabase] Error while deploying: XHR for "/api/integrations/supabase/ojLnxaEFPwdl8zAhsA3VJq/edge_functions/make-server/deploy" failed with status 403
+[vite] hot updated: /src/app/pages/public/EventsPage.tsx
+[vite] hot updated: /src/styles/index.css
+4:37:35 PM [vite] (client) hmr update /src/app/pages/public/EventsPage.tsx, /src/styles/index.css
+📸 Event posters loaded: {
+  "2023": {
+    "December 2023": [
+      {
+        "id": "18lDNGp83q1lKPOHSKXNl6hRu3UYLG9UV",
+        "name": "Advisor-advisee Dynamics.jpg",
+        "imageUrl": "https://drive.google.com/uc?export=view&id=18lDNGp83q1lKPOHSKXNl6hRu3UYLG9UV",
+        "thumbnailUrl": "https://drive.google.com/thumbnail?id=18lDNGp83q1lKPOHSKXNl6hRu3UYLG9UV&sz=w400",
+        "downloadUrl": "https://drive.google.com/uc?export=download&id=18lDNGp83q1lKPOHSKXNl6hRu3UYLG9UV",
+        "createdAt": "2026-01-21T20:51:29.377Z",
+        "year": "2023",
+        "month": "December 2023"
+      }
+    ],
+    "November 2023": [
+      {
+        "id": "1K0Ye1h1-DD3SwtMun0rS0GsONyegCio0",
+        "name": "Anti-Caste Campaign Event.png",
+        "imageUrl": "https://drive.google.com/uc?export=view&id=1K0Ye1h1-DD3SwtMun0rS0GsONyegCio0",
+        "thumbnailUrl": "https://drive.google.com/thumbnail?id=1K0Ye1h1-DD3SwtMun0rS0GsONyegCio0&sz=w400",
+        "downloadUrl": "https://drive.google.com/uc?export=download&id=1K0Ye1h1-DD3SwtMun0rS0GsONyegCio0",
+        "createdAt": "2026-01-21T20:52:08.563Z",
+        "year": "2023",
+        "month": "November 2023"
+      },
+      {
+        "id": "1uMip6yJ8B3r-af6ih66J1gQr_DAYqLG5",
+        "name": "Dissertation to Book Poster.jpg",
+        "imageUrl": "https://drive.google.com/uc?export=view&id=1uMip6yJ8B3r-af6ih66J1gQr_DAYqLG5",
+        "thumbnailUrl": "https://drive.google.com/thumbnail?id=1uMip6yJ8B3r-af6ih66J1gQr_DAYqLG5&sz=w400",
+        "downloadUrl": "https://drive.google.com/uc?export=download&id=1uMip6yJ8B3r-af6ih66J1gQr_DAYqLG5",
+        "createdAt": "2026-01-21T20:51:28.967Z",
+        "year": "2023",
+        "month": "November 2023"
+      }
+    ]
+  },
+  "2024": {
+    "April 2024": [
+      {
+        "id": "1_8fxX9Ek7aeokGSHmwb_w4w0diHLDTp_",
+        "name": "Fulbright Fellowship_Poster.jpg",
+        "imageUrl": "https://drive.google.com/uc?export=view&id=1_8fxX9Ek7aeokGSHmwb_w4w0diHLDTp_",
+        "thumbnailUrl": "https://drive.google.com/thumbnail?id=1_8fxX9Ek7aeokGSHmwb_w4w0diHLDTp_&sz=w400",
+        "downloadUrl": "https://drive.google.com/uc?export=download&id=1_8fxX9Ek7aeokGSHmwb_w4w0diHLDTp_",
+        "createdAt": "2026-01-21T20:51:23.892Z",
+        "year": "2024",
+        "month": "April 2024"
+      }
+    ],
+    "August 2024": [
+      {
+        "id": "1tIjWFIl3QN4DM8mQaPA4cbibOyF_ep3I",
+        "name": "Graduate Program Application Series-3.jpg",
+        "imageUrl": "https://drive.google.com/uc?export=view&id=1tIjWFIl3QN4DM8mQaPA4cbibOyF_ep3I",
+        "thumbnailUrl": "https://drive.google.com/thumbnail?id=1tIjWFIl3QN4DM8mQaPA4cbibOyF_ep3I&sz=w400",
+        "downloadUrl": "https://drive.google.com/uc?export=download&id=1tIjWFIl3QN4DM8mQaPA4cbibOyF_ep3I",
+        "createdAt": "2026-01-21T20:51:26.446Z",
+        "year": "2024",
+        "month": "August 2024"
+      }
+    ],
+    "February 2024": [
+      {
+        "id": "1kAPTD3woHnfXaN7Hxko2uo7hFyTiZ8s2",
+        "name": "Anti-caste Research Agenda and Future Direction.png",
+        "imageUrl": "https://drive.google.com/uc?export=view&id=1kAPTD3woHnfXaN7Hxko2uo7hFyTiZ8s2",
+        "thumbnailUrl": "https://drive.google.com/thumbnail?id=1kAPTD3woHnfXaN7Hxko2uo7hFyTiZ8s2&sz=w400",
+        "downloadUrl": "https://drive.google.com/uc?export=download&id=1kAPTD3woHnfXaN7Hxko2uo7hFyTiZ8s2",
+        "createdAt": "2026-01-21T20:51:47.003Z",
+        "year": "2024",
+        "month": "February 2024"
+      },
+      {
+        "id": "1Nch9FtfT8xim7wnQ0LSb7VZVrA_tmV63",
+        "name": "Murli phot.png",
+        "imageUrl": "https://drive.google.com/uc?export=view&id=1Nch9FtfT8xim7wnQ0LSb7VZVrA_tmV63",
+        "thumbnailUrl": "https://drive.google.com/thumbnail?id=1Nch9FtfT8xim7wnQ0LSb7VZVrA_tmV63&sz=w400",
+        "downloadUrl": "https://drive.google.com/uc?export=download&id=1Nch9FtfT8xim7wnQ0LSb7VZVrA_tmV63",
+        "createdAt": "2026-01-21T20:51:22.926Z",
+        "year": "2024",
+        "month": "February 2024"
+      }
+    ],
+    "January 2024": [
+      {
+        "id": "1ECAtvkk3FnmBVcm8tZdaQWrqJCB1BPy6",
+        "name": "Poster_Academic in Anti-caste Activism.jpg",
+        "imageUrl": "https://drive.google.com/uc?export=view&id=1ECAtvkk3FnmBVcm8tZdaQWrqJCB1BPy6",
+        "thumbnailUrl": "https://drive.google.com/thumbnail?id=1ECAtvkk3FnmBVcm8tZdaQWrqJCB1BPy6&sz=w400",
+        "downloadUrl": "https://drive.google.com/uc?export=download&id=1ECAtvkk3FnmBVcm8tZdaQWrqJCB1BPy6",
+        "createdAt": "2026-01-21T20:51:22.323Z",
+        "year": "2024",
+        "month": "January 2024"
+      }
+    ],
+    "July 2024": [
+      {
+        "id": "1RgjF0NC0DHkByQdb2gXBR660CpjO4u-_",
+        "name": "Graduate program application series-2.jpeg",
+        "imageUrl": "https://drive.google.com/uc?export=view&id=1RgjF0NC0DHkByQdb2gXBR660CpjO4u-_",
+        "thumbnailUrl": "https://drive.google.com/thumbnail?id=1RgjF0NC0DHkByQdb2gXBR660CpjO4u-_&sz=w400",
+        "downloadUrl": "https://drive.google.com/uc?export=download&id=1RgjF0NC0DHkByQdb2gXBR660CpjO4u-_",
+        "createdAt": "2026-01-21T20:51:22.166Z",
+        "year": "2024",
+        "month": "July 2024"
+      }
+    ],
+    "Jun 2024": [
+      {
+        "id": "1LmYOv-BIpNYBvSHkokekz5gReWqvcNIs",
+        "name": "Graduate Program Application Series-1.jpg",
+        "imageUrl": "https://drive.google.com/uc?export=view&id=1LmYOv-BIpNYBvSHkokekz5gReWqvcNIs",
+        "thumbnailUrl": "https://drive.google.com/thumbnail?id=1LmYOv-BIpNYBvSHkokekz5gReWqvcNIs&sz=w400",
+        "downloadUrl": "https://drive.google.com/uc?export=download&id=1LmYOv-BIpNYBvSHkokekz5gReWqvcNIs",
+        "createdAt": "2026-01-21T20:51:23.969Z",
+        "year": "2024",
+        "month": "Jun 2024"
+      }
+    ],
+    "March 2024": [
+      {
+        "id": "1clM917eEgJFNuybId3DGFAv744C3Bbmf",
+        "name": "Poster-3.24.24.jpg",
+        "imageUrl": "https://drive.google.com/uc?export=view&id=1clM917eEgJFNuybId3DGFAv744C3Bbmf",
+        "thumbnailUrl": "https://drive.google.com/thumbnail?id=1clM917eEgJFNuybId3DGFAv744C3Bbmf&sz=w400",
+        "downloadUrl": "https://drive.google.com/uc?export=download&id=1clM917eEgJFNuybId3DGFAv744C3Bbmf",
+        "createdAt": "2026-01-21T20:51:22.432Z",
+        "year": "2024",
+        "month": "March 2024"
+      }
+    ],
+    "May 2024": [
+      {
+        "id": "1an22RjJ1XspANLjjHNWnLGoM944bvquQ",
+        "name": "Fulbright-2_ May 2024.jpg",
+        "imageUrl": "https://drive.google.com/uc?export=view&id=1an22RjJ1XspANLjjHNWnLGoM944bvquQ",
+        "thumbnailUrl": "https://drive.google.com/thumbnail?id=1an22RjJ1XspANLjjHNWnLGoM944bvquQ&sz=w400",
+        "downloadUrl": "https://drive.google.com/uc?export=download&id=1an22RjJ1XspANLjjHNWnLGoM944bvquQ",
+        "createdAt": "2026-01-21T20:51:22.135Z",
+        "year": "2024",
+        "month": "May 2024"
+      }
+    ],
+    "November 2024": [
+      {
+        "id": "1sd4JoU_DyeBzVTkdd91vzFWhP9RgMTif",
+        "name": "Significance of Postdoc.jpg",
+        "imageUrl": "https://drive.google.com/uc?export=view&id=1sd4JoU_DyeBzVTkdd91vzFWhP9RgMTif",
+        "thumbnailUrl": "https://drive.google.com/thumbnail?id=1sd4JoU_DyeBzVTkdd91vzFWhP9RgMTif&sz=w400",
+        "downloadUrl": "https://drive.google.com/uc?export=download&id=1sd4JoU_DyeBzVTkdd91vzFWhP9RgMTif",
+        "createdAt": "2026-01-21T20:51:22.648Z",
+        "year": "2024",
+        "month": "November 2024"
+      }
+    ],
+    "October 2024": [
+      {
+        "id": "1WNZtEoA4PuoMxL1B8VKEVCcd7odZeTQ7",
+        "name": "Bloomsbury Book Orientation-October 2024.jpg",
+        "imageUrl": "https://drive.google.com/uc?export=view&id=1WNZtEoA4PuoMxL1B8VKEVCcd7odZeTQ7",
+        "thumbnailUrl": "https://drive.google.com/thumbnail?id=1WNZtEoA4PuoMxL1B8VKEVCcd7odZeTQ7&sz=w400",
+        "downloadUrl": "https://drive.google.com/uc?export=download&id=1WNZtEoA4PuoMxL1B8VKEVCcd7odZeTQ7",
+        "createdAt": "2026-01-21T20:51:22.878Z",
+        "year": "2024",
+        "month": "October 2024"
+      }
+    ],
+    "September 2024": [
+      {
+        "id": "12G1Ow8DE4tk9fDQ0q9rQgO2LUcDDnazR",
+        "name": "Graduate Program Application Series-4.jpg",
+        "imageUrl": "https://drive.google.com/uc?export=view&id=12G1Ow8DE4tk9fDQ0q9rQgO2LUcDDnazR",
+        "thumbnailUrl": "https://drive.google.com/thumbnail?id=12G1Ow8DE4tk9fDQ0q9rQgO2LUcDDnazR&sz=w400",
+        "downloadUrl": "https://drive.google.com/uc?export=download&id=12G1Ow8DE4tk9fDQ0q9rQgO2LUcDDnazR",
+        "createdAt": "2026-01-21T20:51:22.332Z",
+        "year": "2024",
+        "month": "September 2024"
+      }
+    ]
+  },
+  "2025": {
+    "April 2025": [
+      {
+        "id": "1k-xClqTf6Bu-d0laWHpPaGDeCDCwgFnp",
+        "name": "Poster-April 2025.jpeg",
+        "imageUrl": "https://drive.google.com/uc?export=view&id=1k-xClqTf6Bu-d0laWHpPaGDeCDCwgFnp",
+        "thumbnailUrl": "https://drive.google.com/thumbnail?id=1k-xClqTf6Bu-d0laWHpPaGDeCDCwgFnp&sz=w400",
+        "downloadUrl": "https://drive.google.com/uc?export=download&id=1k-xClqTf6Bu-d0laWHpPaGDeCDCwgFnp",
+        "createdAt": "2026-01-21T20:51:29.020Z",
+        "year": "2025",
+        "month": "April 2025"
+      }
+    ],
+    "August 2025": [
+      {
+        "id": "1pht-wiUm8bua1Dd22QiNbqOcuUeWpHlu",
+        "name": "Workshop Poster-August 2025.jpg",
+        "imageUrl": "https://drive.google.com/uc?export=view&id=1pht-wiUm8bua1Dd22QiNbqOcuUeWpHlu",
+        "thumbnailUrl": "https://drive.google.com/thumbnail?id=1pht-wiUm8bua1Dd22QiNbqOcuUeWpHlu&sz=w400",
+        "downloadUrl": "https://drive.google.com/uc?export=download&id=1pht-wiUm8bua1Dd22QiNbqOcuUeWpHlu",
+        "createdAt": "2026-01-21T20:51:27.881Z",
+        "year": "2025",
+        "month": "August 2025"
+      }
+    ],
+    "December 2025": [
+      {
+        "id": "1Uec7ru2475tvlRe7w42UKB8kXQR484ND",
+        "name": "December-2025.jpg",
+        "imageUrl": "https://drive.google.com/uc?export=view&id=1Uec7ru2475tvlRe7w42UKB8kXQR484ND",
+        "thumbnailUrl": "https://drive.google.com/thumbnail?id=1Uec7ru2475tvlRe7w42UKB8kXQR484ND&sz=w400",
+        "downloadUrl": "https://drive.google.com/uc?export=download&id=1Uec7ru2475tvlRe7w42UKB8kXQR484ND",
+        "createdAt": "2026-01-21T20:51:27.927Z",
+        "year": "2025",
+        "month": "December 2025"
+      }
+    ],
+    "February 2025": [
+      {
+        "id": "1hVdWJV9pWJaMgRFMrSOmCiWcuJQTeYjN",
+        "name": "What is Book Publishing.jpg",
+        "imageUrl": "https://drive.google.com/uc?export=view&id=1hVdWJV9pWJaMgRFMrSOmCiWcuJQTeYjN",
+        "thumbnailUrl": "https://drive.google.com/thumbnail?id=1hVdWJV9pWJaMgRFMrSOmCiWcuJQTeYjN&sz=w400",
+        "downloadUrl": "https://drive.google.com/uc?export=download&id=1hVdWJV9pWJaMgRFMrSOmCiWcuJQTeYjN",
+        "createdAt": "2026-01-21T20:51:27.762Z",
+        "year": "2025",
+        "month": "February 2025"
+      }
+    ],
+    "January 2025": [
+      {
+        "id": "1KwnBwp8N53pMNjXuIRSeXRGoIdbyjdZH",
+        "name": "Bahujan Scholars Event_Jan 2025.jpg",
+        "imageUrl": "https://drive.google.com/uc?export=view&id=1KwnBwp8N53pMNjXuIRSeXRGoIdbyjdZH",
+        "thumbnailUrl": "https://drive.google.com/thumbnail?id=1KwnBwp8N53pMNjXuIRSeXRGoIdbyjdZH&sz=w400",
+        "downloadUrl": "https://drive.google.com/uc?export=download&id=1KwnBwp8N53pMNjXuIRSeXRGoIdbyjdZH",
+        "createdAt": "2026-01-21T20:51:26.301Z",
+        "year": "2025",
+        "month": "January 2025"
+      },
+      {
+        "id": "13DRgV46Sk5a_j6DarxK_epewdixl9QRA",
+        "name": "Dissertation to Book Poster.jpg",
+        "imageUrl": "https://drive.google.com/uc?export=view&id=13DRgV46Sk5a_j6DarxK_epewdixl9QRA",
+        "thumbnailUrl": "https://drive.google.com/thumbnail?id=13DRgV46Sk5a_j6DarxK_epewdixl9QRA&sz=w400",
+        "downloadUrl": "https://drive.google.com/uc?export=download&id=13DRgV46Sk5a_j6DarxK_epewdixl9QRA",
+        "createdAt": "2026-01-21T20:51:25.989Z",
+        "year": "2025",
+        "month": "January 2025"
+      },
+      {
+        "id": "1MbMHuY6NEvqZIPg8E8kzqet9B4nG0V6g",
+        "name": "Screenshot 2025-01-19 at 10.41.20 AM.png",
+        "imageUrl": "https://drive.google.com/uc?export=view&id=1MbMHuY6NEvqZIPg8E8kzqet9B4nG0V6g",
+        "thumbnailUrl": "https://drive.google.com/thumbnail?id=1MbMHuY6NEvqZIPg8E8kzqet9B4nG0V6g&sz=w400",
+        "downloadUrl": "https://drive.google.com/uc?export=download&id=1MbMHuY6NEvqZIPg8E8kzqet9B4nG0V6g",
+        "createdAt": "2026-01-21T20:52:03.081Z",
+        "year": "2025",
+        "month": "January 2025"
+      },
+      {
+        "id": "1lSMEsaMVdabyXyqyJ6TCLAQbPqGsURGk",
+        "name": "Screenshot 2025-01-19 at 10.57.25 AM.png",
+        "imageUrl": "https://drive.google.com/uc?export=view&id=1lSMEsaMVdabyXyqyJ6TCLAQbPqGsURGk",
+        "thumbnailUrl": "https://drive.google.com/thumbnail?id=1lSMEsaMVdabyXyqyJ6TCLAQbPqGsURGk&sz=w400",
+        "downloadUrl": "https://drive.google.com/uc?export=download&id=1lSMEsaMVdabyXyqyJ6TCLAQbPqGsURGk",
+        "createdAt": "2026-01-21T20:52:05.982Z",
+        "year": "2025",
+        "month": "January 2025"
+      }
+    ],
+    "July 2025": [
+      {
+        "id": "1qx2Gbqj-DrmXhvjGbGbCcS6_q3PMebZV",
+        "name": "Shifting Ground in US academia-July 2025.jpg",
+        "imageUrl": "https://drive.google.com/uc?export=view&id=1qx2Gbqj-DrmXhvjGbGbCcS6_q3PMebZV",
+        "thumbnailUrl": "https://drive.google.com/thumbnail?id=1qx2Gbqj-DrmXhvjGbGbCcS6_q3PMebZV&sz=w400",
+        "downloadUrl": "https://drive.google.com/uc?export=download&id=1qx2Gbqj-DrmXhvjGbGbCcS6_q3PMebZV",
+        "createdAt": "2026-01-21T20:51:25.804Z",
+        "year": "2025",
+        "month": "July 2025"
+      }
+    ],
+    "June 2025": [
+      {
+        "id": "1Z4WcBd2vs9DxU5AaT_i7qcA8ooBHPoEg",
+        "name": "Workshop Poster.jpg",
+        "imageUrl": "https://drive.google.com/uc?export=view&id=1Z4WcBd2vs9DxU5AaT_i7qcA8ooBHPoEg",
+        "thumbnailUrl": "https://drive.google.com/thumbnail?id=1Z4WcBd2vs9DxU5AaT_i7qcA8ooBHPoEg&sz=w400",
+        "downloadUrl": "https://drive.google.com/uc?export=download&id=1Z4WcBd2vs9DxU5AaT_i7qcA8ooBHPoEg",
+        "createdAt": "2026-01-21T20:51:29.798Z",
+        "year": "2025",
+        "month": "June 2025"
+      }
+    ],
+    "March 2025": [
+      {
+        "id": "1N33EI2F7HBPoPsknEuudeoTpynL_aRAS",
+        "name": "March-2025.jpeg",
+        "imageUrl": "https://drive.google.com/uc?export=view&id=1N33EI2F7HBPoPsknEuudeoTpynL_aRAS",
+        "thumbnailUrl": "https://drive.google.com/thumbnail?id=1N33EI2F7HBPoPsknEuudeoTpynL_aRAS&sz=w400",
+        "downloadUrl": "https://drive.google.com/uc?export=download&id=1N33EI2F7HBPoPsknEuudeoTpynL_aRAS",
+        "createdAt": "2026-01-21T20:51:27.471Z",
+        "year": "2025",
+        "month": "March 2025"
+      }
+    ],
+    "May 2025": [
+      {
+        "id": "11EiPG0jAuWTqqb04w7SSxTMbwsW7DTB5",
+        "name": "Poster-May 2025.jpg",
+        "imageUrl": "https://drive.google.com/uc?export=view&id=11EiPG0jAuWTqqb04w7SSxTMbwsW7DTB5",
+        "thumbnailUrl": "https://drive.google.com/thumbnail?id=11EiPG0jAuWTqqb04w7SSxTMbwsW7DTB5&sz=w400",
+        "downloadUrl": "https://drive.google.com/uc?export=download&id=11EiPG0jAuWTqqb04w7SSxTMbwsW7DTB5",
+        "createdAt": "2026-01-21T20:51:24.358Z",
+        "year": "2025",
+        "month": "May 2025"
+      }
+    ],
+    "November 2025": [
+      {
+        "id": "1YH7MtJfY30RhFELjoz96HLfHxGcc7mTT",
+        "name": "November-2025-2.jpg",
+        "imageUrl": "https://drive.google.com/uc?export=view&id=1YH7MtJfY30RhFELjoz96HLfHxGcc7mTT",
+        "thumbnailUrl": "https://drive.google.com/thumbnail?id=1YH7MtJfY30RhFELjoz96HLfHxGcc7mTT&sz=w400",
+        "downloadUrl": "https://drive.google.com/uc?export=download&id=1YH7MtJfY30RhFELjoz96HLfHxGcc7mTT",
+        "createdAt": "2026-01-21T20:51:26.848Z",
+        "year": "2025",
+        "month": "November 2025"
+      }
+    ],
+    "October 2025": [
+      {
+        "id": "1yfTwFfl6-osHD6-gso7XPXHuAtxdct0P",
+        "name": "October-2025.jpg",
+        "imageUrl": "https://drive.google.com/uc?export=view&id=1yfTwFfl6-osHD6-gso7XPXHuAtxdct0P",
+        "thumbnailUrl": "https://drive.google.com/thumbnail?id=1yfTwFfl6-osHD6-gso7XPXHuAtxdct0P&sz=w400",
+        "downloadUrl": "https://drive.google.com/uc?export=download&id=1yfTwFfl6-osHD6-gso7XPXHuAtxdct0P",
+        "createdAt": "2026-01-21T20:51:29.209Z",
+        "year": "2025",
+        "month": "October 2025"
+      }
+    ],
+    "September 2025": [
+      {
+        "id": "1xezEqyiky-F6s8XH8JkD5nOTtwTbfDLU",
+        "name": "September 2025.jpg",
+        "imageUrl": "https://drive.google.com/uc?export=view&id=1xezEqyiky-F6s8XH8JkD5nOTtwTbfDLU",
+        "thumbnailUrl": "https://drive.google.com/thumbnail?id=1xezEqyiky-F6s8XH8JkD5nOTtwTbfDLU&sz=w400",
+        "downloadUrl": "https://drive.google.com/uc?export=download&id=1xezEqyiky-F6s8XH8JkD5nOTtwTbfDLU",
+        "createdAt": "2026-01-21T20:51:25.745Z",
+        "year": "2025",
+        "month": "September 2025"
+      }
+    ]
+  },
+  "2026": {
+    "January 2026": [
+      {
+        "id": "1dJR8lIa8vTzdP2WBadTKGNcCzDpIzddo",
+        "name": "Workshop Poster (2).jpg",
+        "imageUrl": "https://drive.google.com/uc?export=view&id=1dJR8lIa8vTzdP2WBadTKGNcCzDpIzddo",
+        "thumbnailUrl": "https://drive.google.com/thumbnail?id=1dJR8lIa8vTzdP2WBadTKGNcCzDpIzddo&sz=w400",
+        "downloadUrl": "https://drive.google.com/uc?export=download&id=1dJR8lIa8vTzdP2WBadTKGNcCzDpIzddo",
+        "createdAt": "2026-01-21T20:51:24.973Z",
+        "year": "2026",
+        "month": "January 2026"
+      }
+    ]
+  }
+}
+📸 Posters for 2025: {
+  "April 2025": [
+    {
+      "id": "1k-xClqTf6Bu-d0laWHpPaGDeCDCwgFnp",
+      "name": "Poster-April 2025.jpeg",
+      "imageUrl": "https://drive.google.com/uc?export=view&id=1k-xClqTf6Bu-d0laWHpPaGDeCDCwgFnp",
+      "thumbnailUrl": "https://drive.google.com/thumbnail?id=1k-xClqTf6Bu-d0laWHpPaGDeCDCwgFnp&sz=w400",
+      "downloadUrl": "https://drive.google.com/uc?export=download&id=1k-xClqTf6Bu-d0laWHpPaGDeCDCwgFnp",
+      "createdAt": "2026-01-21T20:51:29.020Z",
+      "year": "2025",
+      "month": "April 2025"
+    }
+  ],
+  "August 2025": [
+    {
+      "id": "1pht-wiUm8bua1Dd22QiNbqOcuUeWpHlu",
+      "name": "Workshop Poster-August 2025.jpg",
+      "imageUrl": "https://drive.google.com/uc?export=view&id=1pht-wiUm8bua1Dd22QiNbqOcuUeWpHlu",
+      "thumbnailUrl": "https://drive.google.com/thumbnail?id=1pht-wiUm8bua1Dd22QiNbqOcuUeWpHlu&sz=w400",
+      "downloadUrl": "https://drive.google.com/uc?export=download&id=1pht-wiUm8bua1Dd22QiNbqOcuUeWpHlu",
+      "createdAt": "2026-01-21T20:51:27.881Z",
+      "year": "2025",
+      "month": "August 2025"
+    }
+  ],
+  "December 2025": [
+    {
+      "id": "1Uec7ru2475tvlRe7w42UKB8kXQR484ND",
+      "name": "December-2025.jpg",
+      "imageUrl": "https://drive.google.com/uc?export=view&id=1Uec7ru2475tvlRe7w42UKB8kXQR484ND",
+      "thumbnailUrl": "https://drive.google.com/thumbnail?id=1Uec7ru2475tvlRe7w42UKB8kXQR484ND&sz=w400",
+      "downloadUrl": "https://drive.google.com/uc?export=download&id=1Uec7ru2475tvlRe7w42UKB8kXQR484ND",
+      "createdAt": "2026-01-21T20:51:27.927Z",
+      "year": "2025",
+      "month": "December 2025"
+    }
+  ],
+  "February 2025": [
+    {
+      "id": "1hVdWJV9pWJaMgRFMrSOmCiWcuJQTeYjN",
+      "name": "What is Book Publishing.jpg",
+      "imageUrl": "https://drive.google.com/uc?export=view&id=1hVdWJV9pWJaMgRFMrSOmCiWcuJQTeYjN",
+      "thumbnailUrl": "https://drive.google.com/thumbnail?id=1hVdWJV9pWJaMgRFMrSOmCiWcuJQTeYjN&sz=w400",
+      "downloadUrl": "https://drive.google.com/uc?export=download&id=1hVdWJV9pWJaMgRFMrSOmCiWcuJQTeYjN",
+      "createdAt": "2026-01-21T20:51:27.762Z",
+      "year": "2025",
+      "month": "February 2025"
+    }
+  ],
+  "January 2025": [
+    {
+      "id": "1KwnBwp8N53pMNjXuIRSeXRGoIdbyjdZH",
+      "name": "Bahujan Scholars Event_Jan 2025.jpg",
+      "imageUrl": "https://drive.google.com/uc?export=view&id=1KwnBwp8N53pMNjXuIRSeXRGoIdbyjdZH",
+      "thumbnailUrl": "https://drive.google.com/thumbnail?id=1KwnBwp8N53pMNjXuIRSeXRGoIdbyjdZH&sz=w400",
+      "downloadUrl": "https://drive.google.com/uc?export=download&id=1KwnBwp8N53pMNjXuIRSeXRGoIdbyjdZH",
+      "createdAt": "2026-01-21T20:51:26.301Z",
+      "year": "2025",
+      "month": "January 2025"
+    },
+    {
+      "id": "13DRgV46Sk5a_j6DarxK_epewdixl9QRA",
+      "name": "Dissertation to Book Poster.jpg",
+      "imageUrl": "https://drive.google.com/uc?export=view&id=13DRgV46Sk5a_j6DarxK_epewdixl9QRA",
+      "thumbnailUrl": "https://drive.google.com/thumbnail?id=13DRgV46Sk5a_j6DarxK_epewdixl9QRA&sz=w400",
+      "downloadUrl": "https://drive.google.com/uc?export=download&id=13DRgV46Sk5a_j6DarxK_epewdixl9QRA",
+      "createdAt": "2026-01-21T20:51:25.989Z",
+      "year": "2025",
+      "month": "January 2025"
+    },
+    {
+      "id": "1MbMHuY6NEvqZIPg8E8kzqet9B4nG0V6g",
+      "name": "Screenshot 2025-01-19 at 10.41.20 AM.png",
+      "imageUrl": "https://drive.google.com/uc?export=view&id=1MbMHuY6NEvqZIPg8E8kzqet9B4nG0V6g",
+      "thumbnailUrl": "https://drive.google.com/thumbnail?id=1MbMHuY6NEvqZIPg8E8kzqet9B4nG0V6g&sz=w400",
+      "downloadUrl": "https://drive.google.com/uc?export=download&id=1MbMHuY6NEvqZIPg8E8kzqet9B4nG0V6g",
+      "createdAt": "2026-01-21T20:52:03.081Z",
+      "year": "2025",
+      "month": "January 2025"
+    },
+    {
+      "id": "1lSMEsaMVdabyXyqyJ6TCLAQbPqGsURGk",
+      "name": "Screenshot 2025-01-19 at 10.57.25 AM.png",
+      "imageUrl": "https://drive.google.com/uc?export=view&id=1lSMEsaMVdabyXyqyJ6TCLAQbPqGsURGk",
+      "thumbnailUrl": "https://drive.google.com/thumbnail?id=1lSMEsaMVdabyXyqyJ6TCLAQbPqGsURGk&sz=w400",
+      "downloadUrl": "https://drive.google.com/uc?export=download&id=1lSMEsaMVdabyXyqyJ6TCLAQbPqGsURGk",
+      "createdAt": "2026-01-21T20:52:05.982Z",
+      "year": "2025",
+      "month": "January 2025"
+    }
+  ],
+  "July 2025": [
+    {
+      "id": "1qx2Gbqj-DrmXhvjGbGbCcS6_q3PMebZV",
+      "name": "Shifting Ground in US academia-July 2025.jpg",
+      "imageUrl": "https://drive.google.com/uc?export=view&id=1qx2Gbqj-DrmXhvjGbGbCcS6_q3PMebZV",
+      "thumbnailUrl": "https://drive.google.com/thumbnail?id=1qx2Gbqj-DrmXhvjGbGbCcS6_q3PMebZV&sz=w400",
+      "downloadUrl": "https://drive.google.com/uc?export=download&id=1qx2Gbqj-DrmXhvjGbGbCcS6_q3PMebZV",
+      "createdAt": "2026-01-21T20:51:25.804Z",
+      "year": "2025",
+      "month": "July 2025"
+    }
+  ],
+  "June 2025": [
+    {
+      "id": "1Z4WcBd2vs9DxU5AaT_i7qcA8ooBHPoEg",
+      "name": "Workshop Poster.jpg",
+      "imageUrl": "https://drive.google.com/uc?export=view&id=1Z4WcBd2vs9DxU5AaT_i7qcA8ooBHPoEg",
+      "thumbnailUrl": "https://drive.google.com/thumbnail?id=1Z4WcBd2vs9DxU5AaT_i7qcA8ooBHPoEg&sz=w400",
+      "downloadUrl": "https://drive.google.com/uc?export=download&id=1Z4WcBd2vs9DxU5AaT_i7qcA8ooBHPoEg",
+      "createdAt": "2026-01-21T20:51:29.798Z",
+      "year": "2025",
+      "month": "June 2025"
+    }
+  ],
+  "March 2025": [
+    {
+      "id": "1N33EI2F7HBPoPsknEuudeoTpynL_aRAS",
+      "name": "March-2025.jpeg",
+      "imageUrl": "https://drive.google.com/uc?export=view&id=1N33EI2F7HBPoPsknEuudeoTpynL_aRAS",
+      "thumbnailUrl": "https://drive.google.com/thumbnail?id=1N33EI2F7HBPoPsknEuudeoTpynL_aRAS&sz=w400",
+      "downloadUrl": "https://drive.google.com/uc?export=download&id=1N33EI2F7HBPoPsknEuudeoTpynL_aRAS",
+      "createdAt": "2026-01-21T20:51:27.471Z",
+      "year": "2025",
+      "month": "March 2025"
+    }
+  ],
+  "May 2025": [
+    {
+      "id": "11EiPG0jAuWTqqb04w7SSxTMbwsW7DTB5",
+      "name": "Poster-May 2025.jpg",
+      "imageUrl": "https://drive.google.com/uc?export=view&id=11EiPG0jAuWTqqb04w7SSxTMbwsW7DTB5",
+      "thumbnailUrl": "https://drive.google.com/thumbnail?id=11EiPG0jAuWTqqb04w7SSxTMbwsW7DTB5&sz=w400",
+      "downloadUrl": "https://drive.google.com/uc?export=download&id=11EiPG0jAuWTqqb04w7SSxTMbwsW7DTB5",
+      "createdAt": "2026-01-21T20:51:24.358Z",
+      "year": "2025",
+      "month": "May 2025"
+    }
+  ],
+  "November 2025": [
+    {
+      "id": "1YH7MtJfY30RhFELjoz96HLfHxGcc7mTT",
+      "name": "November-2025-2.jpg",
+      "imageUrl": "https://drive.google.com/uc?export=view&id=1YH7MtJfY30RhFELjoz96HLfHxGcc7mTT",
+      "thumbnailUrl": "https://drive.google.com/thumbnail?id=1YH7MtJfY30RhFELjoz96HLfHxGcc7mTT&sz=w400",
+      "downloadUrl": "https://drive.google.com/uc?export=download&id=1YH7MtJfY30RhFELjoz96HLfHxGcc7mTT",
+      "createdAt": "2026-01-21T20:51:26.848Z",
+      "year": "2025",
+      "month": "November 2025"
+    }
+  ],
+  "October 2025": [
+    {
+      "id": "1yfTwFfl6-osHD6-gso7XPXHuAtxdct0P",
+      "name": "October-2025.jpg",
+      "imageUrl": "https://drive.google.com/uc?export=view&id=1yfTwFfl6-osHD6-gso7XPXHuAtxdct0P",
+      "thumbnailUrl": "https://drive.google.com/thumbnail?id=1yfTwFfl6-osHD6-gso7XPXHuAtxdct0P&sz=w400",
+      "downloadUrl": "https://drive.google.com/uc?export=download&id=1yfTwFfl6-osHD6-gso7XPXHuAtxdct0P",
+      "createdAt": "2026-01-21T20:51:29.209Z",
+      "year": "2025",
+      "month": "October 2025"
+    }
+  ],
+  "September 2025": [
+    {
+      "id": "1xezEqyiky-F6s8XH8JkD5nOTtwTbfDLU",
+      "name": "September 2025.jpg",
+      "imageUrl": "https://drive.google.com/uc?export=view&id=1xezEqyiky-F6s8XH8JkD5nOTtwTbfDLU",
+      "thumbnailUrl": "https://drive.google.com/thumbnail?id=1xezEqyiky-F6s8XH8JkD5nOTtwTbfDLU&sz=w400",
+      "downloadUrl": "https://drive.google.com/uc?export=download&id=1xezEqyiky-F6s8XH8JkD5nOTtwTbfDLU",
+      "createdAt": "2026-01-21T20:51:25.745Z",
+      "year": "2025",
+      "month": "September 2025"
+    }
+  ]
+}
+✅ Successfully loaded: Poster-April 2025.jpeg
+✅ Successfully loaded: Workshop Poster-August 2025.jpg
+✅ Successfully loaded: December-2025.jpg
+✅ Successfully loaded: What is Book Publishing.jpg
+✅ Successfully loaded: Bahujan Scholars Event_Jan 2025.jpg
+✅ Successfully loaded: Dissertation to Book Poster.jpg
+✅ Successfully loaded: Shifting Ground in US academia-July 2025.jpg
+✅ Successfully loaded: Workshop Poster.jpg
+✅ Successfully loaded: March-2025.jpeg
+✅ Successfully loaded: Poster-May 2025.jpg
+✅ Successfully loaded: November-2025-2.jpg
+✅ Successfully loaded: October-2025.jpg
+✅ Successfully loaded: September 2025.jpg
+❌ Failed to load fullscreen image: https://etavqyrrlfmhuftuhkfg.supabase.co/functions/v1/make-server-929e102c/image-proxy/1pht-wiUm8bua1Dd22QiNbqOcuUeWpHlu

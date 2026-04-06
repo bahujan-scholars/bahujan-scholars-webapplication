@@ -1,0 +1,384 @@
+Running frontend commit 3520fb8aff28688cf0bacce1526231e40672af2b
+vendor-core-83c17265f2588e9e.min.js.br:54 Statsig is not ready to log exposures, will retry in 1 seconds
+(anonymous) @ vendor-core-83c17265f2588e9e.min.js.br:54
+(anonymous) @ 2535-d706043519b80e55.min.js.br:1279
+u @ vendor-core-83c17265f2588e9e.min.js.br:54
+setTimeout
+(anonymous) @ vendor-core-83c17265f2588e9e.min.js.br:63
+logExposureForFeatureGateCheck @ 2535-d706043519b80e55.min.js.br:1279
+getFeatureGateFromInitialOptions @ 2535-d706043519b80e55.min.js.br:1279
+getFeatureGate @ 2535-d706043519b80e55.min.js.br:1279
+getFeatureGate @ 2535-d706043519b80e55.min.js.br:1618
+230842 @ figma_app-7f3f694426efda09.min.js.br:229
+i @ runtime~figma_app-d1518641c958bcc8.min.js.br:3
+687977 @ figma_app-7f3f694426efda09.min.js.br:41
+i @ runtime~figma_app-d1518641c958bcc8.min.js.br:3
+980300 @ figma_app-7f3f694426efda09.min.js.br:227
+i @ runtime~figma_app-d1518641c958bcc8.min.js.br:3
+124903 @ figma_app-7f3f694426efda09.min.js.br:4
+i @ runtime~figma_app-d1518641c958bcc8.min.js.br:3
+68570 @ 2535-d706043519b80e55.min.js.br:78
+i @ runtime~figma_app-d1518641c958bcc8.min.js.br:3
+482414 @ figma_app-7f3f694426efda09.min.js.br:302
+i @ runtime~figma_app-d1518641c958bcc8.min.js.br:3
+570084 @ 7192-5c461a3cac22d192.min.js.br:3
+i @ runtime~figma_app-d1518641c958bcc8.min.js.br:3
+666932 @ 3234-26801b3b3b4c1f12.min.js.br:3
+i @ runtime~figma_app-d1518641c958bcc8.min.js.br:3
+21390 @ 3234-26801b3b3b4c1f12.min.js.br:3
+i @ runtime~figma_app-d1518641c958bcc8.min.js.br:3
+485416 @ figma_app-7f3f694426efda09.min.js.br:4
+i @ runtime~figma_app-d1518641c958bcc8.min.js.br:3
+756587 @ 7887-f3590ff09e0ac742.min.js.br:3
+i @ runtime~figma_app-d1518641c958bcc8.min.js.br:3
+409566 @ 64-095519e6195ab67c.min.js.br:3
+i @ runtime~figma_app-d1518641c958bcc8.min.js.br:3
+289483 @ figma_app-7f3f694426efda09.min.js.br:4
+i @ runtime~figma_app-d1518641c958bcc8.min.js.br:3
+(anonymous) @ figma_app-7f3f694426efda09.min.js.br:491
+(anonymous) @ runtime~figma_app-d1518641c958bcc8.min.js.br:3
+(anonymous) @ figma_app-7f3f694426efda09.min.js.br:491
+f @ runtime~figma_app-d1518641c958bcc8.min.js.br:3
+(anonymous) @ figma_app-7f3f694426efda09.min.js.br:3Understand this warning
+vendor-core-83c17265f2588e9e.min.js.br:54 [import] git: 5215f941c69ad10142d090380df7d5d3701ae7fc, stamp: AA6549F2A68C1549
+chrome-extension://invalid/:1  GET chrome-extension://invalid/ net::ERR_FAILED
+Image
+(anonymous) @ figma_app-7f3f694426efda09.min.js.br:6
+aB @ vendor-core-83c17265f2588e9e.min.js.br:11
+oD @ vendor-core-83c17265f2588e9e.min.js.br:11
+oL @ vendor-core-83c17265f2588e9e.min.js.br:11
+f5 @ vendor-core-83c17265f2588e9e.min.js.br:11
+(anonymous) @ vendor-core-83c17265f2588e9e.min.js.br:11
+oB @ vendor-core-83c17265f2588e9e.min.js.br:11
+oE @ vendor-core-83c17265f2588e9e.min.js.br:11
+(anonymous) @ vendor-core-83c17265f2588e9e.min.js.br:54
+S @ vendor-core-83c17265f2588e9e.min.js.br:54
+O @ vendor-core-83c17265f2588e9e.min.js.br:54Understand this error
+vendor-core-83c17265f2588e9e.min.js.br:54 Autosave Changes not available or already claimed by another tab undefined
+3002-c6748f603e4172aa.min.js.br:7 The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127
+initialize @ 3002-c6748f603e4172aa.min.js.br:7
+m @ 3002-c6748f603e4172aa.min.js.br:7
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+await in (anonymous)
+r @ figma_app-7f3f694426efda09.min.js.br:458
+gx @ 2535-d706043519b80e55.min.js.br:186
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+await in (anonymous)
+(anonymous) @ 2535-d706043519b80e55.min.js.br:1918
+(anonymous) @ vendor-core-83c17265f2588e9e.min.js.br:46
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+dispatch @ vendor-core-83c17265f2588e9e.min.js.br:46
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+(anonymous) @ 2535-d706043519b80e55.min.js.br:1918
+(anonymous) @ vendor-core-83c17265f2588e9e.min.js.br:46
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+dispatch @ vendor-core-83c17265f2588e9e.min.js.br:46
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+(anonymous) @ 2535-d706043519b80e55.min.js.br:1918
+(anonymous) @ vendor-core-83c17265f2588e9e.min.js.br:46
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+dispatch @ vendor-core-83c17265f2588e9e.min.js.br:46
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+(anonymous) @ 2535-d706043519b80e55.min.js.br:165
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+(anonymous) @ vendor-core-83c17265f2588e9e.min.js.br:46
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+dispatch @ vendor-core-83c17265f2588e9e.min.js.br:46
+(anonymous) @ figma_app-7f3f694426efda09.min.js.br:41
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+(anonymous) @ 2535-d706043519b80e55.min.js.br:165
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+(anonymous) @ vendor-core-83c17265f2588e9e.min.js.br:46
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+d @ 2535-d706043519b80e55.min.js.br:1281
+v @ 2535-d706043519b80e55.min.js.br:186
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+time @ 2535-d706043519b80e55.min.js.br:384
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+await in (anonymous)
+tK @ 2535-d706043519b80e55.min.js.br:165
+S8 @ 2535-d706043519b80e55.min.js.br:186
+(anonymous) @ figma_app-7f3f694426efda09.min.js.br:6
+n @ 2535-d706043519b80e55.min.js.br:1248
+289483 @ figma_app-7f3f694426efda09.min.js.br:6
+i @ runtime~figma_app-d1518641c958bcc8.min.js.br:3
+(anonymous) @ figma_app-7f3f694426efda09.min.js.br:491
+(anonymous) @ runtime~figma_app-d1518641c958bcc8.min.js.br:3
+(anonymous) @ figma_app-7f3f694426efda09.min.js.br:491
+f @ runtime~figma_app-d1518641c958bcc8.min.js.br:3
+(anonymous) @ figma_app-7f3f694426efda09.min.js.br:3Understand this warning
+vendor-core-83c17265f2588e9e.min.js.br:54 Loaded 34 scripts (5978657b), 34 from cache (5978657b)
+vendor-core-83c17265f2588e9e.min.js.br:54 [Fullscreen] Booting... (emscripten version 4.0.21)
+vendor-core-83c17265f2588e9e.min.js.br:54 [GPU] graphicsAPI:"WebGPU", vendor:"Google Inc. (Intel)" renderer:"ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x00009A49) Direct3D11 vs_5_0 ps_5_0, D3D11)" deviceArchitecture:"gen-12lp" deviceDescription:"" webGPUDevice:"" webGPUVendor:"intel" bindings:"emdawnwebgpu"
+vendor-core-83c17265f2588e9e.min.js.br:54 [Fullscreen] Ready in 6127.3ms
+vendor-core-83c17265f2588e9e.min.js.br:54 [FullscreenApp] calling setEditorTheme and setting preference dark
+vendor-core-83c17265f2588e9e.min.js.br:54 [MultiplayerSession] connecting to wss://www.figma.com/api/multiplayer/ojLnxaEFPwdl8zAhsA3VJq?role=editor&tracking_session_id=Wj7RhdU3Twmtd7jv&version=151&recentReload=0&file-load-streaming-compression&user-id=1543226116136370617&client_release=3520fb8aff28688cf0bacce1526231e40672af2b
+vendor-core-83c17265f2588e9e.min.js.br:54 [FullscreenApp] calling setEditorTheme and setting preference dark
+vendor-core-83c17265f2588e9e.min.js.br:63  GET https://www.figma.com/api/folders/442457406 403 (Forbidden)
+(anonymous) @ vendor-core-83c17265f2588e9e.min.js.br:63
+(anonymous) @ 2535-d706043519b80e55.min.js.br:1318
+C @ 2535-d706043519b80e55.min.js.br:1318
+await in C
+w @ 2535-d706043519b80e55.min.js.br:1318
+k @ 2535-d706043519b80e55.min.js.br:1318
+(anonymous) @ 2535-d706043519b80e55.min.js.br:1114
+validate @ figma_app-7f3f694426efda09.min.js.br:229
+getFolder @ 2535-d706043519b80e55.min.js.br:1114
+(anonymous) @ 2535-d706043519b80e55.min.js.br:384
+f @ 2535-d706043519b80e55.min.js.br:384
+(anonymous) @ 2535-d706043519b80e55.min.js.br:384
+(anonymous) @ 2535-d706043519b80e55.min.js.br:1515
+(anonymous) @ vendor-core-83c17265f2588e9e.min.js.br:68
+(anonymous) @ vendor-core-83c17265f2588e9e.min.js.br:68
+k @ vendor-core-83c17265f2588e9e.min.js.br:68
+sub @ vendor-core-83c17265f2588e9e.min.js.br:68
+(anonymous) @ 2535-d706043519b80e55.min.js.br:1918
+aB @ vendor-core-83c17265f2588e9e.min.js.br:11
+oD @ vendor-core-83c17265f2588e9e.min.js.br:11
+(anonymous) @ vendor-core-83c17265f2588e9e.min.js.br:11
+(anonymous) @ vendor-core-83c17265f2588e9e.min.js.br:54
+S @ vendor-core-83c17265f2588e9e.min.js.br:54
+O @ vendor-core-83c17265f2588e9e.min.js.br:54Understand this error
+2535-d706043519b80e55.min.js.br:1318 Uncaught (in promise) E: XHR for "/api/folders/442457406" failed with status 403
+    at w (2535-d706043519b80e55.min.js.br:1318:13965)
+    at async Object.k [as get] (2535-d706043519b80e55.min.js.br:1318:14348)
+    at async 2535-d706043519b80e55.min.js.br:1114:146877
+    at async h.validate (figma_app-7f3f694426efda09.min.js.br:229:1535156)
+    at async h.fetchObject (2535-d706043519b80e55.min.js.br:384:212426)
+    at async f (2535-d706043519b80e55.min.js.br:384:192728)
+w @ 2535-d706043519b80e55.min.js.br:1318
+await in w
+k @ 2535-d706043519b80e55.min.js.br:1318
+(anonymous) @ 2535-d706043519b80e55.min.js.br:1114
+validate @ figma_app-7f3f694426efda09.min.js.br:229
+getFolder @ 2535-d706043519b80e55.min.js.br:1114
+(anonymous) @ 2535-d706043519b80e55.min.js.br:384
+f @ 2535-d706043519b80e55.min.js.br:384
+(anonymous) @ 2535-d706043519b80e55.min.js.br:384
+(anonymous) @ 2535-d706043519b80e55.min.js.br:1515
+(anonymous) @ vendor-core-83c17265f2588e9e.min.js.br:68
+(anonymous) @ vendor-core-83c17265f2588e9e.min.js.br:68
+k @ vendor-core-83c17265f2588e9e.min.js.br:68
+sub @ vendor-core-83c17265f2588e9e.min.js.br:68
+(anonymous) @ 2535-d706043519b80e55.min.js.br:1918
+aB @ vendor-core-83c17265f2588e9e.min.js.br:11
+oD @ vendor-core-83c17265f2588e9e.min.js.br:11
+(anonymous) @ vendor-core-83c17265f2588e9e.min.js.br:11
+(anonymous) @ vendor-core-83c17265f2588e9e.min.js.br:54
+S @ vendor-core-83c17265f2588e9e.min.js.br:54
+O @ vendor-core-83c17265f2588e9e.min.js.br:54Understand this error
+vendor-core-83c17265f2588e9e.min.js.br:54 [MultiplayerSession] Joining file version 106 (initial load)
+vendor-core-83c17265f2588e9e.min.js.br:54 Migration succeeded: context: fullscreen_migrate_SceneGraphManager, version: 106, duration: 0ms.
+devtools_worker-5b03412fa61f3116.min.js.br:1190 [esbuild-wasm] Initializing from URL: /webpack-artifacts/assets/2b68f2d3d5e8b3d6.wasm
+devtools_worker-5b03412fa61f3116.min.js.br:1190 [esbuild-wasm] Initialized
+vendor-core-83c17265f2588e9e.min.js.br:54 [devtools] Initialized LS
+vendor-core-83c17265f2588e9e.min.js.br:54 [Fullscreen] loadtime=16.79s maxmem=133102592
+vendor-core-83c17265f2588e9e.min.js.br:63  POST https://www.figma.com/api/make/fetch_ds_code_gen_status 400 (Bad Request)
+(anonymous) @ vendor-core-83c17265f2588e9e.min.js.br:63
+(anonymous) @ 2535-d706043519b80e55.min.js.br:1318
+C @ 2535-d706043519b80e55.min.js.br:1318
+w @ 2535-d706043519b80e55.min.js.br:1318
+r @ 2535-d706043519b80e55.min.js.br:1318
+o @ figma_app-7f3f694426efda09.min.js.br:222
+(anonymous) @ figma_app-7f3f694426efda09.min.js.br:227
+(anonymous) @ figma_app-7f3f694426efda09.min.js.br:227
+aB @ vendor-core-83c17265f2588e9e.min.js.br:11
+oD @ vendor-core-83c17265f2588e9e.min.js.br:11
+(anonymous) @ vendor-core-83c17265f2588e9e.min.js.br:11
+oB @ vendor-core-83c17265f2588e9e.min.js.br:11
+oL @ vendor-core-83c17265f2588e9e.min.js.br:11
+f5 @ vendor-core-83c17265f2588e9e.min.js.br:11
+(anonymous) @ vendor-core-83c17265f2588e9e.min.js.br:11
+requestAnimationFrame
+(anonymous) @ vendor-core-83c17265f2588e9e.min.js.br:63
+_s @ 2535-d706043519b80e55.min.js.br:186
+s @ 2535-d706043519b80e55.min.js.br:384
+requestAnimationFrame @ 2535-d706043519b80e55.min.js.br:189
+_Async_requestAnimationFrame @ compiled_wasm.js.br:2
+$wasm-function[3234] @ compiled_wasm.wasm.br:0x1146d2
+$wasm-function[38448] @ compiled_wasm.wasm.br:0x1ee43eb
+(anonymous) @ compiled_wasm.js.br:2
+(anonymous) @ compiled_wasm.js.br:2
+_wrapCppCall @ compiled_wasm.js.br:2
+(anonymous) @ compiled_wasm.js.br:2
+Ee @ 2535-d706043519b80e55.min.js.br:186
+(anonymous) @ vendor-core-83c17265f2588e9e.min.js.br:46
+d @ vendor-b38af67a2c6fcb29.min.js.br:123
+(anonymous) @ vendor-b38af67a2c6fcb29.min.js.br:123
+g @ vendor-core-83c17265f2588e9e.min.js.br:46
+dispatch @ 2535-d706043519b80e55.min.js.br:1278
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+(anonymous) @ 2535-d706043519b80e55.min.js.br:984
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+(anonymous) @ figma_app-7f3f694426efda09.min.js.br:41
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+(anonymous) @ 2535-d706043519b80e55.min.js.br:165
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+(anonymous) @ vendor-core-83c17265f2588e9e.min.js.br:46
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+dispatch @ vendor-core-83c17265f2588e9e.min.js.br:46
+(anonymous) @ 2535-d706043519b80e55.min.js.br:165
+(anonymous) @ 2535-d706043519b80e55.min.js.br:1918
+(anonymous) @ vendor-core-83c17265f2588e9e.min.js.br:46
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+(anonymous) @ 2535-d706043519b80e55.min.js.br:186
+_documentIsLoaded @ 2535-d706043519b80e55.min.js.br:186
+await in _documentIsLoaded
+documentIsLoaded @ 2535-d706043519b80e55.min.js.br:186
+_FigmaApp_documentIsLoaded @ compiled_wasm.js.br:2
+$wasm-function[27676] @ compiled_wasm.wasm.br:0x1935e30
+$wasm-function[26362] @ compiled_wasm.wasm.br:0x1831004
+$wasm-function[23490] @ compiled_wasm.wasm.br:0x15347fb
+$wasm-function[40713] @ compiled_wasm.wasm.br:0x212e525
+$wasm-function[16934] @ compiled_wasm.wasm.br:0xe79710
+$wasm-function[38430] @ compiled_wasm.wasm.br:0x1ee04e5
+(anonymous) @ compiled_wasm.js.br:2
+(anonymous) @ compiled_wasm.js.br:2
+_wrapCppCall @ compiled_wasm.js.br:2
+(anonymous) @ compiled_wasm.js.br:2
+b @ 3002-c6748f603e4172aa.min.js.br:3
+(anonymous) @ 3002-c6748f603e4172aa.min.js.br:3Understand this error
+vendor-core-83c17265f2588e9e.min.js.br:54 [devtools] Initialized LS
+vendor-core-83c17265f2588e9e.min.js.br:63  GET https://www.figma.com/api/make/ojLnxaEFPwdl8zAhsA3VJq/cached_preview_urls?source_code_hash=9030a9f7df1d5e4d47e5b3866e2db5781d7e0420 404 (Not Found)
+(anonymous) @ vendor-core-83c17265f2588e9e.min.js.br:63
+(anonymous) @ 2535-d706043519b80e55.min.js.br:1318
+C @ 2535-d706043519b80e55.min.js.br:1318
+await in C
+w @ 2535-d706043519b80e55.min.js.br:1318
+k @ 2535-d706043519b80e55.min.js.br:1318
+(anonymous) @ 8363-ae2096ca340e2af5.min.js.br:70
+validate @ figma_app-7f3f694426efda09.min.js.br:229
+getCachedPreviewUrls @ 8363-ae2096ca340e2af5.min.js.br:70
+(anonymous) @ figma_app-7f3f694426efda09.min.js.br:297
+(anonymous) @ figma_app-7f3f694426efda09.min.js.br:297
+(anonymous) @ figma_app-7f3f694426efda09.min.js.br:297
+(anonymous) @ 7192-5c461a3cac22d192.min.js.br:3
+aB @ vendor-core-83c17265f2588e9e.min.js.br:11
+oD @ vendor-core-83c17265f2588e9e.min.js.br:11
+oL @ vendor-core-83c17265f2588e9e.min.js.br:11
+f5 @ vendor-core-83c17265f2588e9e.min.js.br:11
+(anonymous) @ vendor-core-83c17265f2588e9e.min.js.br:11
+oB @ vendor-core-83c17265f2588e9e.min.js.br:11
+oE @ vendor-core-83c17265f2588e9e.min.js.br:11
+(anonymous) @ vendor-core-83c17265f2588e9e.min.js.br:54
+S @ vendor-core-83c17265f2588e9e.min.js.br:54
+O @ vendor-core-83c17265f2588e9e.min.js.br:54Understand this error
+devtools_worker-5b03412fa61f3116.min.js.br:2001 [esbuild] Build error: Error: Build failed with 8 errors:
+virtual-fs:file:///src/app/components/EmailTest.tsx:2:41: ERROR: Could not resolve "/utils/supabase/info"
+virtual-fs:file:///src/app/contexts/AuthContext.tsx:2:41: ERROR: Could not resolve "/utils/supabase/info"
+virtual-fs:file:///src/app/pages/public/CommunityMemberSignUpPage.tsx:6:41: ERROR: Could not resolve "/utils/supabase/info"
+virtual-fs:file:///src/app/pages/public/EventsPage.tsx:8:41: ERROR: Could not resolve "/utils/supabase/info"
+virtual-fs:file:///src/app/pages/public/HomePage.tsx:9:41: ERROR: Could not resolve "/utils/supabase/info"
+...
+    at Z (devtools_worker-5b03412fa61f3116.min.js.br:8:5768)
+    at devtools_worker-5b03412fa61f3116.min.js.br:676:23008
+    at y (devtools_worker-5b03412fa61f3116.min.js.br:676:17720)
+    at G (devtools_worker-5b03412fa61f3116.min.js.br:676:22961)
+    at devtools_worker-5b03412fa61f3116.min.js.br:676:23116
+    at new Promise (<anonymous>)
+    at c.on-end (devtools_worker-5b03412fa61f3116.min.js.br:676:23100)
+    at devtools_worker-5b03412fa61f3116.min.js.br:676:10232
+    at Generator.next (<anonymous>)
+    at devtools_worker-5b03412fa61f3116.min.js.br:3:376
+(anonymous) @ devtools_worker-5b03412fa61f3116.min.js.br:2001Understand this error
+devtools_worker-5b03412fa61f3116.min.js.br:3237 Error: Build failed with 8 errors:
+virtual-fs:file:///src/app/components/EmailTest.tsx:2:41: ERROR: Could not resolve "/utils/supabase/info"
+virtual-fs:file:///src/app/contexts/AuthContext.tsx:2:41: ERROR: Could not resolve "/utils/supabase/info"
+virtual-fs:file:///src/app/pages/public/CommunityMemberSignUpPage.tsx:6:41: ERROR: Could not resolve "/utils/supabase/info"
+virtual-fs:file:///src/app/pages/public/EventsPage.tsx:8:41: ERROR: Could not resolve "/utils/supabase/info"
+virtual-fs:file:///src/app/pages/public/HomePage.tsx:9:41: ERROR: Could not resolve "/utils/supabase/info"
+...
+    at Z (devtools_worker-5b03412fa61f3116.min.js.br:8:5768)
+    at devtools_worker-5b03412fa61f3116.min.js.br:676:23008
+    at y (devtools_worker-5b03412fa61f3116.min.js.br:676:17720)
+    at G (devtools_worker-5b03412fa61f3116.min.js.br:676:22961)
+    at devtools_worker-5b03412fa61f3116.min.js.br:676:23116
+    at new Promise (<anonymous>)
+    at c.on-end (devtools_worker-5b03412fa61f3116.min.js.br:676:23100)
+    at devtools_worker-5b03412fa61f3116.min.js.br:676:10232
+    at Generator.next (<anonymous>)
+    at devtools_worker-5b03412fa61f3116.min.js.br:3:376
+m5 @ devtools_worker-5b03412fa61f3116.min.js.br:3237Understand this error
+code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:90 🎬 Fetching testimonial videos from: https://etavqyrrlfmhuftuhkfg.supabase.co/functions/v1/make-server/testimonial-videos
+(index):1 Access to fetch at 'https://etavqyrrlfmhuftuhkfg.supabase.co/functions/v1/make-server/testimonial-videos' from origin 'https://75b7ad5d-5012-45a8-a0c5-c9008af0af10-v2-figmaiframepreview.figma.site' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: It does not have HTTP ok status.Understand this error
+code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:90  GET https://etavqyrrlfmhuftuhkfg.supabase.co/functions/v1/make-server/testimonial-videos net::ERR_FAILED
+(anonymous) @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:90
+fetchVideos @ HomePage.tsx:40
+(anonymous) @ HomePage.tsx:63
+TN @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:37
+T8 @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:37
+T7 @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:37
+T6 @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:37
+T4 @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:37
+S1 @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:37
+SQ @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:37
+(anonymous) @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:37
+(anonymous) @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:65
+V @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:61
+B @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:61
+eo @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:61Understand this error
+code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:90 💥 Error loading testimonial videos: TypeError: Failed to fetch
+    at code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:90:9794
+    at fetchVideos (HomePage.tsx:40:32)
+    at HomePage.tsx:63:5
+    at TN (code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:37:138396)
+    at T8 (code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:37:151856)
+    at T7 (code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:37:151634)
+    at T6 (code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:37:151542)
+    at T4 (code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:37:151420)
+    at S1 (code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:37:163585)
+    at SQ (code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:37:163247)
+    at code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:37:162379
+    at code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:65:74718
+    at V (code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:61:1842)
+    at B (code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:61:1559)
+    at MessagePort.eo (code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:61:3433)
+(anonymous) @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:90
+r @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:17
+error @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:90
+fetchVideos @ HomePage.tsx:57
+await in fetchVideos
+(anonymous) @ HomePage.tsx:63
+TN @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:37
+T8 @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:37
+T7 @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:37
+T6 @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:37
+T4 @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:37
+S1 @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:37
+SQ @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:37
+(anonymous) @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:37
+(anonymous) @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:65
+V @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:61
+B @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:61
+eo @ code_components_preview_iframe-39fd2e08ff2978f3.min.js.br:61Understand this error
