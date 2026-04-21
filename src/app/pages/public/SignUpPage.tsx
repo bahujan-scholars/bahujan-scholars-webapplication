@@ -96,9 +96,9 @@ export default function SignUpPage() {
       
       // Navigate based on role
       if (selectedRole === 'mentor') {
-        navigate('/mentor-application-pending');
+        navigate('/application-pending');
       } else if (selectedRole === 'mentee') {
-        navigate('/mentee-application-status');
+        navigate('/application-pending');
       } else {
         navigate('/member-home');
       }

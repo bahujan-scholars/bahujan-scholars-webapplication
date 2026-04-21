@@ -31,9 +31,9 @@ export default function LoginPage() {
         return;
       }
       
-      // Priority 3: Mentors (Pending) → Mentor Application Pending
+      // Priority 3: Mentors (Pending) → Application Pending
       if (user.role === 'mentor' && user.mentorApplicationStatus === 'pending') {
-        navigate('/mentor-application-pending');
+        navigate('/application-pending');
         return;
       }
       
@@ -43,9 +43,9 @@ export default function LoginPage() {
         return;
       }
       
-      // Priority 5: Mentees (Pending) → Mentee Application Status
+      // Priority 5: Mentees (Pending) → Application Pending
       if (user.role === 'mentee' && user.menteeApplicationStatus === 'pending') {
-        navigate('/mentee-application-status');
+        navigate('/application-pending');
         return;
       }
       

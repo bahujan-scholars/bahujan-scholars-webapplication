@@ -46,16 +46,16 @@ export function MentorLayout({ children }: { children: React.ReactNode }) {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-blue-50">
       {/* Top Navigation Bar */}
-      <nav className="bg-white border-b border-gray-200 fixed top-0 left-0 right-0 z-40">
+      <nav className="bg-white border-b border-blue-200 fixed top-0 left-0 right-0 z-40">
         <div className="px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             {/* Logo */}
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setSidebarOpen(!sidebarOpen)}
-                className="lg:hidden p-2 rounded-md text-gray-600 hover:text-gray-900 hover:bg-gray-100"
+                className="lg:hidden p-2 rounded-md text-blue-600 hover:text-blue-900 hover:bg-blue-100"
               >
                 <Menu className="w-6 h-6" />
               </button>
@@ -64,7 +64,7 @@ export function MentorLayout({ children }: { children: React.ReactNode }) {
                   <img src={logo} alt="Bahujan Scholars Logo" className="w-8 h-8 object-contain" />
                 </div>
                 <div className="hidden sm:block">
-                  <h1 className="text-xl font-bold text-gray-900">Bahujan Scholars</h1>
+                  <h1 className="text-xl font-bold text-blue-900">Bahujan Scholars</h1>
                   <p className="text-xs text-blue-700 font-medium">Mentor Portal</p>
                 </div>
               </Link>
@@ -73,23 +73,23 @@ export function MentorLayout({ children }: { children: React.ReactNode }) {
             {/* User Menu */}
             <div className="flex items-center gap-4">
               {/* Notifications */}
-              <button className="relative p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg">
+              <button className="relative p-2 text-blue-600 hover:text-blue-900 hover:bg-blue-100 rounded-lg">
                 <Bell className="w-5 h-5" />
                 <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
               </button>
 
               {/* Profile */}
-              <div className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-100">
+              <div className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-blue-100">
                 <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center">
                   <span className="text-sm font-bold text-white">
                     {user?.name?.charAt(0) || 'M'}
                   </span>
                 </div>
                 <div className="hidden md:block text-left">
-                  <p className="text-sm font-semibold text-gray-900">
+                  <p className="text-sm font-semibold text-blue-900">
                     {user?.name || 'Mentor'}
                   </p>
-                  <p className="text-xs text-gray-500">Mentor</p>
+                  <p className="text-xs text-blue-500">Mentor</p>
                 </div>
               </div>
             </div>

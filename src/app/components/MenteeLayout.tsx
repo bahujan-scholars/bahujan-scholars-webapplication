@@ -30,33 +30,33 @@ export function MenteeLayout({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex">
+    <div className="min-h-screen bg-blue-50 flex">
       {/* Fixed Left Sidebar */}
-      <aside className={`${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} md:translate-x-0 fixed md:static inset-y-0 left-0 z-50 w-72 bg-purple-900 text-white transition-transform duration-300 flex flex-col shadow-xl`}>
+      <aside className={`${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} md:translate-x-0 fixed md:static inset-y-0 left-0 z-50 w-72 bg-blue-900 text-white transition-transform duration-300 flex flex-col shadow-xl`}>
         
         {/* Brand Area */}
-        <div className="px-6 py-5 border-b border-purple-800">
+        <div className="px-6 py-5 border-b border-blue-800">
           <Link to="/mentee" className="flex items-center gap-3 group">
             <div className="w-10 h-10 bg-white rounded-lg flex items-center justify-center flex-shrink-0">
-              <GraduationCap className="w-6 h-6 text-purple-900" />
+              <GraduationCap className="w-6 h-6 text-blue-900" />
             </div>
             <div>
-              <p className="font-bold text-lg text-white group-hover:text-purple-200 transition-colors">
+              <p className="font-bold text-lg text-white group-hover:text-teal-200 transition-colors">
                 Bahujan Scholars
               </p>
-              <p className="text-xs text-purple-300 font-medium">Scholar Dashboard</p>
+              <p className="text-xs text-blue-300 font-medium">Scholar Dashboard</p>
             </div>
           </Link>
           <button 
             onClick={() => setSidebarOpen(false)} 
-            className="md:hidden absolute top-5 right-4 hover:bg-purple-800 p-1.5 rounded transition-colors"
+            className="md:hidden absolute top-5 right-4 hover:bg-teal-600/50 p-1.5 rounded transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Navigation - Scrollable Content */}
-        <nav className="flex-1 px-4 py-6 space-y-1 overflow-y-auto scrollbar-thin scrollbar-thumb-purple-700 scrollbar-track-purple-800">
+        <nav className="flex-1 px-4 py-6 space-y-1 overflow-y-auto scrollbar-thin scrollbar-thumb-blue-700 scrollbar-track-blue-800">
           
           {/* DASHBOARD */}
           <div className="mb-6">
@@ -64,8 +64,8 @@ export function MenteeLayout({ children }: { children: React.ReactNode }) {
               to="/mentee"
               className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 ${
                 isActive('/mentee')
-                  ? 'bg-purple-800 text-white shadow-md'
-                  : 'hover:bg-purple-800/50 text-purple-50 hover:text-white'
+                  ? 'bg-blue-800 text-white shadow-md'
+                  : 'hover:bg-teal-600/50/50 text-blue-50 hover:text-white'
               }`}
             >
               <LayoutDashboard className="w-5 h-5 flex-shrink-0" />
@@ -76,7 +76,7 @@ export function MenteeLayout({ children }: { children: React.ReactNode }) {
           {/* MY MENTORING SECTION */}
           <div className="mb-4">
             <div className="px-4 py-2 mb-2">
-              <h3 className="text-xs font-semibold text-purple-300 uppercase tracking-wider">
+              <h3 className="text-xs font-semibold text-blue-300 uppercase tracking-wider">
                 My Mentoring
               </h3>
             </div>
@@ -86,8 +86,8 @@ export function MenteeLayout({ children }: { children: React.ReactNode }) {
               to="/mentee/my-mentor"
               className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 ${
                 isActive('/mentee/my-mentor')
-                  ? 'bg-purple-800 text-white shadow-md'
-                  : 'hover:bg-purple-800/50 text-purple-50 hover:text-white'
+                  ? 'bg-blue-800 text-white shadow-md'
+                  : 'hover:bg-teal-600/50/50 text-blue-50 hover:text-white'
               }`}
             >
               <User className="w-5 h-5 flex-shrink-0" />
@@ -98,27 +98,27 @@ export function MenteeLayout({ children }: { children: React.ReactNode }) {
             <div>
               <button
                 onClick={() => setMyMentoringExpanded(!myMentoringExpanded)}
-                className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-purple-800/50 transition-colors w-full text-left group"
+                className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-teal-600/50/50 transition-colors w-full text-left group"
               >
-                <Calendar className="w-5 h-5 text-purple-100 group-hover:text-white transition-colors flex-shrink-0" />
-                <span className="text-sm font-medium text-purple-100 group-hover:text-white transition-colors flex-1">
+                <Calendar className="w-5 h-5 text-teal-100 group-hover:text-white transition-colors flex-shrink-0" />
+                <span className="text-sm font-medium text-teal-100 group-hover:text-white transition-colors flex-1">
                   My Sessions
                 </span>
                 {myMentoringExpanded ? (
-                  <ChevronDown className="w-4 h-4 text-purple-300 group-hover:text-white transition-colors" />
+                  <ChevronDown className="w-4 h-4 text-blue-300 group-hover:text-white transition-colors" />
                 ) : (
-                  <ChevronRight className="w-4 h-4 text-purple-300 group-hover:text-white transition-colors" />
+                  <ChevronRight className="w-4 h-4 text-blue-300 group-hover:text-white transition-colors" />
                 )}
               </button>
               
               {myMentoringExpanded && (
-                <div className="ml-10 mt-1 space-y-1 border-l-2 border-purple-700 pl-3">
+                <div className="ml-10 mt-1 space-y-1 border-l-2 border-blue-700 pl-3">
                   <Link
                     to="/mentee/sessions/upcoming"
                     className={`block px-3 py-2 rounded-lg transition-all duration-200 text-sm ${
                       isActive('/mentee/sessions/upcoming')
-                        ? 'bg-purple-800 text-white'
-                        : 'hover:bg-purple-800/50 text-purple-50 hover:text-white'
+                        ? 'bg-blue-800 text-white'
+                        : 'hover:bg-teal-600/50/50 text-blue-50 hover:text-white'
                     }`}
                   >
                     Upcoming Sessions
@@ -127,8 +127,8 @@ export function MenteeLayout({ children }: { children: React.ReactNode }) {
                     to="/mentee/sessions/past"
                     className={`block px-3 py-2 rounded-lg transition-all duration-200 text-sm ${
                       isActive('/mentee/sessions/past')
-                        ? 'bg-purple-800 text-white'
-                        : 'hover:bg-purple-800/50 text-purple-50 hover:text-white'
+                        ? 'bg-blue-800 text-white'
+                        : 'hover:bg-teal-600/50/50 text-blue-50 hover:text-white'
                     }`}
                   >
                     Past Sessions
@@ -142,8 +142,8 @@ export function MenteeLayout({ children }: { children: React.ReactNode }) {
               to="/mentee/progress-tracker"
               className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 ${
                 isActive('/mentee/progress-tracker')
-                  ? 'bg-purple-800 text-white shadow-md'
-                  : 'hover:bg-purple-800/50 text-purple-50 hover:text-white'
+                  ? 'bg-blue-800 text-white shadow-md'
+                  : 'hover:bg-teal-600/50/50 text-blue-50 hover:text-white'
               }`}
             >
               <TrendingUp className="w-5 h-5 flex-shrink-0" />
@@ -154,7 +154,7 @@ export function MenteeLayout({ children }: { children: React.ReactNode }) {
           {/* GROUP MENTORING SECTION */}
           <div className="mb-4">
             <div className="px-4 py-2 mb-2">
-              <h3 className="text-xs font-semibold text-purple-300 uppercase tracking-wider">
+              <h3 className="text-xs font-semibold text-blue-300 uppercase tracking-wider">
                 Group Mentoring
               </h3>
             </div>
@@ -163,27 +163,27 @@ export function MenteeLayout({ children }: { children: React.ReactNode }) {
             <div>
               <button
                 onClick={() => setGroupMentoringExpanded(!groupMentoringExpanded)}
-                className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-purple-800/50 transition-colors w-full text-left group"
+                className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-teal-600/50/50 transition-colors w-full text-left group"
               >
-                <Users className="w-5 h-5 text-purple-100 group-hover:text-white transition-colors flex-shrink-0" />
-                <span className="text-sm font-medium text-purple-100 group-hover:text-white transition-colors flex-1">
+                <Users className="w-5 h-5 text-teal-100 group-hover:text-white transition-colors flex-shrink-0" />
+                <span className="text-sm font-medium text-teal-100 group-hover:text-white transition-colors flex-1">
                   Group Sessions
                 </span>
                 {groupMentoringExpanded ? (
-                  <ChevronDown className="w-4 h-4 text-purple-300 group-hover:text-white transition-colors" />
+                  <ChevronDown className="w-4 h-4 text-blue-300 group-hover:text-white transition-colors" />
                 ) : (
-                  <ChevronRight className="w-4 h-4 text-purple-300 group-hover:text-white transition-colors" />
+                  <ChevronRight className="w-4 h-4 text-blue-300 group-hover:text-white transition-colors" />
                 )}
               </button>
               
               {groupMentoringExpanded && (
-                <div className="ml-10 mt-1 space-y-1 border-l-2 border-purple-700 pl-3">
+                <div className="ml-10 mt-1 space-y-1 border-l-2 border-blue-700 pl-3">
                   <Link
                     to="/mentee/webinars/upcoming"
                     className={`block px-3 py-2 rounded-lg transition-all duration-200 text-sm ${
                       isActive('/mentee/webinars/upcoming')
-                        ? 'bg-purple-800 text-white'
-                        : 'hover:bg-purple-800/50 text-purple-50 hover:text-white'
+                        ? 'bg-blue-800 text-white'
+                        : 'hover:bg-teal-600/50/50 text-blue-50 hover:text-white'
                     }`}
                   >
                     Upcoming Webinars
@@ -192,8 +192,8 @@ export function MenteeLayout({ children }: { children: React.ReactNode }) {
                     to="/mentee/webinars/recordings"
                     className={`block px-3 py-2 rounded-lg transition-all duration-200 text-sm ${
                       isActive('/mentee/webinars/recordings')
-                        ? 'bg-purple-800 text-white'
-                        : 'hover:bg-purple-800/50 text-purple-50 hover:text-white'
+                        ? 'bg-blue-800 text-white'
+                        : 'hover:bg-teal-600/50/50 text-blue-50 hover:text-white'
                     }`}
                   >
                     Recordings
@@ -206,7 +206,7 @@ export function MenteeLayout({ children }: { children: React.ReactNode }) {
           {/* RESOURCES SECTION */}
           <div className="mb-4">
             <div className="px-4 py-2 mb-2">
-              <h3 className="text-xs font-semibold text-purple-300 uppercase tracking-wider">
+              <h3 className="text-xs font-semibold text-blue-300 uppercase tracking-wider">
                 Resources
               </h3>
             </div>
@@ -215,27 +215,27 @@ export function MenteeLayout({ children }: { children: React.ReactNode }) {
             <div>
               <button
                 onClick={() => setResourcesExpanded(!resourcesExpanded)}
-                className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-purple-800/50 transition-colors w-full text-left group"
+                className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-teal-600/50/50 transition-colors w-full text-left group"
               >
-                <BookOpen className="w-5 h-5 text-purple-100 group-hover:text-white transition-colors flex-shrink-0" />
-                <span className="text-sm font-medium text-purple-100 group-hover:text-white transition-colors flex-1">
+                <BookOpen className="w-5 h-5 text-teal-100 group-hover:text-white transition-colors flex-shrink-0" />
+                <span className="text-sm font-medium text-teal-100 group-hover:text-white transition-colors flex-1">
                   Resource Library
                 </span>
                 {resourcesExpanded ? (
-                  <ChevronDown className="w-4 h-4 text-purple-300 group-hover:text-white transition-colors" />
+                  <ChevronDown className="w-4 h-4 text-blue-300 group-hover:text-white transition-colors" />
                 ) : (
-                  <ChevronRight className="w-4 h-4 text-purple-300 group-hover:text-white transition-colors" />
+                  <ChevronRight className="w-4 h-4 text-blue-300 group-hover:text-white transition-colors" />
                 )}
               </button>
               
               {resourcesExpanded && (
-                <div className="ml-10 mt-1 space-y-1 border-l-2 border-purple-700 pl-3">
+                <div className="ml-10 mt-1 space-y-1 border-l-2 border-blue-700 pl-3">
                   <Link
                     to="/mentee/resources/all"
                     className={`block px-3 py-2 rounded-lg transition-all duration-200 text-sm ${
                       isActive('/mentee/resources/all')
-                        ? 'bg-purple-800 text-white'
-                        : 'hover:bg-purple-800/50 text-purple-50 hover:text-white'
+                        ? 'bg-blue-800 text-white'
+                        : 'hover:bg-teal-600/50/50 text-blue-50 hover:text-white'
                     }`}
                   >
                     All Resources
@@ -244,8 +244,8 @@ export function MenteeLayout({ children }: { children: React.ReactNode }) {
                     to="/mentee/resources/saved"
                     className={`block px-3 py-2 rounded-lg transition-all duration-200 text-sm ${
                       isActive('/mentee/resources/saved')
-                        ? 'bg-purple-800 text-white'
-                        : 'hover:bg-purple-800/50 text-purple-50 hover:text-white'
+                        ? 'bg-blue-800 text-white'
+                        : 'hover:bg-teal-600/50/50 text-blue-50 hover:text-white'
                     }`}
                   >
                     Saved Resources
@@ -258,7 +258,7 @@ export function MenteeLayout({ children }: { children: React.ReactNode }) {
           {/* OPPORTUNITIES SECTION */}
           <div className="mb-4">
             <div className="px-4 py-2 mb-2">
-              <h3 className="text-xs font-semibold text-purple-300 uppercase tracking-wider">
+              <h3 className="text-xs font-semibold text-blue-300 uppercase tracking-wider">
                 Opportunities
               </h3>
             </div>
@@ -268,8 +268,8 @@ export function MenteeLayout({ children }: { children: React.ReactNode }) {
               to="/mentee/opportunities"
               className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 ${
                 location.pathname.startsWith('/mentee/opportunities')
-                  ? 'bg-purple-800 text-white shadow-md'
-                  : 'hover:bg-purple-800/50 text-purple-50 hover:text-white'
+                  ? 'bg-blue-800 text-white shadow-md'
+                  : 'hover:bg-teal-600/50/50 text-blue-50 hover:text-white'
               }`}
             >
               <Briefcase className="w-5 h-5 flex-shrink-0" />
@@ -280,7 +280,7 @@ export function MenteeLayout({ children }: { children: React.ReactNode }) {
           {/* COMMUNITY SECTION */}
           <div className="mb-4">
             <div className="px-4 py-2 mb-2">
-              <h3 className="text-xs font-semibold text-purple-300 uppercase tracking-wider">
+              <h3 className="text-xs font-semibold text-blue-300 uppercase tracking-wider">
                 Community
               </h3>
             </div>
@@ -289,8 +289,8 @@ export function MenteeLayout({ children }: { children: React.ReactNode }) {
               to="/mentee/directory"
               className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 ${
                 isActive('/mentee/directory')
-                  ? 'bg-purple-800 text-white shadow-md'
-                  : 'hover:bg-purple-800/50 text-purple-50 hover:text-white'
+                  ? 'bg-blue-800 text-white shadow-md'
+                  : 'hover:bg-teal-600/50/50 text-blue-50 hover:text-white'
               }`}
             >
               <Users className="w-5 h-5 flex-shrink-0" />
@@ -301,7 +301,7 @@ export function MenteeLayout({ children }: { children: React.ReactNode }) {
           {/* MESSAGES SECTION */}
           <div className="mb-4">
             <div className="px-4 py-2 mb-2">
-              <h3 className="text-xs font-semibold text-purple-300 uppercase tracking-wider">
+              <h3 className="text-xs font-semibold text-blue-300 uppercase tracking-wider">
                 Messages
               </h3>
             </div>
@@ -310,30 +310,30 @@ export function MenteeLayout({ children }: { children: React.ReactNode }) {
             <div>
               <button
                 onClick={() => setMessagesExpanded(!messagesExpanded)}
-                className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-purple-800/50 transition-colors w-full text-left group relative"
+                className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-teal-600/50/50 transition-colors w-full text-left group relative"
               >
-                <MessageSquare className="w-5 h-5 text-purple-100 group-hover:text-white transition-colors flex-shrink-0" />
-                <span className="text-sm font-medium text-purple-100 group-hover:text-white transition-colors flex-1">
+                <MessageSquare className="w-5 h-5 text-teal-100 group-hover:text-white transition-colors flex-shrink-0" />
+                <span className="text-sm font-medium text-teal-100 group-hover:text-white transition-colors flex-1">
                   Messages
                 </span>
                 <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs font-bold rounded-full flex items-center justify-center">
                   3
                 </span>
                 {messagesExpanded ? (
-                  <ChevronDown className="w-4 h-4 text-purple-300 group-hover:text-white transition-colors" />
+                  <ChevronDown className="w-4 h-4 text-blue-300 group-hover:text-white transition-colors" />
                 ) : (
-                  <ChevronRight className="w-4 h-4 text-purple-300 group-hover:text-white transition-colors" />
+                  <ChevronRight className="w-4 h-4 text-blue-300 group-hover:text-white transition-colors" />
                 )}
               </button>
               
               {messagesExpanded && (
-                <div className="ml-10 mt-1 space-y-1 border-l-2 border-purple-700 pl-3">
+                <div className="ml-10 mt-1 space-y-1 border-l-2 border-blue-700 pl-3">
                   <Link
                     to="/mentee/messages/mentor"
                     className={`flex items-center justify-between px-3 py-2 rounded-lg transition-all duration-200 text-sm ${
                       isActive('/mentee/messages/mentor')
-                        ? 'bg-purple-800 text-white'
-                        : 'hover:bg-purple-800/50 text-purple-50 hover:text-white'
+                        ? 'bg-blue-800 text-white'
+                        : 'hover:bg-teal-600/50/50 text-blue-50 hover:text-white'
                     }`}
                   >
                     <span>Mentor Messages</span>
@@ -345,8 +345,8 @@ export function MenteeLayout({ children }: { children: React.ReactNode }) {
                     to="/mentee/messages/announcements"
                     className={`flex items-center justify-between px-3 py-2 rounded-lg transition-all duration-200 text-sm ${
                       isActive('/mentee/messages/announcements')
-                        ? 'bg-purple-800 text-white'
-                        : 'hover:bg-purple-800/50 text-purple-50 hover:text-white'
+                        ? 'bg-blue-800 text-white'
+                        : 'hover:bg-teal-600/50/50 text-blue-50 hover:text-white'
                     }`}
                   >
                     <span>Admin Announcements</span>
@@ -361,18 +361,18 @@ export function MenteeLayout({ children }: { children: React.ReactNode }) {
         </nav>
 
         {/* Footer Section - Fixed at Bottom */}
-        <div className="px-4 py-4 border-t border-purple-800">
+        <div className="px-4 py-4 border-t border-blue-800">
           {/* User Profile Card */}
-          <div className="px-4 py-3 bg-purple-800/50 rounded-lg mb-3">
+          <div className="px-4 py-3 bg-blue-800/50 rounded-lg mb-3">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 bg-purple-700 rounded-lg flex items-center justify-center font-bold text-sm">
+              <div className="w-9 h-9 bg-blue-700 rounded-lg flex items-center justify-center font-bold text-sm">
                 {user?.name?.[0]?.toUpperCase() || 'S'}
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-semibold text-white truncate">
                   {user?.name || 'Scholar'}
                 </p>
-                <p className="text-xs text-purple-300">Scholar</p>
+                <p className="text-xs text-blue-300">Scholar</p>
               </div>
             </div>
           </div>
@@ -382,8 +382,8 @@ export function MenteeLayout({ children }: { children: React.ReactNode }) {
             to="/mentee/profile"
             className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 mb-1 ${
               isActive('/mentee/profile')
-                ? 'bg-purple-800 text-white shadow-md'
-                : 'hover:bg-purple-800/50 text-purple-50 hover:text-white'
+                ? 'bg-blue-800 text-white shadow-md'
+                : 'hover:bg-teal-600/50/50 text-blue-50 hover:text-white'
             }`}
           >
             <UserCircle className="w-5 h-5 flex-shrink-0" />
@@ -395,8 +395,8 @@ export function MenteeLayout({ children }: { children: React.ReactNode }) {
             to="/mentee/settings"
             className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 mb-1 ${
               isActive('/mentee/settings')
-                ? 'bg-purple-800 text-white shadow-md'
-                : 'hover:bg-purple-800/50 text-purple-50 hover:text-white'
+                ? 'bg-blue-800 text-white shadow-md'
+                : 'hover:bg-teal-600/50/50 text-blue-50 hover:text-white'
             }`}
           >
             <Settings className="w-5 h-5 flex-shrink-0" />
@@ -435,7 +435,7 @@ export function MenteeLayout({ children }: { children: React.ReactNode }) {
         </header>
 
         {/* Page Content */}
-        <main className="flex-1 p-6 overflow-y-auto bg-gray-50">
+        <main className="flex-1 p-6 overflow-y-auto bg-blue-50">
           {children}
         </main>
       </div>

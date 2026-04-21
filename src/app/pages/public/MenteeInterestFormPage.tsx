@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Users, GraduationCap, MapPin, Mail, Phone, ArrowRight, Check, Info, Loader2 } from 'lucide-react';
 import { PrivacyPolicyModal } from '@/app/components/PrivacyPolicyModal';
 import { projectId, publicAnonKey } from '/utils/supabase/info';
+import { useAuth } from '@/app/contexts/AuthContext';
 
 type HighestDegree = 'high-school' | 'bachelor' | 'master' | 'mphil' | 'phd';
 type MentorInterest = 'yes' | 'no' | 'maybe';
@@ -54,6 +55,7 @@ export default function MenteeInterestFormPage() {
   
   const [errors, setErrors] = useState<Record<string, string>>({});
   const navigate = useNavigate();
+  const { signup } = useAuth();
 
   // Check email availability with backend
   const checkEmailAvailability = async (emailToCheck: string) => {
@@ -230,9 +232,6 @@ export default function MenteeInterestFormPage() {
 
     if (currentStep === 1) {
       isValid = validateStep1();
-      if (isValid) {
-        setShowComingSoon(true); // Show coming soon banner after step 1
-      }
     } else if (currentStep === 2) {
       isValid = validateStep2();
     } else if (currentStep === 3) {
@@ -259,8 +258,30 @@ export default function MenteeInterestFormPage() {
       return;
     }
 
-    // Since coming soon is active, do nothing on submit
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setIsSubmitting(true);
+    setErrors({});
+    try {
+      await signup(email, password, 'mentee', {
+        firstName,
+        lastName,
+        name: `${firstName} ${lastName}`.trim(),
+        educationLevel: highestDegree,
+        discipline,
+        areaOfStudy: discipline,
+        institution: institutionOfDegree,
+        careerGoals: academicAspirations,
+        mentorshipNeeds: supportNeeded,
+        motivation: supportNeeded,
+        location: `${city}, ${country}`,
+        documents: [],
+      });
+      navigate('/application-pending');
+    } catch (error: any) {
+      setErrors({ submit: error?.message || 'Failed to submit mentee interest form. Please try again.' });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const getWordCount = (text: string) => {

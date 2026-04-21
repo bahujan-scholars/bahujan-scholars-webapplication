@@ -30,6 +30,7 @@ import ForgotPasswordPage from '@/app/pages/public/ForgotPasswordPage';
 import ResetPasswordPage from '@/app/pages/public/ResetPasswordPage';
 import CreateNeelaveniPage from '@/app/pages/public/CreateNeelaveniPage';
 import DebugAuthPage from '@/app/pages/public/DebugAuthPage';
+import ApplicationPendingPage from '@/app/pages/public/ApplicationPendingPage';
 
 // Dashboard Pages
 import MenteeDashboardPage from '@/app/pages/dashboard/MenteeDashboardPage';
@@ -155,6 +156,7 @@ export default function App() {
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/create-neelaveni" element={<CreateNeelaveniPage />} />
           <Route path="/debug-auth" element={<DebugAuthPage />} />
+          <Route path="/application-pending" element={<ApplicationPendingPage />} />
           
           {/* Email Test Route - For Testing Email System */}
           <Route path="/test-email" element={<EmailTest />} />

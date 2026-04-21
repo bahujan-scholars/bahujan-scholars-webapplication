@@ -203,10 +203,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signup = async (email: string, password: string, role: string, profileData?: any) => {
     try {
+      const explicitFirstName = profileData?.firstName?.trim();
+      const explicitLastName = profileData?.lastName?.trim();
+      const fullName = profileData?.name?.trim() || '';
+      const [derivedFirstName = '', ...restNameParts] = fullName.split(' ').filter(Boolean);
+      const derivedLastName = restNameParts.join(' ');
+
       const response = await authAPI.signup({
         email,
         password,
         name: profileData?.name || '',
+        firstName: explicitFirstName || derivedFirstName,
+        lastName: explicitLastName || derivedLastName,
         role,
         ...profileData
       });

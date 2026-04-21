@@ -1,6 +1,7 @@
 import { PublicLayout } from '@/app/components/PublicLayout';
 import { useState, useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '@/app/contexts/AuthContext';
 import { CheckCircle2, Mail, User, GraduationCap, Briefcase, Heart, Users, Info, ArrowRight, Check, Loader2 } from 'lucide-react';
 import { PrivacyPolicyModal } from '@/app/components/PrivacyPolicyModal';
 import { projectId, publicAnonKey } from '/utils/supabase/info';
@@ -44,6 +45,8 @@ export default function MentorRegistrationPage() {
   
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const { signup } = useAuth();
+  const navigate = useNavigate();
 
   // Check email availability with backend
   const checkEmailAvailability = async (emailToCheck: string) => {
@@ -191,9 +194,6 @@ export default function MentorRegistrationPage() {
 
     if (currentStep === 1) {
       isValid = validateStep1();
-      if (isValid) {
-        setShowComingSoon(true); // Show coming soon banner after step 1
-      }
     } else if (currentStep === 2) {
       isValid = validateStep2();
     }
@@ -218,8 +218,29 @@ export default function MentorRegistrationPage() {
       return;
     }
 
-    // Since coming soon is active, do nothing on submit
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setIsSubmitting(true);
+    setErrors({});
+    try {
+      await signup(email, password, 'mentor', {
+        firstName,
+        lastName,
+        name: `${firstName} ${lastName}`.trim(),
+        educationLevel,
+        subjectOfDegree,
+        occupation,
+        institution,
+        hasInternationalExperience: hasInternationalExperience === 'yes',
+        internationalExperienceDetails,
+        motivation,
+        suggestedMentors
+      });
+      navigate('/application-pending');
+    } catch (error: any) {
+      setErrors({ submit: error?.message || 'Failed to submit mentor registration. Please try again.' });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (

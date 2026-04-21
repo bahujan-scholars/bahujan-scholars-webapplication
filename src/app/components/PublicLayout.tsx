@@ -231,6 +231,12 @@ export function PublicLayout({
 
                 <div className="hidden md:flex items-center gap-3">
                   <Link
+                    to="/login"
+                    className="px-6 py-2.5 border border-emerald-700 text-emerald-800 hover:bg-emerald-50 font-semibold rounded-lg transition-all text-[15px]"
+                  >
+                    Sign In
+                  </Link>
+                  <Link
                     to="/signup"
                     className="px-6 py-2.5 bg-gradient-to-r from-emerald-700 to-emerald-800 hover:from-emerald-800 hover:to-emerald-900 text-white font-semibold rounded-lg shadow-md hover:shadow-lg transition-all text-[15px]"
                   >
@@ -305,6 +311,13 @@ export function PublicLayout({
                       YouTube
                     </Link>
                     <div className="pt-4 border-t border-gray-200">
+                      <Link
+                        to="/login"
+                        className="px-6 py-2.5 border border-emerald-700 text-emerald-800 font-semibold rounded-lg text-center block mb-2"
+                        onClick={() => setMobileMenuOpen(false)}
+                      >
+                        Sign In
+                      </Link>
                       <Link
                         to="/signup"
                         className="px-6 py-2.5 bg-gradient-to-r from-emerald-700 to-emerald-800 hover:from-emerald-800 hover:to-emerald-900 text-white font-semibold rounded-lg text-center shadow-md block"
@@ -625,6 +638,12 @@ export function PublicLayout({
 
                 <div className="hidden md:flex items-center gap-3">
                   <Link
+                    to="/login"
+                    className="px-6 py-2.5 border border-emerald-700 text-emerald-800 hover:bg-emerald-50 font-semibold rounded-lg transition-all text-[15px]"
+                  >
+                    Sign In
+                  </Link>
+                  <Link
                     to="/signup"
                     className="px-6 py-2.5 bg-gradient-to-r from-emerald-700 to-emerald-800 hover:from-emerald-800 hover:to-emerald-900 text-white font-semibold rounded-lg shadow-md hover:shadow-lg transition-all text-[15px]"
                   >
@@ -699,6 +718,13 @@ export function PublicLayout({
                       YouTube
                     </Link>
                     <div className="pt-4 border-t border-gray-200">
+                      <Link
+                        to="/login"
+                        className="px-6 py-2.5 border border-emerald-700 text-emerald-800 font-semibold rounded-lg text-center block mb-2"
+                        onClick={() => setMobileMenuOpen(false)}
+                      >
+                        Sign In
+                      </Link>
                       <Link
                         to="/signup"
                         className="px-6 py-2.5 bg-gradient-to-r from-emerald-700 to-emerald-800 hover:from-emerald-800 hover:to-emerald-900 text-white font-semibold rounded-lg text-center shadow-md block"

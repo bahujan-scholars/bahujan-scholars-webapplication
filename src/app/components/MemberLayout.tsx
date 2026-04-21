@@ -45,16 +45,16 @@ export function MemberLayout({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-blue-50">
       {/* Top Navigation Bar */}
-      <nav className="bg-white border-b border-gray-200 fixed top-0 left-0 right-0 z-40">
+      <nav className="bg-white border-b border-blue-200 fixed top-0 left-0 right-0 z-40">
         <div className="px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             {/* Logo */}
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setSidebarOpen(!sidebarOpen)}
-                className="lg:hidden p-2 rounded-md text-gray-600 hover:text-gray-900 hover:bg-gray-100"
+                className="lg:hidden p-2 rounded-md text-blue-600 hover:text-gray-900 hover:bg-blue-100"
               >
                 <Menu className="w-6 h-6" />
               </button>
@@ -72,13 +72,13 @@ export function MemberLayout({ children }: { children: React.ReactNode }) {
             {/* User Menu */}
             <div className="flex items-center gap-4">
               {/* Notifications */}
-              <button className="relative p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg">
+              <button className="relative p-2 text-blue-600 hover:text-gray-900 hover:bg-blue-100 rounded-lg">
                 <Bell className="w-5 h-5" />
                 <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
               </button>
 
               {/* Profile */}
-              <div className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-gray-100">
+              <div className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-blue-100">
                 <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center">
                   <span className="text-sm font-bold text-white">
                     {user?.name?.charAt(0) || 'M'}
@@ -291,14 +291,14 @@ export function MemberLayout({ children }: { children: React.ReactNode }) {
               <h3 className="text-xl font-bold text-gray-900">Logout Confirmation</h3>
             </div>
             
-            <p className="text-gray-600 mb-6">
+            <p className="text-blue-600 mb-6">
               Are you sure you want to logout? You will need to login again to access the community portal.
             </p>
             
             <div className="flex gap-3">
               <button
                 onClick={() => setShowLogoutModal(false)}
-                className="flex-1 px-4 py-2.5 border border-gray-300 hover:bg-gray-50 text-gray-700 rounded-lg font-medium transition-colors"
+                className="flex-1 px-4 py-2.5 border border-gray-300 hover:bg-blue-50 text-gray-700 rounded-lg font-medium transition-colors"
               >
                 Cancel
               </button>

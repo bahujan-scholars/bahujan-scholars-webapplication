@@ -199,12 +199,16 @@ app.post("/make-server-929e102c/signup", async (c) => {
         console.error('❌ Mentor profile creation error:', mentorError);
       }
 
-      // Send email to admin
-      await sendEmail(
-        'admin@bahujanscholars.org',
-        'New Mentor Application',
-        `<p>New mentor application from ${firstName} ${lastName} (${email})</p>`
-      );
+      // Send admin notification, but do not block signup on email provider failures
+      try {
+        await sendEmail(
+          'admin@bahujanscholars.org',
+          'New Mentor Application',
+          `<p>New mentor application from ${firstName} ${lastName} (${email})</p>`
+        );
+      } catch (emailError) {
+        console.warn('⚠️ Mentor admin notification failed (non-blocking):', emailError);
+      }
     }
 
     // Create mentee profile if mentee
@@ -228,12 +232,16 @@ app.post("/make-server-929e102c/signup", async (c) => {
         console.error('❌ Mentee profile creation error:', menteeError);
       }
 
-      // Send email to admin
-      await sendEmail(
-        'admin@bahujanscholars.org',
-        'New Mentee Application',
-        `<p>New mentee application from ${firstName} ${lastName} (${email})</p>`
-      );
+      // Send admin notification, but do not block signup on email provider failures
+      try {
+        await sendEmail(
+          'admin@bahujanscholars.org',
+          'New Mentee Application',
+          `<p>New mentee application from ${firstName} ${lastName} (${email})</p>`
+        );
+      } catch (emailError) {
+        console.warn('⚠️ Mentee admin notification failed (non-blocking):', emailError);
+      }
     }
 
     // Create directory entry for approved members

@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Users, GraduationCap, Briefcase, MapPin, Mail, Phone, ArrowRight, Check, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { PrivacyPolicyModal } from '@/app/components/PrivacyPolicyModal';
 import { projectId, publicAnonKey } from '/utils/supabase/info';
+import { useAuth } from '@/app/contexts/AuthContext';
 
 type EducationLevel = 'bachelor' | 'master' | 'mphil' | 'phd';
 type CurrentStatus = 'student' | 'faculty' | 'professional' | 'other';
@@ -64,6 +65,7 @@ export default function CommunityMemberSignUpPage() {
   
   const [errors, setErrors] = useState<Record<string, string>>({});
   const navigate = useNavigate();
+  const { signup } = useAuth();
 
   // Check email availability with backend
   const checkEmailAvailability = async (emailToCheck: string) => {
@@ -248,9 +250,6 @@ export default function CommunityMemberSignUpPage() {
 
     if (currentStep === 1) {
       isValid = validateStep1();
-      if (isValid) {
-        setShowComingSoon(true); // Show coming soon banner after step 1
-      }
     } else if (currentStep === 2) {
       isValid = validateStep2();
     }
@@ -275,8 +274,29 @@ export default function CommunityMemberSignUpPage() {
       return;
     }
 
-    // Since coming soon is active, do nothing on submit
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setIsSubmitting(true);
+    setErrors({});
+    try {
+      await signup(email, password, 'member', {
+        firstName,
+        lastName,
+        name: `${firstName} ${lastName}`.trim(),
+        educationLevel,
+        institutionName,
+        subjectArea,
+        currentStatus,
+        city,
+        country,
+        mobile,
+        mentorInterest
+      });
+      navigate('/member-home');
+    } catch (error: any) {
+      setErrors({ submit: error?.message || 'Failed to create account. Please try again.' });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
