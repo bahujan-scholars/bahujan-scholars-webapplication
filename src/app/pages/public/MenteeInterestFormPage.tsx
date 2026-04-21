@@ -14,7 +14,6 @@ export default function MenteeInterestFormPage() {
   const [showPrivacyModal, setShowPrivacyModal] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isCheckingEmail, setIsCheckingEmail] = useState(false);
-  const [showComingSoon, setShowComingSoon] = useState(false);
   
   // Personal Information
   const [firstName, setFirstName] = useState('');
@@ -290,50 +289,6 @@ export default function MenteeInterestFormPage() {
 
   return (
     <PublicLayout>
-      {/* Coming Soon Screen */}
-      {showComingSoon ? (
-        <section className="py-16 lg:py-24 bg-gradient-to-b from-gray-50 to-white min-h-screen flex items-center">
-          <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-            <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-8 lg:p-12 text-center">
-              <div className="inline-flex items-center justify-center w-20 h-20 bg-purple-100 rounded-full mb-6">
-                <Check className="w-10 h-10 text-purple-600" />
-              </div>
-              <h1 className="text-3xl font-bold text-gray-900 mb-4">
-                Thank You for Your Interest!
-              </h1>
-              <p className="text-lg text-gray-600 mb-6">
-                We're thrilled that you're interested in the Bahujan Scholars mentorship program.
-              </p>
-              <div className="bg-amber-50 border border-amber-200 rounded-xl p-6 mb-8">
-                <p className="text-amber-800 font-semibold mb-2">
-                  🚀 Coming Soon
-                </p>
-                <p className="text-sm text-amber-700">
-                  Mentee registration and dashboard access will be available soon. We're building a comprehensive platform to support your academic journey.
-                </p>
-              </div>
-              <p className="text-gray-600 mb-8">
-                Thank you for your patience. In the meantime, explore our resources or reach out with any questions.
-              </p>
-              <div className="flex flex-col sm:flex-row justify-center gap-4">
-                <Link
-                  to="/"
-                  className="px-6 py-3 bg-purple-600 text-white font-semibold rounded-xl hover:bg-purple-700 transition-colors"
-                >
-                  Return to Home
-                </Link>
-                <Link
-                  to="/contact"
-                  className="px-6 py-3 border-2 border-gray-300 text-gray-700 font-semibold rounded-xl hover:bg-gray-50 transition-colors"
-                >
-                  Contact Us
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
-      ) : (
-        <>
       {/* Header */}
       <section className="relative bg-gradient-to-br from-blue-900 via-purple-900 to-blue-900 py-12 lg:py-16 overflow-hidden">
         <div className="absolute inset-0 opacity-10">
@@ -448,25 +403,6 @@ export default function MenteeInterestFormPage() {
       {/* Form Section */}
       <section className="py-16 bg-gradient-to-b from-gray-50 to-white">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-
-          {/* Coming Soon Banner - shows on steps 2, 3, and 4 */}
-          {showComingSoon && currentStep > 1 && (
-            <div className="bg-amber-50 border-2 border-amber-200 rounded-xl p-6 mb-6 shadow-sm">
-              <div className="flex items-start gap-3">
-                <div className="flex-shrink-0 w-8 h-8 bg-amber-200 rounded-lg flex items-center justify-center">
-                  <span className="text-amber-800 text-xl">🚀</span>
-                </div>
-                <div>
-                  <h3 className="text-amber-900 font-semibold mb-1">
-                    Coming Soon
-                  </h3>
-                  <p className="text-sm text-amber-800">
-                    Account creation and dashboard access are currently under development. Feel free to explore the remaining steps, but note that signup functionality is not yet available.
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
 
           <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-8 lg:p-12">
 
@@ -1006,6 +942,11 @@ export default function MenteeInterestFormPage() {
             {/* Step 4: Other */}
             {currentStep === 4 && (
               <form onSubmit={handleSubmit}>
+                {errors.submit && (
+                  <div className="p-4 bg-red-50 border border-red-200 rounded-xl mb-6">
+                    <p className="text-sm text-red-800">{errors.submit}</p>
+                  </div>
+                )}
                 <div className="flex items-center gap-3 mb-8">
                   <div className="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center">
                     <Info className="w-6 h-6 text-purple-600" />
@@ -1250,9 +1191,6 @@ export default function MenteeInterestFormPage() {
           </div>
         </div>
       </section>
-      </>
-      )}
-
       {/* Privacy Policy Modal */}
       <PrivacyPolicyModal isOpen={showPrivacyModal} onClose={() => setShowPrivacyModal(false)} />
     </PublicLayout>

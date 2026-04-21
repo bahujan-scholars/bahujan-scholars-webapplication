@@ -1,7 +1,7 @@
 import { Hono } from "npm:hono";
 import { cors } from "npm:hono/cors";
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import * as bcrypt from "https://deno.land/x/bcrypt@v0.4.1/mod.ts";
+import bcrypt from "npm:bcryptjs@2.4.3";
 
 const app = new Hono();
 
@@ -150,7 +150,7 @@ app.post("/make-server-929e102c/signup", async (c) => {
     }
 
     // Hash password
-    const passwordHash = await bcrypt.hash(password);
+    const passwordHash = await bcrypt.hash(password, 10);
 
     // Determine application status based on role
     const menteeStatus = role === 'mentee' ? 'pending' : 'none';
@@ -290,7 +290,7 @@ app.post("/make-server-929e102c/signup", async (c) => {
     console.error('❌ Signup error:', error);
     return c.json({ 
       success: false, 
-      error: 'An error occurred during signup' 
+      error: error instanceof Error ? error.message : 'An error occurred during signup' 
     }, 500);
   }
 });

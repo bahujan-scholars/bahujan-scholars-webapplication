@@ -13,7 +13,6 @@ export default function MentorRegistrationPage() {
   const [showPrivacyModal, setShowPrivacyModal] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isCheckingEmail, setIsCheckingEmail] = useState(false);
-  const [showComingSoon, setShowComingSoon] = useState(false);
   
   // Personal Information
   const [email, setEmail] = useState('');
@@ -353,25 +352,6 @@ export default function MentorRegistrationPage() {
       {/* Form Section */}
       <section className="py-16 bg-gradient-to-b from-gray-50 to-white">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-
-          {/* Coming Soon Banner - shows on steps 2 and 3 */}
-          {showComingSoon && currentStep > 1 && (
-            <div className="bg-amber-50 border-2 border-amber-200 rounded-xl p-6 mb-6 shadow-sm">
-              <div className="flex items-start gap-3">
-                <div className="flex-shrink-0 w-8 h-8 bg-amber-200 rounded-lg flex items-center justify-center">
-                  <span className="text-amber-800 text-xl">🚀</span>
-                </div>
-                <div>
-                  <h3 className="text-amber-900 font-semibold mb-1">
-                    Coming Soon
-                  </h3>
-                  <p className="text-sm text-amber-800">
-                    Mentor registration and dashboard access are currently under development. Feel free to explore the remaining steps, but note that signup functionality is not yet available.
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
 
           <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-8 lg:p-12">
 
@@ -752,6 +732,11 @@ export default function MentorRegistrationPage() {
             {/* Step 3: Motivation & Network */}
             {currentStep === 3 && (
               <form onSubmit={handleSubmit}>
+                {errors.submit && (
+                  <div className="p-4 bg-red-50 border border-red-200 rounded-xl mb-6">
+                    <p className="text-sm text-red-800">{errors.submit}</p>
+                  </div>
+                )}
                 <div className="flex items-center gap-3 mb-8">
                   <div className="w-12 h-12 bg-pink-100 rounded-xl flex items-center justify-center">
                     <Heart className="w-6 h-6 text-pink-600" />

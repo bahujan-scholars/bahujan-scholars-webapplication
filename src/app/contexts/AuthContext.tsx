@@ -224,9 +224,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       setUser(response.user);
-      
-      // Auto-login after signup
-      await login(email, password);
+      setAccessToken(response.access_token || null);
     } catch (error) {
       console.error('Signup error:', error);
       throw error;
