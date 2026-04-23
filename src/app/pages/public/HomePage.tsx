@@ -58,7 +58,7 @@ export default function HomePage() {
     const fetchVideos = async () => {
       setLoadingVideos(true);
       try {
-        const url = `https://${projectId}.supabase.co/functions/v1/make-server/testimonial-videos`;
+        const url = `https://${projectId}.supabase.co/functions/v1/make-server-929e102c/testimonial-videos`;
         console.log(
           "🎬 Fetching testimonial videos from:",
           url,
