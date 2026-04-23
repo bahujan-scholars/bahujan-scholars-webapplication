@@ -240,18 +240,6 @@ export default function HomePage() {
 
             {/* Stats Badge and Button */}
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8">
-              {/* 1200+ Participants Badge */}
-              <div className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-emerald-800 to-slate-950 text-white rounded-full text-lg font-bold shadow-lg">
-                <Users className="w-5 h-5" />
-                1200+ Participants Engaged
-              </div>
-
-              {/* 140+ Global Scholars Button */}
-              <div className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-emerald-800 to-slate-950 text-white rounded-full text-lg font-bold shadow-lg">
-                <Users className="w-5 h-5" />
-                140+ Global Scholars
-              </div>
-            </div>
 
             <div className="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
               {/* Global Reach */}
@@ -290,12 +278,12 @@ export default function HomePage() {
                 <p className="text-gray-700 leading-relaxed text-base">
                   Our network comprises{" "}
                   <span className="font-bold text-[#22409A]">
-                    141 international Bahujan scholars
+                    150+ international Bahujan scholars
                   </span>{" "}
                   connected via our core communication hub and
                   over{" "}
                   <span className="font-bold text-[#22409A]">
-                    150 mentors
+                    170 mentors
                   </span>{" "}
                   registered for our one-on-one mentoring
                   program.
