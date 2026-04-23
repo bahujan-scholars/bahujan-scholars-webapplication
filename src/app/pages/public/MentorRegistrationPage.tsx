@@ -2,9 +2,10 @@ import { PublicLayout } from '@/app/components/PublicLayout';
 import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/app/contexts/AuthContext';
-import { CheckCircle2, Mail, User, GraduationCap, Briefcase, Heart, Users, Info, ArrowRight, Check, Loader2 } from 'lucide-react';
+import { CheckCircle2, Mail, User, GraduationCap, Briefcase, Heart, Users, Info, ArrowRight, Check, Loader2, Eye, EyeOff, ChevronDown, Phone, MapPin } from 'lucide-react';
 import { PrivacyPolicyModal } from '@/app/components/PrivacyPolicyModal';
 import { projectId, publicAnonKey } from '/utils/supabase/info';
+import { COUNTRIES, PROFESSIONS, ACADEMIC_DISCIPLINES, COUNTRY_CODES } from '@/app/data/dropdownData';
 
 type EducationLevel = 'bachelor' | 'master' | 'mphil' | 'phd';
 
@@ -19,6 +20,10 @@ export default function MentorRegistrationPage() {
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [phone, setPhone] = useState('');
+  const [countryCode, setCountryCode] = useState('+91');
+  const [country, setCountry] = useState('');
   
   // Email validation
   const emailCheckTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -26,6 +31,9 @@ export default function MentorRegistrationPage() {
   // Education
   const [educationLevel, setEducationLevel] = useState<EducationLevel | ''>('');
   const [subjectOfDegree, setSubjectOfDegree] = useState('');
+  
+  // Get available disciplines based on education level
+  const availableDisciplines = educationLevel ? ACADEMIC_DISCIPLINES[educationLevel] || [] : [];
   
   // Academic / Professional Background
   const [hasInternationalExperience, setHasInternationalExperience] = useState<'yes' | 'no' | ''>('');
@@ -47,7 +55,7 @@ export default function MentorRegistrationPage() {
   const { signup } = useAuth();
   const navigate = useNavigate();
 
-  // Check email availability with backend
+  // Check email availability with backend and local storage fallback
   const checkEmailAvailability = async (emailToCheck: string) => {
     if (!emailToCheck || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailToCheck)) {
       return; // Don't check if email is empty or invalid format
@@ -58,25 +66,47 @@ export default function MentorRegistrationPage() {
     try {
       console.log('🔍 Checking email availability:', emailToCheck);
       
-      const response = await fetch(
-        `https://${projectId}.supabase.co/functions/v1/make-server-929e102c/check-email`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${publicAnonKey}`
-          },
-          body: JSON.stringify({ email: emailToCheck })
+      // First check local storage for existing users
+      const registeredUsers = JSON.parse(localStorage.getItem('registered_users') || '[]');
+      const emailExists = registeredUsers.some((user: any) => user.email.toLowerCase() === emailToCheck.toLowerCase());
+      
+      if (emailExists) {
+        console.log('❌ Email already registered locally:', emailToCheck);
+        setErrors(prev => ({ ...prev, email: 'This email is already registered' }));
+        setIsCheckingEmail(false);
+        return;
+      }
+
+      // Try backend check
+      try {
+        const response = await fetch(
+          `https://${projectId}.supabase.co/functions/v1/make-server-929e102c/check-email`,
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${publicAnonKey}`
+            },
+            body: JSON.stringify({ email: emailToCheck })
+          }
+        );
+        
+        const data = await response.json();
+        
+        if (response.ok && !data.available) {
+          console.log('❌ Email not available:', data.message);
+          setErrors(prev => ({ ...prev, email: data.message }));
+        } else if (response.ok && data.available) {
+          console.log('✅ Email is available');
+          setErrors(prev => {
+            const newErrors = { ...prev };
+            delete newErrors.email;
+            return newErrors;
+          });
         }
-      );
-      
-      const data = await response.json();
-      
-      if (response.ok && !data.available) {
-        console.log('❌ Email not available:', data.message);
-        setErrors(prev => ({ ...prev, email: data.message }));
-      } else if (response.ok && data.available) {
-        console.log('✅ Email is available');
+      } catch (backendError) {
+        console.warn('⚠️ Backend check unavailable, using local validation only:', backendError);
+        // Backend is down, but we already checked local storage above
         setErrors(prev => {
           const newErrors = { ...prev };
           delete newErrors.email;
@@ -189,6 +219,12 @@ export default function MentorRegistrationPage() {
   };
 
   const handleNext = () => {
+    // Don't allow progression if email is still being checked
+    if (isCheckingEmail) {
+      setErrors({ email: 'Please wait while we check your email availability.' });
+      return;
+    }
+
     let isValid = false;
 
     if (currentStep === 1) {
@@ -231,7 +267,9 @@ export default function MentorRegistrationPage() {
         hasInternationalExperience: hasInternationalExperience === 'yes',
         internationalExperienceDetails,
         motivation,
-        suggestedMentors
+        suggestedMentors,
+        phone: phone ? `${countryCode} ${phone}` : '',
+        country
       });
       navigate('/application-pending');
     } catch (error: any) {
@@ -389,7 +427,17 @@ export default function MentorRegistrationPage() {
                         id="email"
                         type="email"
                         value={email}
-                        onChange={(e) => setEmail(e.target.value)}
+                        onChange={(e) => {
+                          setEmail(e.target.value);
+                          // Clear email error when user starts typing
+                          if (errors.email) {
+                            setErrors(prev => {
+                              const newErrors = { ...prev };
+                              delete newErrors.email;
+                              return newErrors;
+                            });
+                          }
+                        }}
                         className={`w-full pl-11 pr-4 py-3 border-2 ${
                           errors.email ? 'border-red-500' : 'border-gray-200'
                         } rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent transition-all`}
@@ -455,19 +503,82 @@ export default function MentorRegistrationPage() {
                     <label htmlFor="password" className="block text-sm font-semibold text-gray-700 mb-2">
                       Password <span className="text-red-600">*</span>
                     </label>
-                    <input
-                      id="password"
-                      type="password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      className={`w-full px-4 py-3 border-2 ${
-                        errors.password ? 'border-red-500' : 'border-gray-200'
-                      } rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent transition-all`}
-                      placeholder="Enter a strong password"
-                    />
+                    <div className="relative">
+                      <input
+                        id="password"
+                        type={showPassword ? 'text' : 'password'}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        className={`w-full px-4 py-3 pr-12 border-2 ${
+                          errors.password ? 'border-red-500' : 'border-gray-200'
+                        } rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent transition-all`}
+                        placeholder="Enter a strong password"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                      >
+                        {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                      </button>
+                    </div>
                     {errors.password && (
                       <p className="mt-1 text-sm text-red-600">{errors.password}</p>
                     )}
+                  </div>
+
+                  {/* Phone (Optional) */}
+                  <div>
+                    <label htmlFor="phone" className="block text-sm font-semibold text-gray-700 mb-2">
+                      Phone <span className="text-gray-400 text-xs">(optional)</span>
+                    </label>
+                    <div className="flex">
+                      <div className="relative">
+                        <select
+                          value={countryCode}
+                          onChange={(e) => setCountryCode(e.target.value)}
+                          className="absolute left-3 top-1/2 -translate-y-1/2 w-20 h-8 bg-gray-100 border-r border-gray-300 rounded-l-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+                        >
+                          {COUNTRY_CODES.map((cc) => (
+                            <option key={cc.code} value={cc.code}>
+                              {cc.code}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <input
+                        id="phone"
+                        type="tel"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        className="flex-1 pl-24 pr-4 py-3 border-2 border-gray-200 rounded-r-xl focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent transition-all"
+                        placeholder="12345 67890"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Country */}
+                  <div>
+                    <label htmlFor="country" className="block text-sm font-semibold text-gray-700 mb-2">
+                      Country <span className="text-gray-400 text-xs">(optional)</span>
+                    </label>
+                    <div className="relative">
+                      <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                      <select
+                        id="country"
+                        value={country}
+                        onChange={(e) => setCountry(e.target.value)}
+                        className="w-full pl-11 pr-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent transition-all appearance-none bg-white"
+                      >
+                        <option value="">Select your country</option>
+                        {COUNTRIES.map((countryName) => (
+                          <option key={countryName} value={countryName}>
+                            {countryName}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" />
+                    </div>
                   </div>
                 </div>
 
@@ -582,16 +693,27 @@ export default function MentorRegistrationPage() {
                       <label htmlFor="subjectOfDegree" className="block text-sm font-semibold text-gray-700 mb-2">
                         Which subject did you complete your highest degree in? <span className="text-red-600">*</span>
                       </label>
-                      <input
-                        id="subjectOfDegree"
-                        type="text"
-                        value={subjectOfDegree}
-                        onChange={(e) => setSubjectOfDegree(e.target.value)}
-                        className={`w-full px-4 py-3 border-2 ${
-                          errors.subjectOfDegree ? 'border-red-500' : 'border-gray-200'
-                        } rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent transition-all`}
-                        placeholder="e.g., Computer Science, Sociology, Physics"
-                      />
+                      <div className="relative">
+                        <select
+                          id="subjectOfDegree"
+                          value={subjectOfDegree}
+                          onChange={(e) => setSubjectOfDegree(e.target.value)}
+                          className={`w-full px-4 py-3 pr-10 border-2 ${
+                            errors.subjectOfDegree ? 'border-red-500' : 'border-gray-200'
+                          } rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent transition-all appearance-none bg-white`}
+                          disabled={!educationLevel}
+                        >
+                          <option value="">
+                            {educationLevel ? 'Select your subject' : 'Please select education level first'}
+                          </option>
+                          {availableDisciplines.map((discipline) => (
+                            <option key={discipline} value={discipline}>
+                              {discipline}
+                            </option>
+                          ))}
+                        </select>
+                        <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" />
+                      </div>
                       {errors.subjectOfDegree && (
                         <p className="mt-1 text-sm text-red-600">{errors.subjectOfDegree}</p>
                       )}
@@ -671,16 +793,24 @@ export default function MentorRegistrationPage() {
                       <label htmlFor="occupation" className="block text-sm font-semibold text-gray-700 mb-2">
                         What is your occupation? <span className="text-red-600">*</span>
                       </label>
-                      <input
-                        id="occupation"
-                        type="text"
-                        value={occupation}
-                        onChange={(e) => setOccupation(e.target.value)}
-                        className={`w-full px-4 py-3 border-2 ${
-                          errors.occupation ? 'border-red-500' : 'border-gray-200'
-                        } rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent transition-all`}
-                        placeholder="e.g., Professor, Research Scientist, PhD Student"
-                      />
+                      <div className="relative">
+                        <select
+                          id="occupation"
+                          value={occupation}
+                          onChange={(e) => setOccupation(e.target.value)}
+                          className={`w-full px-4 py-3 pr-10 border-2 ${
+                            errors.occupation ? 'border-red-500' : 'border-gray-200'
+                          } rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent transition-all appearance-none bg-white`}
+                        >
+                          <option value="">Select your occupation</option>
+                          {PROFESSIONS.map((profession) => (
+                            <option key={profession} value={profession}>
+                              {profession}
+                            </option>
+                          ))}
+                        </select>
+                        <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" />
+                      </div>
                       {errors.occupation && (
                         <p className="mt-1 text-sm text-red-600">{errors.occupation}</p>
                       )}

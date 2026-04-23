@@ -1,10 +1,11 @@
 import { PublicLayout } from '@/app/components/PublicLayout';
 import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Users, GraduationCap, MapPin, Mail, Phone, ArrowRight, Check, Info, Loader2 } from 'lucide-react';
+import { Users, GraduationCap, MapPin, Mail, Phone, ArrowRight, Check, Info, Loader2, Eye, EyeOff, ChevronDown } from 'lucide-react';
 import { PrivacyPolicyModal } from '@/app/components/PrivacyPolicyModal';
 import { projectId, publicAnonKey } from '/utils/supabase/info';
 import { useAuth } from '@/app/contexts/AuthContext';
+import { COUNTRIES, PROFESSIONS, ACADEMIC_DISCIPLINES, COUNTRY_CODES } from '@/app/data/dropdownData';
 
 type HighestDegree = 'high-school' | 'bachelor' | 'master' | 'mphil' | 'phd';
 type MentorInterest = 'yes' | 'no' | 'maybe';
@@ -22,7 +23,9 @@ export default function MenteeInterestFormPage() {
   const [country, setCountry] = useState('');
   const [email, setEmail] = useState('');
   const [cellPhone, setCellPhone] = useState('');
+  const [countryCode, setCountryCode] = useState('+91');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   
   // Email validation
   const emailCheckTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -30,6 +33,10 @@ export default function MenteeInterestFormPage() {
   // Education
   const [highestDegree, setHighestDegree] = useState<HighestDegree | ''>('');
   const [discipline, setDiscipline] = useState('');
+  
+  // Get available disciplines based on highest degree
+  const availableDisciplines = highestDegree ? ACADEMIC_DISCIPLINES[highestDegree] || [] : [];
+  
   const [institutionOfDegree, setInstitutionOfDegree] = useState('');
   const [currentlyPursuing, setCurrentlyPursuing] = useState<'yes' | 'no' | ''>('');
   const [pursuingDegreeName, setPursuingDegreeName] = useState('');
@@ -57,6 +64,7 @@ export default function MenteeInterestFormPage() {
   const { signup } = useAuth();
 
   // Check email availability with backend
+  // Check email availability with backend and local storage fallback
   const checkEmailAvailability = async (emailToCheck: string) => {
     if (!emailToCheck || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailToCheck)) {
       return; // Don't check if email is empty or invalid format
@@ -66,26 +74,50 @@ export default function MenteeInterestFormPage() {
     
     try {
       console.log('🔍 Checking email availability:', emailToCheck);
-      
-      const response = await fetch(
-        `https://${projectId}.supabase.co/functions/v1/make-server-929e102c/check-email`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${publicAnonKey}`
-          },
-          body: JSON.stringify({ email: emailToCheck })
+
+      // Local storage check first
+      try {
+        const registered = JSON.parse(localStorage.getItem('registered_users') || '[]');
+        const exists = registered.some((u: any) => u.email && u.email.toLowerCase() === emailToCheck.toLowerCase());
+        if (exists) {
+          console.log('❌ Email already registered locally:', emailToCheck);
+          setErrors(prev => ({ ...prev, email: 'This email is already registered' }));
+          setIsCheckingEmail(false);
+          return;
         }
-      );
-      
-      const data = await response.json();
-      
-      if (response.ok && !data.available) {
-        console.log('❌ Email not available:', data.message);
-        setErrors(prev => ({ ...prev, email: data.message }));
-      } else if (response.ok && data.available) {
-        console.log('✅ Email is available');
+      } catch (err) {
+        console.warn('Could not read registered_users from localStorage:', err);
+      }
+
+      // Try backend check
+      try {
+        const response = await fetch(
+          `https://${projectId}.supabase.co/functions/v1/make-server-929e102c/check-email`,
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${publicAnonKey}`
+            },
+            body: JSON.stringify({ email: emailToCheck })
+          }
+        );
+        
+        const data = await response.json();
+        
+        if (response.ok && !data.available) {
+          console.log('❌ Email not available:', data.message);
+          setErrors(prev => ({ ...prev, email: data.message }));
+        } else if (response.ok && data.available) {
+          console.log('✅ Email is available');
+          setErrors(prev => {
+            const newErrors = { ...prev };
+            delete newErrors.email;
+            return newErrors;
+          });
+        }
+      } catch (backendError) {
+        console.warn('⚠️ Backend check unavailable, using local validation only:', backendError);
         setErrors(prev => {
           const newErrors = { ...prev };
           delete newErrors.email;
@@ -227,6 +259,12 @@ export default function MenteeInterestFormPage() {
   };
 
   const handleNext = () => {
+    // Don't allow progression if email is still being checked
+    if (isCheckingEmail) {
+      setErrors({ email: 'Please wait while we check your email availability.' });
+      return;
+    }
+
     let isValid = false;
 
     if (currentStep === 1) {
@@ -272,6 +310,7 @@ export default function MenteeInterestFormPage() {
         mentorshipNeeds: supportNeeded,
         motivation: supportNeeded,
         location: `${city}, ${country}`,
+        phone: cellPhone ? `${countryCode} ${cellPhone}` : '',
         documents: [],
       });
       navigate('/application-pending');
@@ -498,16 +537,21 @@ export default function MenteeInterestFormPage() {
                       <label htmlFor="country" className="block text-sm font-semibold text-gray-700 mb-2">
                         Country <span className="text-red-600">*</span>
                       </label>
-                      <input
+                      <select
                         id="country"
-                        type="text"
                         value={country}
                         onChange={(e) => setCountry(e.target.value)}
                         className={`w-full px-4 py-3 border-2 ${
                           errors.country ? 'border-red-500' : 'border-gray-200'
                         } rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-600 focus:border-transparent transition-all`}
-                        placeholder="Your country"
-                      />
+                      >
+                        <option value="">Select your country</option>
+                        {COUNTRIES.map((countryName) => (
+                          <option key={countryName} value={countryName}>
+                            {countryName}
+                          </option>
+                        ))}
+                      </select>
                       {errors.country && (
                         <p className="mt-1 text-sm text-red-600">{errors.country}</p>
                       )}
@@ -525,7 +569,17 @@ export default function MenteeInterestFormPage() {
                         id="email"
                         type="email"
                         value={email}
-                        onChange={(e) => setEmail(e.target.value)}
+                        onChange={(e) => {
+                          setEmail(e.target.value);
+                          // Clear email error when user starts typing
+                          if (errors.email) {
+                            setErrors(prev => {
+                              const newErrors = { ...prev };
+                              delete newErrors.email;
+                              return newErrors;
+                            });
+                          }
+                        }}
                         className={`w-full pl-11 pr-4 py-3 border-2 ${
                           errors.email ? 'border-red-500' : 'border-gray-200'
                         } rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-600 focus:border-transparent transition-all`}
@@ -550,16 +604,25 @@ export default function MenteeInterestFormPage() {
                     <label htmlFor="password" className="block text-sm font-semibold text-gray-700 mb-2">
                       Password <span className="text-red-600">*</span>
                     </label>
-                    <input
-                      id="password"
-                      type="password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      className={`w-full px-4 py-3 border-2 ${
-                        errors.password ? 'border-red-500' : 'border-gray-200'
-                      } rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-600 focus:border-transparent transition-all`}
-                      placeholder="Enter a strong password (min 8 characters)"
-                    />
+                    <div className="relative">
+                      <input
+                        id="password"
+                        type={showPassword ? 'text' : 'password'}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        className={`w-full px-4 py-3 pr-12 border-2 ${
+                          errors.password ? 'border-red-500' : 'border-gray-200'
+                        } rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-600 focus:border-transparent transition-all`}
+                        placeholder="Enter a strong password (min 8 characters)"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                      >
+                        {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                      </button>
+                    </div>
                     {errors.password && (
                       <p className="mt-1 text-sm text-red-600">{errors.password}</p>
                     )}
@@ -570,15 +633,27 @@ export default function MenteeInterestFormPage() {
                     <label htmlFor="cellPhone" className="block text-sm font-semibold text-gray-700 mb-2">
                       Cell Phone <span className="text-gray-400 text-xs">(optional)</span>
                     </label>
-                    <div className="relative">
-                      <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                    <div className="flex">
+                      <div className="relative">
+                        <select
+                          value={countryCode}
+                          onChange={(e) => setCountryCode(e.target.value)}
+                          className="absolute left-3 top-1/2 -translate-y-1/2 w-20 h-8 bg-gray-100 border-r border-gray-300 rounded-l-xl text-sm focus:outline-none focus:ring-2 focus:ring-purple-600"
+                        >
+                          {COUNTRY_CODES.map((cc) => (
+                            <option key={cc.code} value={cc.code}>
+                              {cc.code}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
                       <input
                         id="cellPhone"
                         type="tel"
                         value={cellPhone}
                         onChange={(e) => setCellPhone(e.target.value)}
-                        className="w-full pl-11 pr-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-600 focus:border-transparent transition-all"
-                        placeholder="+91 12345 67890"
+                        className="flex-1 pl-24 pr-4 py-3 border-2 border-gray-200 rounded-r-xl focus:outline-none focus:ring-2 focus:ring-purple-600 focus:border-transparent transition-all"
+                        placeholder="12345 67890"
                       />
                     </div>
                   </div>
@@ -711,16 +786,21 @@ export default function MenteeInterestFormPage() {
                         <label htmlFor="discipline" className="block text-sm font-semibold text-gray-700 mb-2">
                           Discipline/Subject: <span className="text-red-600">*</span>
                         </label>
-                        <input
+                        <select
                           id="discipline"
-                          type="text"
                           value={discipline}
                           onChange={(e) => setDiscipline(e.target.value)}
                           className={`w-full px-4 py-3 border-2 ${
                             errors.discipline ? 'border-red-500' : 'border-gray-200'
                           } rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-600 focus:border-transparent transition-all`}
-                          placeholder="e.g., Computer Science, Sociology, Physics"
-                        />
+                        >
+                          <option value="">Select your discipline/subject</option>
+                          {availableDisciplines.map((disc) => (
+                            <option key={disc} value={disc}>
+                              {disc}
+                            </option>
+                          ))}
+                        </select>
                         {errors.discipline && (
                           <p className="mt-1 text-sm text-red-600">{errors.discipline}</p>
                         )}
@@ -907,14 +987,19 @@ export default function MenteeInterestFormPage() {
                     <label htmlFor="areaOfExpertise" className="block text-sm font-semibold text-gray-700 mb-2">
                       Area of Expertise/Proficiency:
                     </label>
-                    <input
+                    <select
                       id="areaOfExpertise"
-                      type="text"
                       value={areaOfExpertise}
                       onChange={(e) => setAreaOfExpertise(e.target.value)}
                       className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-600 focus:border-transparent transition-all"
-                      placeholder="Your professional expertise or skills"
-                    />
+                    >
+                      <option value="">Select your area of expertise</option>
+                      {PROFESSIONS.map((profession) => (
+                        <option key={profession} value={profession}>
+                          {profession}
+                        </option>
+                      ))}
+                    </select>
                   </div>
                 </div>
 

@@ -92,7 +92,7 @@ async function sendEmail(to: string, subject: string, html: string) {
 // ============================================================================
 
 // Health check
-app.get("/make-server-929e102c/health", (c) => {
+app.get("/health", (c) => {
   return c.json({ 
     status: 'ok',
     timestamp: new Date().toISOString()
@@ -100,7 +100,7 @@ app.get("/make-server-929e102c/health", (c) => {
 });
 
 // Signup endpoint
-app.post("/make-server-929e102c/signup", async (c) => {
+app.post("/signup", async (c) => {
   try {
     const body = await c.req.json();
     const { 
@@ -296,7 +296,7 @@ app.post("/make-server-929e102c/signup", async (c) => {
 });
 
 // Login endpoint
-app.post("/make-server-929e102c/login", async (c) => {
+app.post("/login", async (c) => {
   try {
     const body = await c.req.json();
     const { email, password } = body;
@@ -370,7 +370,7 @@ app.post("/make-server-929e102c/login", async (c) => {
 });
 
 // Verify token endpoint
-app.get("/make-server-929e102c/verify", async (c) => {
+app.get("/verify", async (c) => {
   try {
     const authHeader = c.req.header('Authorization');
     
@@ -426,7 +426,7 @@ app.get("/make-server-929e102c/verify", async (c) => {
 // ============================================================================
 
 // Get pending mentors
-app.get("/make-server-929e102c/admin/pending-mentors", async (c) => {
+app.get("/admin/pending-mentors", async (c) => {
   try {
     const authHeader = c.req.header('Authorization');
     if (!authHeader) {
@@ -454,7 +454,7 @@ app.get("/make-server-929e102c/admin/pending-mentors", async (c) => {
 });
 
 // Get pending mentees
-app.get("/make-server-929e102c/admin/pending-mentees", async (c) => {
+app.get("/admin/pending-mentees", async (c) => {
   try {
     const authHeader = c.req.header('Authorization');
     if (!authHeader) {
@@ -482,7 +482,7 @@ app.get("/make-server-929e102c/admin/pending-mentees", async (c) => {
 });
 
 // Approve mentor
-app.post("/make-server-929e102c/admin/approve-mentor/:id", async (c) => {
+app.post("/admin/approve-mentor/:id", async (c) => {
   try {
     const userId = c.req.param('id');
     const authHeader = c.req.header('Authorization');
@@ -544,7 +544,7 @@ app.post("/make-server-929e102c/admin/approve-mentor/:id", async (c) => {
 });
 
 // Reject mentor
-app.post("/make-server-929e102c/admin/reject-mentor/:id", async (c) => {
+app.post("/admin/reject-mentor/:id", async (c) => {
   try {
     const userId = c.req.param('id');
     const body = await c.req.json();
@@ -592,7 +592,7 @@ app.post("/make-server-929e102c/admin/reject-mentor/:id", async (c) => {
 });
 
 // Approve mentee
-app.post("/make-server-929e102c/admin/approve-mentee/:id", async (c) => {
+app.post("/admin/approve-mentee/:id", async (c) => {
   try {
     const userId = c.req.param('id');
     const authHeader = c.req.header('Authorization');
@@ -655,7 +655,7 @@ app.post("/make-server-929e102c/admin/approve-mentee/:id", async (c) => {
 });
 
 // Reject mentee
-app.post("/make-server-929e102c/admin/reject-mentee/:id", async (c) => {
+app.post("/admin/reject-mentee/:id", async (c) => {
   try {
     const userId = c.req.param('id');
     const body = await c.req.json();
@@ -703,7 +703,7 @@ app.post("/make-server-929e102c/admin/reject-mentee/:id", async (c) => {
 });
 
 // Get all users for admin
-app.get("/make-server-929e102c/admin/users", async (c) => {
+app.get("/admin/users", async (c) => {
   try {
     const authHeader = c.req.header('Authorization');
     if (!authHeader) {
@@ -726,7 +726,7 @@ app.get("/make-server-929e102c/admin/users", async (c) => {
 });
 
 // Import directory members from CSV
-app.post("/make-server-929e102c/admin/import-directory", async (c) => {
+app.post("/admin/import-directory", async (c) => {
   try {
     const authHeader = c.req.header('Authorization');
     if (!authHeader) {
@@ -812,7 +812,7 @@ app.post("/make-server-929e102c/admin/import-directory", async (c) => {
 // ============================================================================
 
 // Get directory members
-app.get("/make-server-929e102c/directory", async (c) => {
+app.get("/directory", async (c) => {
   try {
     const authHeader = c.req.header('Authorization');
     if (!authHeader) {
@@ -836,7 +836,7 @@ app.get("/make-server-929e102c/directory", async (c) => {
 });
 
 // Get single directory member
-app.get("/make-server-929e102c/directory/:id", async (c) => {
+app.get("/directory/:id", async (c) => {
   try {
     const memberId = c.req.param('id');
     const authHeader = c.req.header('Authorization');
@@ -862,7 +862,7 @@ app.get("/make-server-929e102c/directory/:id", async (c) => {
 });
 
 // Update directory member
-app.put("/make-server-929e102c/admin/directory/:id", async (c) => {
+app.put("/admin/directory/:id", async (c) => {
   try {
     const memberId = c.req.param('id');
     const authHeader = c.req.header('Authorization');
@@ -891,7 +891,7 @@ app.put("/make-server-929e102c/admin/directory/:id", async (c) => {
 });
 
 // Delete directory member
-app.delete("/make-server-929e102c/admin/directory/:id", async (c) => {
+app.delete("/admin/directory/:id", async (c) => {
   try {
     const memberId = c.req.param('id');
     const authHeader = c.req.header('Authorization');
@@ -919,7 +919,7 @@ app.delete("/make-server-929e102c/admin/directory/:id", async (c) => {
 // DASHBOARD STATS
 // ============================================================================
 
-app.get("/make-server-929e102c/admin/stats", async (c) => {
+app.get("/admin/stats", async (c) => {
   try {
     const authHeader = c.req.header('Authorization');
     if (!authHeader) {
@@ -984,7 +984,7 @@ app.get("/make-server-929e102c/admin/stats", async (c) => {
 // ============================================================================
 
 // Submit contact form
-app.post("/make-server-929e102c/contact", async (c) => {
+app.post("/contact", async (c) => {
   try {
     const body = await c.req.json();
     const { name, email, pronouns, comments } = body;
@@ -1046,6 +1046,224 @@ app.post("/make-server-929e102c/contact", async (c) => {
     return c.json({
       success: false,
       error: 'Failed to send message. Please try again later.'
+    }, 500);
+  }
+});
+
+// ============================================================================
+// GOOGLE DRIVE - TESTIMONIAL VIDEOS
+// ============================================================================
+
+const TESTIMONIALS_FOLDER_ID = '1vxVVFYMNRsw4YYKz3RjXPPwJOblZ5lhj';
+const YOUTUBE_API_KEY = 'AIzaSyBKe4rXViYFp25pemj84bSUkPDaRXeQ6AI';
+
+// Get Google Drive access token
+async function getAccessToken(): Promise<string> {
+  const credentialsJson = Deno.env.get('GOOGLE_SHEETS_CREDENTIALS');
+  if (!credentialsJson) throw new Error('Credentials not configured');
+  
+  const credentials = JSON.parse(credentialsJson);
+  const now = Math.floor(Date.now() / 1000);
+  const claim = {
+    iss: credentials.client_email,
+    scope: 'https://www.googleapis.com/auth/drive.readonly',
+    aud: 'https://oauth2.googleapis.com/token',
+    exp: now + 3600,
+    iat: now
+  };
+
+  const header = { alg: 'RS256', typ: 'JWT' };
+  const pemContents = credentials.private_key
+    .replace('-----BEGIN PRIVATE KEY-----', '')
+    .replace('-----END PRIVATE KEY-----', '')
+    .replace(/\s/g, '');
+  
+  const binaryKey = Uint8Array.from(atob(pemContents), c => c.charCodeAt(0));
+  const cryptoKey = await crypto.subtle.importKey('pkcs8', binaryKey, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign']);
+  
+  const headerB64 = btoa(JSON.stringify(header)).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
+  const claimB64 = btoa(JSON.stringify(claim)).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
+  const signatureInput = `${headerB64}.${claimB64}`;
+  const signature = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', cryptoKey, new TextEncoder().encode(signatureInput));
+  const signatureB64 = btoa(String.fromCharCode(...new Uint8Array(signature))).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
+  const jwt = `${signatureInput}.${signatureB64}`;
+  
+  const tokenResponse = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: `grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&assertion=${jwt}`
+  });
+  
+  const tokenData = await tokenResponse.json();
+  return tokenData.access_token;
+}
+
+// Format duration from milliseconds
+function formatDurationMs(ms: number): string {
+  const totalSeconds = Math.floor(ms / 1000);
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  const hours = Math.floor(minutes / 60);
+  const mins = minutes % 60;
+  
+  if (hours > 0) {
+    return `${hours}:${mins.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+  }
+  return `${mins}:${seconds.toString().padStart(2, '0')}`;
+}
+
+// Testimonial Videos OPTIONS endpoint
+app.options("/make-server-929e102c/testimonial-videos", (c) => {
+  c.header("Access-Control-Allow-Origin", "*");
+  c.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+  c.header("Access-Control-Allow-Headers", "Content-Type, Authorization");
+  c.header("Access-Control-Max-Age", "600");
+  return c.text("", 204);
+});
+
+// Testimonial Videos endpoint - Fetch videos from Google Drive (PUBLIC - NO AUTH NEEDED)
+app.get("/make-server-929e102c/testimonial-videos", async (c) => {
+  try {
+    console.log('🎬 GET /testimonial-videos - Fetching testimonial videos from Google Drive');
+    
+    // No auth required - this is public content
+    const accessToken = await getAccessToken();
+    
+    const response = await fetch(
+      `https://www.googleapis.com/drive/v3/files?q='${TESTIMONIALS_FOLDER_ID}'+in+parents+and+mimeType+contains+'video/'&fields=files(id,name,mimeType,createdTime,videoMediaMetadata,thumbnailLink)`,
+      { headers: { 'Authorization': `Bearer ${accessToken}` } }
+    );
+    
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error('Drive API error:', errorText);
+      throw new Error(`Failed to fetch videos: ${errorText}`);
+    }
+    
+    const data = await response.json();
+    
+    const videos = (data.files || []).map((file: any) => ({
+      id: file.id,
+      name: file.name,
+      mimeType: file.mimeType,
+      createdAt: file.createdTime,
+      embedUrl: `https://drive.google.com/file/d/${file.id}/preview`,
+      thumbnailUrl: file.thumbnailLink || `https://drive.google.com/thumbnail?id=${file.id}&sz=w400`,
+      duration: file.videoMediaMetadata?.durationMillis 
+        ? formatDurationMs(parseInt(file.videoMediaMetadata.durationMillis))
+        : null
+    }));
+    
+    console.log(`✅ Fetched ${videos.length} testimonial videos`);
+    
+    c.header("Access-Control-Allow-Origin", "*");
+    c.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+    c.header("Access-Control-Allow-Headers", "Content-Type, Authorization");
+    
+    return c.json({ success: true, videos });
+  } catch (error) {
+    console.error('❌ Testimonial Videos Error:', error);
+    
+    c.header("Access-Control-Allow-Origin", "*");
+    c.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+    c.header("Access-Control-Allow-Headers", "Content-Type, Authorization");
+    
+    return c.json({ 
+      success: false, 
+      error: error instanceof Error ? error.message : 'Failed to fetch testimonial videos' 
+    }, 500);
+  }
+});
+
+// ============================================================================
+// GOOGLE DRIVE - EVENT POSTERS
+// ============================================================================
+
+app.get("/make-server-929e102c/event-posters", async (c) => {
+  try {
+    const ARCHIVE_FOLDER_ID = '1zJcxzxfsQ9Vk38gpzmJ7bRKFakU1r-wC';
+    
+    const accessToken = await getAccessToken();
+
+    const listFolder = async (folderId: string) => {
+      const response = await fetch(
+        `https://www.googleapis.com/drive/v3/files?q='${folderId}'+in+parents&fields=files(id,name,mimeType,createdTime)&orderBy=name`,
+        { headers: { Authorization: `Bearer ${accessToken}` } }
+      );
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('Drive API error:', response.status, errorText);
+        throw new Error(`Drive API error: ${response.status} ${errorText}`);
+      }
+      
+      const data = await response.json();
+      return data.files || [];
+    };
+
+    const yearFolders = await listFolder(ARCHIVE_FOLDER_ID);
+    
+    const postersByYear: Record<string, Record<string, any[]>> = {};
+    const years: string[] = [];
+
+    for (const yearFolder of yearFolders) {
+      if (yearFolder.mimeType !== 'application/vnd.google-apps.folder') continue;
+      
+      const year = yearFolder.name;
+      years.push(year);
+      postersByYear[year] = {};
+
+      const monthFolders = await listFolder(yearFolder.id);
+
+      for (const monthFolder of monthFolders) {
+        if (monthFolder.mimeType !== 'application/vnd.google-apps.folder') continue;
+        
+        const month = monthFolder.name;
+        const posterFiles = await listFolder(monthFolder.id);
+
+        const posters = posterFiles
+          .filter(file => 
+            file.mimeType?.startsWith('image/') || 
+            file.name?.match(/\.(jpg|jpeg|png|gif|webp)$/i)
+          )
+          .map(file => ({
+            id: file.id,
+            name: file.name,
+            imageUrl: `https://drive.google.com/uc?export=view&id=${file.id}`,
+            thumbnailUrl: `https://drive.google.com/thumbnail?id=${file.id}&sz=w400`,
+            downloadUrl: `https://drive.google.com/uc?export=download&id=${file.id}`,
+            createdAt: file.createdTime,
+            year: year,
+            month: month,
+          }));
+
+        if (posters.length > 0) {
+          postersByYear[year][month] = posters;
+        }
+      }
+    }
+
+    console.log(`✅ Fetched event posters for ${years.length} years`);
+
+    c.header("Access-Control-Allow-Origin", "*");
+    c.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+    c.header("Access-Control-Allow-Headers", "Content-Type, Authorization");
+    
+    return c.json({ 
+      success: true, 
+      postersByYear,
+      years: years.sort().reverse()
+    });
+  } catch (error) {
+    console.error('❌ Event Posters Error:', error);
+    
+    c.header("Access-Control-Allow-Origin", "*");
+    c.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+    c.header("Access-Control-Allow-Headers", "Content-Type, Authorization");
+    
+    return c.json({ 
+      success: false, 
+      error: error instanceof Error ? error.message : 'Failed to fetch event posters' 
     }, 500);
   }
 });

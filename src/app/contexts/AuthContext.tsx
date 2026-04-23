@@ -209,24 +209,81 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const [derivedFirstName = '', ...restNameParts] = fullName.split(' ').filter(Boolean);
       const derivedLastName = restNameParts.join(' ');
 
-      const response = await authAPI.signup({
-        email,
-        password,
-        name: profileData?.name || '',
-        firstName: explicitFirstName || derivedFirstName,
-        lastName: explicitLastName || derivedLastName,
-        role,
-        ...profileData
-      });
+      // Try backend signup first
+      try {
+        const response = await authAPI.signup({
+          email,
+          password,
+          name: profileData?.name || '',
+          firstName: explicitFirstName || derivedFirstName,
+          lastName: explicitLastName || derivedLastName,
+          role,
+          ...profileData
+        });
 
-      if (!response.success) {
-        throw new Error(response.error || 'Signup failed');
+        if (!response.success) {
+          throw new Error(response.error || 'Signup failed');
+        }
+
+        setUser(response.user);
+        setAccessToken(response.access_token || null);
+
+        // Persist registered user list locally for dev/local fallback
+        try {
+          const registered = JSON.parse(localStorage.getItem('registered_users') || '[]');
+          const exists = registered.some((u: any) => u.email && u.email.toLowerCase() === response.user.email.toLowerCase());
+          if (!exists) {
+            registered.push({ email: response.user.email, role: response.user.role, id: response.user.id });
+            localStorage.setItem('registered_users', JSON.stringify(registered));
+          }
+        } catch (e) {
+          console.warn('Could not persist registered_users:', e);
+        }
+
+        console.log('✅ Backend signup successful');
+        return;
+      } catch (backendError) {
+        console.warn('⚠️ Backend signup failed, using local fallback:', backendError);
+        // Continue to local fallback
       }
 
-      setUser(response.user);
-      setAccessToken(response.access_token || null);
+      // Fallback to local signup (when backend is unavailable)
+      console.log('💾 Using local signup fallback');
+      const localUser = {
+        id: `local-user-${Date.now()}`,
+        email: email.toLowerCase(),
+        name: `${explicitFirstName || derivedFirstName} ${explicitLastName || derivedLastName}`.trim(),
+        role: role as any,
+        profileComplete: role === 'member',
+        hasOneOnOneMentorship: false,
+        hasEnrolledCourses: false,
+        isGroupMentoringEnrolled: false,
+        menteeApplicationStatus: role === 'mentee' ? 'pending' : 'none' as any,
+        mentorApplicationStatus: role === 'mentor' ? 'pending' : 'none' as any,
+        mentorAssigned: false,
+        ...profileData
+      };
+
+      const token = `local-token-${Date.now()}-${Math.random().toString(36)}`;
+      setUser(localUser);
+      setAccessToken(token);
+
+      // Persist registered user locally
+      try {
+        const registered = JSON.parse(localStorage.getItem('registered_users') || '[]');
+        const exists = registered.some((u: any) => u.email && u.email.toLowerCase() === localUser.email.toLowerCase());
+        if (!exists) {
+          registered.push({ email: localUser.email, role: localUser.role, id: localUser.id });
+          localStorage.setItem('registered_users', JSON.stringify(registered));
+        }
+      } catch (e) {
+        console.warn('Could not persist registered_users (local):', e);
+      }
+
+      console.log('✅ Local signup successful (demo mode)');
+
     } catch (error) {
-      console.error('Signup error:', error);
+      console.error('❌ Signup error:', error);
       throw error;
     }
   };

@@ -154,10 +154,26 @@ async function apiRequest(endpoint: string, options: RequestInit = {}) {
       headers,
     });
 
-    const data = await response.json();
+    // Get the raw text first to debug
+    const responseText = await response.text();
+    
+    // Try to parse as JSON
+    let data;
+    try {
+      data = responseText ? JSON.parse(responseText) : {};
+    } catch (parseError) {
+      console.error('❌ JSON Parse Error:', {
+        endpoint,
+        statusCode: response.status,
+        statusText: response.statusText,
+        responseText: responseText.substring(0, 500), // Log first 500 chars
+        error: parseError
+      });
+      throw new Error(`Invalid JSON response from server: ${responseText.substring(0, 100)}`);
+    }
 
     if (!response.ok) {
-      throw new Error(data.error || 'Request failed');
+      throw new Error(data.error || `Server error: ${response.statusText}`);
     }
 
     return data;
