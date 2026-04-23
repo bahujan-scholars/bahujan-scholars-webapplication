@@ -240,6 +240,7 @@ export default function HomePage() {
 
             {/* Stats Badge and Button */}
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8">
+            </div>
 
             <div className="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
               {/* Global Reach */}
