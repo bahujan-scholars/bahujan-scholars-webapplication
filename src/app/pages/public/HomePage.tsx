@@ -1097,6 +1097,156 @@ export default function HomePage() {
             </div>
           )}
 
+          {/* Webinar Testimonials */}
+          <div className="mb-12">
+            <div className="text-center mb-6">
+              <h3 className="font-bold text-gray-900 mb-2 text-[22px]">
+                Testimonials for Webinars
+              </h3>
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-6">
+              <div className="bg-white rounded-2xl shadow-sm border border-emerald-100 p-5 sm:p-6 hover:shadow-md transition-all">
+                <div className="flex items-start gap-4 mb-4">
+                  <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-lg flex-shrink-0 border-2 border-emerald-200">
+                    SS
+                  </div>
+                  <Quote className="w-8 h-8 text-emerald-600 opacity-60 ml-auto" />
+                </div>
+                <p
+                  className={`text-gray-700 leading-relaxed ${!expandedTestimonials.has("webinar-1") ? "line-clamp-3" : ""}`}
+                >
+                  “Lock up your libraries if you like; but there is no gate, no lock, no bolt that you can set upon the freedom of my mind” (Virginia Woolf, A Room of One’s Own). This idea resonates deeply with my experience as a mentor at Bahujan Scholars Network. It has been a truly fulfilling journey to work with brilliant students who already have the talent and determination to achieve their goals. Often, what they need is a little handholding, thoughtful responses to specific questions, and consistent emotional support. I am grateful to contribute to making learning a more inclusive and empowering space. I also deeply appreciate Dr. Bharat Rathod for his sustained efforts in coordinating and regularly hosting such informative and meaningful webinars and am glad to be part of an initiative that is making learning a more inclusive and supportive experience.
+                </p>
+                <button
+                  onClick={() => toggleTestimonial("webinar-1")}
+                  className="inline-flex items-center gap-1 text-emerald-700 hover:text-emerald-800 font-semibold text-[13px] transition-colors mt-3"
+                >
+                  {expandedTestimonials.has("webinar-1") ? (
+                    <>
+                      <ChevronUp className="w-3.5 h-3.5" />
+                      Read Less
+                    </>
+                  ) : (
+                    <>
+                      <ChevronDown className="w-3.5 h-3.5" />
+                      Read More
+                    </>
+                  )}
+                </button>
+                <div className="mt-4 pt-4 border-t border-gray-100 font-semibold text-gray-900">
+                  Suparna Sinha, ABD (Pocatello, Idaho)
+                </div>
+              </div>
+
+              <div className="bg-white rounded-2xl shadow-sm border border-emerald-100 p-5 sm:p-6 hover:shadow-md transition-all">
+                <div className="flex items-start gap-4 mb-4">
+                  <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center font-bold text-lg flex-shrink-0 border-2 border-amber-200">
+                    MA
+                  </div>
+                  <Quote className="w-8 h-8 text-amber-600 opacity-60 ml-auto" />
+                </div>
+                <p
+                  className={`text-gray-700 leading-relaxed ${!expandedTestimonials.has("webinar-2") ? "line-clamp-3" : ""}`}
+                >
+                  The Bahujan Scholars Group is one of the most important and much-needed global platforms dedicated to mentoring and supporting marginalized caste students with immense care, generosity, and commitment. I am truly glad to be associated with this historic initiative as a mentor and have deeply valued the opportunity to learn, contribute, and collaborate with fellow mentors. The group carries forward the powerful “pay it forward” legacy of Bahujan revolutionaries such as Mahatma Jyotirao Phule and B. R. Ambedkar. When I was an aspirant, such platforms were absent, leading to immense hardships. My sincere thanks and best wishes to Dr. Bharat Rathod, Dr. Gaurav Pathania, and the entire team.
+                </p>
+                <button
+                  onClick={() => toggleTestimonial("webinar-2")}
+                  className="inline-flex items-center gap-1 text-emerald-700 hover:text-emerald-800 font-semibold text-[13px] transition-colors mt-3"
+                >
+                  {expandedTestimonials.has("webinar-2") ? (
+                    <>
+                      <ChevronUp className="w-3.5 h-3.5" />
+                      Read Less
+                    </>
+                  ) : (
+                    <>
+                      <ChevronDown className="w-3.5 h-3.5" />
+                      Read More
+                    </>
+                  )}
+                </button>
+                <div className="mt-4 pt-4 border-t border-gray-100 font-semibold text-gray-900">
+                  Dr. Mahesh Admankar (Faculty, Woxsen University)
+                </div>
+              </div>
+
+              <div className="bg-white rounded-2xl shadow-sm border border-emerald-100 p-5 sm:p-6 hover:shadow-md transition-all">
+                <div className="flex items-start gap-4 mb-4">
+                  <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-rose-100 text-rose-800 flex items-center justify-center font-bold text-lg flex-shrink-0 border-2 border-rose-200">
+                    NB
+                  </div>
+                  <Quote className="w-8 h-8 text-rose-600 opacity-60 ml-auto" />
+                </div>
+                <div className="space-y-3">
+                  <p
+                    className={`text-gray-700 leading-relaxed ${!expandedTestimonials.has("webinar-3") ? "line-clamp-3" : ""}`}
+                  >
+                    I have personally witnessed this collective grow from scratch into what it is today. Its founder, Bharat Rathod, along with the entire team, is doing work that truly embodies Babasaheb Ambedkar’s principle of “pay back to society.” What makes this initiative especially meaningful is its focus on students from Bahujan and marginalized communities, particularly those from the Hindi belt, who often lack access to quality academic guidance in an accessible language.
+                  </p>
+                  {expandedTestimonials.has("webinar-3") && (
+                    <p className="text-gray-700 leading-relaxed">
+                      From the very beginning of the application process to the final stages, the webinars provide step-by-step mentorship, making the journey less intimidating and far more inclusive. Receiving guidance from experts who themselves have travelled from villages to international academic spaces is deeply inspiring. Most importantly, this high-quality mentorship is being offered free of cost and in a language that students can truly connect with.
+                    </p>
+                  )}
+                </div>
+                <button
+                  onClick={() => toggleTestimonial("webinar-3")}
+                  className="inline-flex items-center gap-1 text-emerald-700 hover:text-emerald-800 font-semibold text-[13px] transition-colors mt-3"
+                >
+                  {expandedTestimonials.has("webinar-3") ? (
+                    <>
+                      <ChevronUp className="w-3.5 h-3.5" />
+                      Read Less
+                    </>
+                  ) : (
+                    <>
+                      <ChevronDown className="w-3.5 h-3.5" />
+                      Read More
+                    </>
+                  )}
+                </button>
+                <div className="mt-4 pt-4 border-t border-gray-100 font-semibold text-gray-900">
+                  Dr. Neeraj Bunkar (Faculty, Woxsen University)
+                </div>
+              </div>
+
+              <div className="bg-white rounded-2xl shadow-sm border border-emerald-100 p-5 sm:p-6 hover:shadow-md transition-all">
+                <div className="flex items-start gap-4 mb-4">
+                  <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-sky-100 text-sky-800 flex items-center justify-center font-bold text-lg flex-shrink-0 border-2 border-sky-200">
+                    VA
+                  </div>
+                  <Quote className="w-8 h-8 text-sky-600 opacity-60 ml-auto" />
+                </div>
+                <p
+                  className={`text-gray-700 leading-relaxed ${!expandedTestimonials.has("webinar-4") ? "line-clamp-3" : ""}`}
+                >
+                  In the times of the Information and the gradually Disinformation Age, developments of ‘nodes’ have also been noticed. Historical assessment shows that the same argument applies to the exposure and experiences of Bahujan scholars seeking higher education abroad. Nodes in certain communities and regions have begun to reflect domination across different domains of academia. Hence, in such a backdrop – to bring inclusivity and emancipatory character to the higher studies in general and social sciences in particular – ‘The Bahujan Scholars’initiative is a significant strategic move with the utilization of ICT to transcend the regional and identity-based borders. The webinars organized under this initiative stand as a testimony to the enculturation and amalgamation of different forms of capital, constructed over a long history of Bahujan identity and assertion. Keeping lived experience at the centre– the webinars under The Bahujan Scholars initiative are suitably grounded in valid epistemological foundations and, fascinatingly, cultivate a scholarly habitus rooted in resistance and self-determination.
+                </p>
+                <button
+                  onClick={() => toggleTestimonial("webinar-4")}
+                  className="inline-flex items-center gap-1 text-emerald-700 hover:text-emerald-800 font-semibold text-[13px] transition-colors mt-3"
+                >
+                  {expandedTestimonials.has("webinar-4") ? (
+                    <>
+                      <ChevronUp className="w-3.5 h-3.5" />
+                      Read Less
+                    </>
+                  ) : (
+                    <>
+                      <ChevronDown className="w-3.5 h-3.5" />
+                      Read More
+                    </>
+                  )}
+                </button>
+                <div className="mt-4 pt-4 border-t border-gray-100 font-semibold text-gray-900">
+                  Vinod Arya, Faculty, Department of Sociology, Central University of Punjab
+                </div>
+              </div>
+            </div>
+          </div>
+
           {/* Bottom CTA */}
         </div>
       </section>

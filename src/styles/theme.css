@@ -230,3 +230,10 @@
     line-height: 1.5;
   }
 }
+
+/* Page paragraph copy: keep headings, navigation, buttons, and labels unchanged. */
+main p,
+main p[class] {
+  font-size: 18px;
+  line-height: 1.7;
+}
