@@ -108,10 +108,10 @@ export function PublicLayout({
                           Traction & Impact
                         </Link>
                         <Link
-                          to="/#testimonials"
+                          to="/testimonials"
                           className="block px-4 py-2 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-800 transition-colors"
                         >
-                          Testimonials
+                          All Testimonials
                         </Link>
                         <Link
                           to="/#our-programs"
@@ -372,7 +372,7 @@ export function PublicLayout({
                       Traction & Impact
                     </Link>
                     <Link
-                      to="/#testimonials"
+                      to="/testimonials"
                       className="block hover:text-white"
                     >
                       Testimonials
@@ -515,10 +515,10 @@ export function PublicLayout({
                           Traction & Impact
                         </Link>
                         <Link
-                          to="/#testimonials"
+                          to="/testimonials"
                           className="block px-4 py-2 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-800 transition-colors"
                         >
-                          Testimonials
+                          All Testimonials
                         </Link>
                         <Link
                           to="/#our-programs"
@@ -779,7 +779,7 @@ export function PublicLayout({
                       Traction & Impact
                     </Link>
                     <Link
-                      to="/#testimonials"
+                      to="/testimonials"
                       className="block hover:text-white"
                     >
                       Testimonials

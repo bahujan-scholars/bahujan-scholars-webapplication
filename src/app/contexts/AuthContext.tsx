@@ -98,6 +98,26 @@ function localLogin(email: string, password: string) {
   };
 }
 
+function normalizeUser(rawUser: any): User {
+  const fullName = rawUser.name || [rawUser.first_name, rawUser.last_name]
+    .filter(Boolean)
+    .join(' ');
+
+  return {
+    id: rawUser.id,
+    email: rawUser.email,
+    name: fullName || rawUser.email,
+    role: rawUser.role,
+    profileComplete: rawUser.profileComplete ?? rawUser.profile_complete ?? false,
+    hasOneOnOneMentorship: rawUser.hasOneOnOneMentorship ?? rawUser.has_one_on_one_mentorship ?? false,
+    hasEnrolledCourses: rawUser.hasEnrolledCourses ?? rawUser.has_enrolled_courses ?? false,
+    isGroupMentoringEnrolled: rawUser.isGroupMentoringEnrolled ?? rawUser.is_group_mentoring_enrolled ?? false,
+    menteeApplicationStatus: rawUser.menteeApplicationStatus ?? rawUser.mentee_application_status ?? 'none',
+    mentorApplicationStatus: rawUser.mentorApplicationStatus ?? rawUser.mentor_application_status ?? 'none',
+    mentorAssigned: rawUser.mentorAssigned ?? rawUser.mentor_assigned ?? false
+  };
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [accessToken, setAccessToken] = useState<string | null>(null);
@@ -114,7 +134,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           // Verify token with backend
           const response = await authAPI.verify();
           if (response.success) {
-            setUser(response.user);
+            setUser(normalizeUser(response.user));
             setAccessToken(savedToken);
           } else {
             // Token invalid, clear storage
@@ -127,7 +147,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           if (savedToken.startsWith('local-token-')) {
             try {
               const userData = JSON.parse(savedUser);
-              setUser(userData);
+              setUser(normalizeUser(userData));
               setAccessToken(savedToken);
               console.log('✅ Local session restored');
             } catch (parseError) {
@@ -176,7 +196,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           throw new Error(response.error || 'Login failed');
         }
 
-        setUser(response.user);
+        setUser(normalizeUser(response.user));
         setAccessToken(response.access_token);
         console.log('✅ Backend login successful');
         return;
@@ -187,7 +207,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       
       // Fallback to local authentication
       const localResponse = localLogin(email, password);
-      setUser(localResponse.user);
+      setUser(normalizeUser(localResponse.user));
       setAccessToken(localResponse.access_token);
       console.log('✅ Local login successful');
     } catch (error) {
@@ -225,7 +245,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           throw new Error(response.error || 'Signup failed');
         }
 
-        setUser(response.user);
+        setUser(normalizeUser(response.user));
         setAccessToken(response.access_token || null);
 
         // Persist registered user list locally for dev/local fallback
@@ -265,7 +285,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       };
 
       const token = `local-token-${Date.now()}-${Math.random().toString(36)}`;
-      setUser(localUser);
+      setUser(normalizeUser(localUser));
       setAccessToken(token);
 
       // Persist registered user locally

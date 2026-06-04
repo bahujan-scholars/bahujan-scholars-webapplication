@@ -62,7 +62,7 @@ export default function AdminDirectoryManagementPage() {
   useEffect(() => {
     const fetchMembers = async () => {
       try {
-        const response = await directoryAPI.getMembers();
+        const response = await directoryAPI.getMembers({ includeHidden: true, allowMockFallback: false });
         if (response.success) {
           setMembers(response.members);
         } else {
@@ -143,7 +143,7 @@ export default function AdminDirectoryManagementPage() {
               setUploadResults(response.results);
               
               // Refresh members list
-              const refreshResponse = await directoryAPI.getMembers();
+              const refreshResponse = await directoryAPI.getMembers({ includeHidden: true, allowMockFallback: false });
               if (refreshResponse.success) {
                 setMembers(refreshResponse.members);
               }
@@ -217,27 +217,13 @@ export default function AdminDirectoryManagementPage() {
     setSeeding(true);
     
     try {
-      const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID || 'etavqyrrlfmhuftuhkfg';
-      const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJneWphZnlxeGl3dXBna2dkeGF3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDYzODg5MzAsImV4cCI6MjA2MTk2NDkzMH0.r9G5aKkHTJXqT7pJ2r_oPaZBE2EjKNXm0WJ_v31qg2k';
-      
-      const response = await fetch(
-        `https://${projectId}.supabase.co/functions/v1/make-server-929e102c/admin/seed-directory`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${anonKey}`
-          }
-        }
-      );
+      const data = await adminAPI.seedDirectory();
 
-      const data = await response.json();
-
-      if (response.ok && data.success) {
+      if (data.success) {
         toast.success(`Successfully seeded ${data.imported} sample members!`);
         
         // Refresh members list
-        const refreshResponse = await directoryAPI.getMembers();
+        const refreshResponse = await directoryAPI.getMembers({ includeHidden: true, allowMockFallback: false });
         if (refreshResponse.success) {
           setMembers(refreshResponse.members);
         }

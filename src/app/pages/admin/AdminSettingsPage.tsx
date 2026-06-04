@@ -1,38 +1,66 @@
 import { AdminLayout } from '@/app/components/AdminLayout';
 import { Link } from 'react-router-dom';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { adminAPI } from '@/app/utils/api';
+import { toast } from 'sonner';
 import {
   Settings, Shield, Users, Bell, Lock, Globe,
   Mail, Save, ChevronRight, Info, CheckCircle
 } from 'lucide-react';
 
+const defaultSettings = {
+  // Role Permissions
+  mentorCanViewAllMentees: true,
+  menteeCanSearchMentors: false,
+  memberDirectoryPublic: false,
+  autoApproveMentors: false,
+  autoApproveMentees: false,
+
+  // Platform Settings
+  platformName: 'Bahujan Scholars',
+  supportEmail: 'support@bahujanscholars.org',
+  maxMenteesPerMentor: 5,
+  sessionDuration: 60,
+
+  // Notification Settings
+  emailNotifications: true,
+  mentorApprovalNotify: true,
+  menteeApprovalNotify: true,
+  newUserNotify: true,
+};
+
 export default function AdminSettingsPage() {
   const [showSaveNotification, setShowSaveNotification] = useState(false);
-  const [settings, setSettings] = useState({
-    // Role Permissions
-    mentorCanViewAllMentees: true,
-    menteeCanSearchMentors: false,
-    memberDirectoryPublic: false,
-    autoApproveMentors: false,
-    autoApproveMentees: false,
-    
-    // Platform Settings
-    platformName: 'Bahujan Scholars',
-    supportEmail: 'support@bahujanscholars.org',
-    maxMenteesPerMentor: 5,
-    sessionDuration: 60,
-    
-    // Notification Settings
-    emailNotifications: true,
-    mentorApprovalNotify: true,
-    menteeApprovalNotify: true,
-    newUserNotify: true,
-  });
+  const [settings, setSettings] = useState(defaultSettings);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
 
-  const handleSave = () => {
-    console.log('Saving settings:', settings);
-    setShowSaveNotification(true);
-    setTimeout(() => setShowSaveNotification(false), 3000);
+  useEffect(() => {
+    const fetchSettings = async () => {
+      setLoading(true);
+      const response = await adminAPI.getSettings();
+      if (response.success) {
+        setSettings({ ...defaultSettings, ...response.settings });
+      } else {
+        toast.error(response.error || 'Failed to load settings');
+      }
+      setLoading(false);
+    };
+
+    fetchSettings();
+  }, []);
+
+  const handleSave = async () => {
+    setSaving(true);
+    const response = await adminAPI.updateSettings(settings);
+    if (response.success) {
+      setSettings({ ...defaultSettings, ...response.settings });
+      setShowSaveNotification(true);
+      setTimeout(() => setShowSaveNotification(false), 3000);
+    } else {
+      toast.error(response.error || 'Failed to save settings');
+    }
+    setSaving(false);
   };
 
   const updateSetting = (key: string, value: any) => {
@@ -52,7 +80,9 @@ export default function AdminSettingsPage() {
         {/* Page Header */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">Admin Controls</h1>
-          <p className="text-gray-600">Manage role-based permissions and platform settings</p>
+          <p className="text-gray-600">
+            {loading ? 'Loading saved settings...' : 'Manage role-based permissions and platform settings'}
+          </p>
         </div>
 
         {/* Save Notification */}
@@ -328,10 +358,11 @@ export default function AdminSettingsPage() {
             </Link>
             <button
               onClick={handleSave}
+              disabled={saving || loading}
               className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors flex items-center gap-2"
             >
               <Save className="w-4 h-4" />
-              Save Changes
+              {saving ? 'Saving...' : 'Save Changes'}
             </button>
           </div>
         </div>

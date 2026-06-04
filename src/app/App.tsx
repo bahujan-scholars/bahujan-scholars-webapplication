@@ -8,6 +8,7 @@ import { AuthStatusBanner } from '@/app/components/AuthStatusBanner';
 
 // Public Pages
 import HomePage from '@/app/pages/public/HomePage';
+import TestimonialsPage from '@/app/pages/public/TestimonialsPage';
 import AboutPage from '@/app/pages/public/AboutPage';
 import BackgroundPage from '@/app/pages/public/BackgroundPage';
 import PublicEventsPage from '@/app/pages/public/EventsPage';
@@ -134,6 +135,7 @@ export default function App() {
         <Routes>
           {/* Public Routes */}
           <Route path="/" element={<HomePage />} />
+          <Route path="/testimonials" element={<TestimonialsPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/background" element={<BackgroundPage />} />
           <Route path="/events" element={<PublicEventsPage />} />

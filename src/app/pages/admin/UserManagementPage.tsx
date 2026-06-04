@@ -1,10 +1,22 @@
 import { AdminLayout } from '@/app/components/AdminLayout';
 import { Link } from 'react-router-dom';
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { adminAPI } from '@/app/utils/api';
+import { toast } from 'sonner';
 import {
-  Users, Search, Filter, MoreVertical, CheckCircle, XCircle,
-  UserCheck, UserX, Edit, Trash2, Mail, MapPin, Briefcase,
-  Clock, ChevronDown, Eye
+  Users,
+  Search,
+  Filter,
+  CheckCircle,
+  XCircle,
+  Edit,
+  Trash2,
+  Mail,
+  MapPin,
+  Briefcase,
+  Clock,
+  ChevronDown,
+  Eye
 } from 'lucide-react';
 
 type UserRole = 'admin' | 'mentor' | 'mentee' | 'member';
@@ -22,86 +34,87 @@ interface User {
   lastActive?: string;
 }
 
+function getUserStatus(rawUser: any): UserStatus {
+  if (rawUser.is_active === false) return 'inactive';
+
+  if (rawUser.role === 'mentor') {
+    const status = rawUser.mentor_application_status;
+    if (status === 'approved') return 'active';
+    if (status === 'pending' || status === 'rejected') return status;
+    return 'pending';
+  }
+
+  if (rawUser.role === 'mentee') {
+    const status = rawUser.mentee_application_status;
+    if (status === 'approved') return 'active';
+    if (status === 'pending' || status === 'rejected') return status;
+    return 'pending';
+  }
+
+  return 'active';
+}
+
+function mapUser(rawUser: any): User {
+  const fullName = rawUser.name || [rawUser.first_name, rawUser.last_name].filter(Boolean).join(' ');
+
+  return {
+    id: rawUser.id,
+    name: fullName || rawUser.email,
+    email: rawUser.email,
+    role: rawUser.role,
+    status: getUserStatus(rawUser),
+    location: rawUser.location || rawUser.mentor_profiles?.[0]?.location || rawUser.mentee_profiles?.[0]?.location || '',
+    organization: rawUser.institution || rawUser.mentor_profiles?.[0]?.institution || rawUser.mentee_profiles?.[0]?.institution || '',
+    joinedDate: rawUser.created_at,
+    lastActive: rawUser.last_login ? new Date(rawUser.last_login).toLocaleString() : undefined
+  };
+}
+
 export default function UserManagementPage() {
+  const [users, setUsers] = useState<User[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [roleFilter, setRoleFilter] = useState<UserRole | 'all'>('all');
   const [statusFilter, setStatusFilter] = useState<UserStatus | 'all'>('all');
-  const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
-  const [showActionMenu, setShowActionMenu] = useState<string | null>(null);
   const [showApprovalModal, setShowApprovalModal] = useState(false);
   const [showRejectionModal, setShowRejectionModal] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [rejectionReason, setRejectionReason] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
 
-  // Mock users data - Replace with actual data from backend
-  const mockUsers: User[] = [
-    {
-      id: '1',
-      name: 'Dr. Priya Sharma',
-      email: 'priya.sharma@university.edu',
-      role: 'mentor',
-      status: 'pending',
-      location: 'Mumbai, India',
-      organization: 'IIT Bombay',
-      joinedDate: '2026-03-15',
-      lastActive: '2 hours ago'
-    },
-    {
-      id: '2',
-      name: 'Rahul Kumar',
-      email: 'rahul.k@email.com',
-      role: 'mentee',
-      status: 'pending',
-      location: 'Delhi, India',
-      organization: 'University of Delhi',
-      joinedDate: '2026-03-20',
-      lastActive: '1 day ago'
-    },
-    {
-      id: '3',
-      name: 'Anita Desai',
-      email: 'anita.desai@gmail.com',
-      role: 'mentor',
-      status: 'active',
-      location: 'Bangalore, India',
-      organization: 'IISC',
-      joinedDate: '2025-12-10',
-      lastActive: '3 hours ago'
-    },
-    {
-      id: '4',
-      name: 'Suresh Patel',
-      email: 'suresh.p@email.com',
-      role: 'member',
-      status: 'active',
-      location: 'Pune, India',
-      organization: 'Pune University',
-      joinedDate: '2026-01-05',
-      lastActive: '5 days ago'
-    },
-    {
-      id: '5',
-      name: 'Lakshmi Iyer',
-      email: 'lakshmi.iyer@email.com',
-      role: 'mentee',
-      status: 'active',
-      location: 'Chennai, India',
-      organization: 'Anna University',
-      joinedDate: '2026-02-14',
-      lastActive: '1 hour ago'
-    },
-  ];
+  const fetchUsers = async () => {
+    setLoading(true);
+    setError('');
 
-  const filteredUsers = mockUsers.filter(user => {
-    const matchesSearch = user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         user.email.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesRole = roleFilter === 'all' || user.role === roleFilter;
-    const matchesStatus = statusFilter === 'all' || user.status === statusFilter;
-    return matchesSearch && matchesRole && matchesStatus;
-  });
+    const response = await adminAPI.getAllUsers();
+    if (response.success) {
+      setUsers((response.users || []).map(mapUser));
+    } else {
+      setError(response.error || 'Failed to load users');
+      setUsers([]);
+    }
+
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    fetchUsers();
+  }, []);
+
+  const filteredUsers = useMemo(() => {
+    return users.filter(user => {
+      const query = searchQuery.toLowerCase();
+      const matchesSearch =
+        user.name.toLowerCase().includes(query) ||
+        user.email.toLowerCase().includes(query);
+      const matchesRole = roleFilter === 'all' || user.role === roleFilter;
+      const matchesStatus = statusFilter === 'all' || user.status === statusFilter;
+      return matchesSearch && matchesRole && matchesStatus;
+    });
+  }, [roleFilter, searchQuery, statusFilter, users]);
 
   const pendingUsers = filteredUsers.filter(u => u.status === 'pending');
-  const activeUsers = filteredUsers.filter(u => u.status === 'active');
 
   const handleApprove = (user: User) => {
     setSelectedUser(user);
@@ -113,16 +126,42 @@ export default function UserManagementPage() {
     setShowRejectionModal(true);
   };
 
-  const confirmApproval = () => {
-    console.log('Approving user:', selectedUser?.id);
-    // Add approval logic here
+  const confirmApproval = async () => {
+    if (!selectedUser) return;
+
+    setSaving(true);
+    const response = selectedUser.role === 'mentor'
+      ? await adminAPI.approveMentor(selectedUser.id)
+      : await adminAPI.approveMentee(selectedUser.id);
+
+    if (response.success) {
+      toast.success(`${selectedUser.name} approved`);
+      await fetchUsers();
+    } else {
+      toast.error(response.error || 'Approval failed');
+    }
+
+    setSaving(false);
     setShowApprovalModal(false);
     setSelectedUser(null);
   };
 
-  const confirmRejection = () => {
-    console.log('Rejecting user:', selectedUser?.id, 'Reason:', rejectionReason);
-    // Add rejection logic here
+  const confirmRejection = async () => {
+    if (!selectedUser) return;
+
+    setSaving(true);
+    const response = selectedUser.role === 'mentor'
+      ? await adminAPI.rejectMentor(selectedUser.id, rejectionReason)
+      : await adminAPI.rejectMentee(selectedUser.id, rejectionReason);
+
+    if (response.success) {
+      toast.success(`${selectedUser.name} rejected`);
+      await fetchUsers();
+    } else {
+      toast.error(response.error || 'Rejection failed');
+    }
+
+    setSaving(false);
     setShowRejectionModal(false);
     setSelectedUser(null);
     setRejectionReason('');
@@ -157,57 +196,58 @@ export default function UserManagementPage() {
   };
 
   const stats = {
-    total: mockUsers.length,
-    pending: mockUsers.filter(u => u.status === 'pending').length,
-    active: mockUsers.filter(u => u.status === 'active').length,
-    mentors: mockUsers.filter(u => u.role === 'mentor').length,
-    mentees: mockUsers.filter(u => u.role === 'mentee').length,
+    total: users.length,
+    pending: users.filter(u => u.status === 'pending').length,
+    active: users.filter(u => u.status === 'active').length,
+    mentors: users.filter(u => u.role === 'mentor').length,
+    mentees: users.filter(u => u.role === 'mentee').length,
   };
 
   return (
     <AdminLayout>
       <div className="max-w-7xl mx-auto px-6 py-8">
-        {/* Breadcrumb */}
         <div className="flex items-center gap-2 text-sm text-gray-600 mb-6">
           <Link to="/admin" className="hover:text-blue-600">Dashboard</Link>
           <span>/</span>
           <span className="text-gray-900 font-medium">User Management</span>
         </div>
 
-        {/* Page Header */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">User Management</h1>
           <p className="text-gray-600">View, approve, and manage all platform users</p>
         </div>
 
-        {/* Quick Stats */}
+        {error && (
+          <div className="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+            {error}
+          </div>
+        )}
+
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
           <div className="bg-white rounded-lg border border-gray-200 p-4">
-            <div className="text-2xl font-bold text-gray-900">{stats.total}</div>
+            <div className="text-2xl font-bold text-gray-900">{loading ? '...' : stats.total}</div>
             <div className="text-sm text-gray-600 mt-1">Total Users</div>
           </div>
           <div className="bg-orange-50 rounded-lg border border-orange-200 p-4">
-            <div className="text-2xl font-bold text-orange-600">{stats.pending}</div>
+            <div className="text-2xl font-bold text-orange-600">{loading ? '...' : stats.pending}</div>
             <div className="text-sm text-orange-700 mt-1">Pending</div>
           </div>
           <div className="bg-emerald-50 rounded-lg border border-emerald-200 p-4">
-            <div className="text-2xl font-bold text-emerald-600">{stats.active}</div>
+            <div className="text-2xl font-bold text-emerald-600">{loading ? '...' : stats.active}</div>
             <div className="text-sm text-emerald-700 mt-1">Active</div>
           </div>
           <div className="bg-blue-50 rounded-lg border border-blue-200 p-4">
-            <div className="text-2xl font-bold text-blue-600">{stats.mentors}</div>
+            <div className="text-2xl font-bold text-blue-600">{loading ? '...' : stats.mentors}</div>
             <div className="text-sm text-blue-700 mt-1">Mentors</div>
           </div>
           <div className="bg-purple-50 rounded-lg border border-purple-200 p-4">
-            <div className="text-2xl font-bold text-purple-600">{stats.mentees}</div>
+            <div className="text-2xl font-bold text-purple-600">{loading ? '...' : stats.mentees}</div>
             <div className="text-sm text-purple-700 mt-1">Mentees</div>
           </div>
         </div>
 
-        {/* Filters and Search */}
         <div className="bg-white rounded-xl border border-gray-200 p-6 mb-6">
           <div className="flex flex-col md:flex-row gap-4">
-            {/* Search */}
             <div className="flex-1 relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
               <input
@@ -219,7 +259,6 @@ export default function UserManagementPage() {
               />
             </div>
 
-            {/* Role Filter */}
             <div className="relative">
               <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
               <select
@@ -236,7 +275,6 @@ export default function UserManagementPage() {
               <ChevronDown className="absolute right-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
             </div>
 
-            {/* Status Filter */}
             <div className="relative">
               <select
                 value={statusFilter}
@@ -254,7 +292,6 @@ export default function UserManagementPage() {
           </div>
         </div>
 
-        {/* Pending Approvals Section */}
         {pendingUsers.length > 0 && (
           <div className="bg-orange-50 rounded-xl border border-orange-200 p-6 mb-6">
             <div className="flex items-center gap-3 mb-4">
@@ -295,22 +332,24 @@ export default function UserManagementPage() {
                         )}
                       </div>
                     </div>
-                    <div className="flex gap-2">
-                      <button
-                        onClick={() => handleApprove(user)}
-                        className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-medium transition-colors flex items-center gap-2"
-                      >
-                        <CheckCircle className="w-4 h-4" />
-                        Approve
-                      </button>
-                      <button
-                        onClick={() => handleReject(user)}
-                        className="px-4 py-2 bg-white hover:bg-gray-50 text-red-600 border border-red-200 rounded-lg font-medium transition-colors flex items-center gap-2"
-                      >
-                        <XCircle className="w-4 h-4" />
-                        Reject
-                      </button>
-                    </div>
+                    {(user.role === 'mentor' || user.role === 'mentee') && (
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => handleApprove(user)}
+                          className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-medium transition-colors flex items-center gap-2"
+                        >
+                          <CheckCircle className="w-4 h-4" />
+                          Approve
+                        </button>
+                        <button
+                          onClick={() => handleReject(user)}
+                          className="px-4 py-2 bg-white hover:bg-gray-50 text-red-600 border border-red-200 rounded-lg font-medium transition-colors flex items-center gap-2"
+                        >
+                          <XCircle className="w-4 h-4" />
+                          Reject
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </div>
               ))}
@@ -318,35 +357,24 @@ export default function UserManagementPage() {
           </div>
         )}
 
-        {/* Users Table */}
         <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
           <div className="px-6 py-4 border-b border-gray-200">
             <h2 className="text-lg font-bold text-gray-900">All Users</h2>
-            <p className="text-sm text-gray-600 mt-0.5">{filteredUsers.length} users found</p>
+            <p className="text-sm text-gray-600 mt-0.5">
+              {loading ? 'Loading users...' : `${filteredUsers.length} users found`}
+            </p>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead className="bg-gray-50 border-b border-gray-200">
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                    User
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                    Role
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                    Status
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                    Location
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                    Joined
-                  </th>
-                  <th className="px-6 py-3 text-right text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                    Actions
-                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">User</th>
+                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Role</th>
+                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Status</th>
+                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Location</th>
+                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">Joined</th>
+                  <th className="px-6 py-3 text-right text-xs font-semibold text-gray-700 uppercase tracking-wider">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
@@ -358,40 +386,29 @@ export default function UserManagementPage() {
                         <div className="text-sm text-gray-600">{user.email}</div>
                       </div>
                     </td>
+                    <td className="px-6 py-4">{getRoleBadge(user.role)}</td>
+                    <td className="px-6 py-4">{getStatusBadge(user.status)}</td>
                     <td className="px-6 py-4">
-                      {getRoleBadge(user.role)}
-                    </td>
-                    <td className="px-6 py-4">
-                      {getStatusBadge(user.status)}
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="text-sm text-gray-900">{user.location || '—'}</div>
+                      <div className="text-sm text-gray-900">{user.location || '-'}</div>
                       <div className="text-xs text-gray-500">{user.organization || ''}</div>
                     </td>
                     <td className="px-6 py-4">
-                      <div className="text-sm text-gray-900">{new Date(user.joinedDate).toLocaleDateString()}</div>
+                      <div className="text-sm text-gray-900">
+                        {user.joinedDate ? new Date(user.joinedDate).toLocaleDateString() : '-'}
+                      </div>
                       {user.lastActive && (
                         <div className="text-xs text-gray-500">Active: {user.lastActive}</div>
                       )}
                     </td>
                     <td className="px-6 py-4 text-right">
                       <div className="flex items-center justify-end gap-2">
-                        <button
-                          className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-                          title="View Details"
-                        >
+                        <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors" title="View Details">
                           <Eye className="w-4 h-4 text-gray-600" />
                         </button>
-                        <button
-                          className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-                          title="Edit User"
-                        >
+                        <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors" title="Edit User">
                           <Edit className="w-4 h-4 text-gray-600" />
                         </button>
-                        <button
-                          className="p-2 hover:bg-red-50 rounded-lg transition-colors"
-                          title="Remove User"
-                        >
+                        <button className="p-2 hover:bg-red-50 rounded-lg transition-colors" title="Remove User">
                           <Trash2 className="w-4 h-4 text-red-600" />
                         </button>
                       </div>
@@ -402,7 +419,7 @@ export default function UserManagementPage() {
             </table>
           </div>
 
-          {filteredUsers.length === 0 && (
+          {!loading && filteredUsers.length === 0 && (
             <div className="px-6 py-12 text-center">
               <Users className="w-12 h-12 text-gray-300 mx-auto mb-3" />
               <p className="text-gray-600">No users found matching your filters</p>
@@ -410,7 +427,6 @@ export default function UserManagementPage() {
           )}
         </div>
 
-        {/* Approval Modal */}
         {showApprovalModal && selectedUser && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
             <div className="bg-white rounded-xl max-w-md w-full p-6">
@@ -427,30 +443,29 @@ export default function UserManagementPage() {
                 <button
                   onClick={() => setShowApprovalModal(false)}
                   className="flex-1 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 font-medium transition-colors"
+                  disabled={saving}
                 >
                   Cancel
                 </button>
                 <button
                   onClick={confirmApproval}
-                  className="flex-1 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-medium transition-colors"
+                  className="flex-1 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
+                  disabled={saving}
                 >
-                  Confirm Approval
+                  {saving ? 'Approving...' : 'Confirm Approval'}
                 </button>
               </div>
             </div>
           </div>
         )}
 
-        {/* Rejection Modal */}
         {showRejectionModal && selectedUser && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
             <div className="bg-white rounded-xl max-w-md w-full p-6">
               <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-4">
                 <XCircle className="w-6 h-6 text-red-600" />
               </div>
-              <h3 className="text-xl font-bold text-gray-900 text-center mb-2">
-                Reject Application?
-              </h3>
+              <h3 className="text-xl font-bold text-gray-900 text-center mb-2">Reject Application?</h3>
               <p className="text-gray-600 text-center mb-4">
                 Please provide a reason for rejecting <strong>{selectedUser.name}</strong>'s application.
               </p>
@@ -467,15 +482,16 @@ export default function UserManagementPage() {
                     setRejectionReason('');
                   }}
                   className="flex-1 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 font-medium transition-colors"
+                  disabled={saving}
                 >
                   Cancel
                 </button>
                 <button
                   onClick={confirmRejection}
-                  disabled={!rejectionReason.trim()}
+                  disabled={!rejectionReason.trim() || saving}
                   className="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  Confirm Rejection
+                  {saving ? 'Rejecting...' : 'Confirm Rejection'}
                 </button>
               </div>
             </div>

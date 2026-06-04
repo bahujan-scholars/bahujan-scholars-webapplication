@@ -248,8 +248,11 @@ export const adminAPI = {
     try {
       return await apiRequest('/admin/pending-mentors');
     } catch (error) {
-      console.log('Using mock pending mentors data');
-      return MOCK_PENDING_MENTORS;
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Failed to load pending mentors',
+        mentors: []
+      };
     }
   },
 
@@ -258,8 +261,11 @@ export const adminAPI = {
     try {
       return await apiRequest('/admin/pending-mentees');
     } catch (error) {
-      console.log('Using mock pending mentees data');
-      return MOCK_PENDING_MENTEES;
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Failed to load pending mentees',
+        mentees: []
+      };
     }
   },
 
@@ -290,8 +296,10 @@ export const adminAPI = {
       
       return response;
     } catch (error) {
-      console.log('Mock: Mentor approved locally');
-      return { success: true, message: 'Mentor approved (local mode)' };
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Failed to approve mentor'
+      };
     }
   },
 
@@ -303,8 +311,10 @@ export const adminAPI = {
         body: JSON.stringify({ reason }),
       });
     } catch (error) {
-      console.log('Mock: Mentor rejected locally');
-      return { success: true, message: 'Mentor rejected (local mode)' };
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Failed to reject mentor'
+      };
     }
   },
 
@@ -335,8 +345,10 @@ export const adminAPI = {
       
       return response;
     } catch (error) {
-      console.log('Mock: Mentee approved locally');
-      return { success: true, message: 'Mentee approved (local mode)' };
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Failed to approve mentee'
+      };
     }
   },
 
@@ -348,8 +360,10 @@ export const adminAPI = {
         body: JSON.stringify({ reason }),
       });
     } catch (error) {
-      console.log('Mock: Mentee rejected locally');
-      return { success: true, message: 'Mentee rejected (local mode)' };
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Failed to reject mentee'
+      };
     }
   },
 
@@ -358,8 +372,11 @@ export const adminAPI = {
     try {
       return await apiRequest('/admin/users');
     } catch (error) {
-      console.log('Using mock users data');
-      return MOCK_ALL_USERS;
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Failed to load users',
+        users: []
+      };
     }
   },
 
@@ -371,8 +388,25 @@ export const adminAPI = {
         body: JSON.stringify({ members }),
       });
     } catch (error) {
-      console.log('Mock: Directory import simulated locally');
-      return { success: true, message: `Imported ${members.length} members (local mode)`, imported: members.length };
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Failed to import directory',
+        results: { imported: 0, skipped: 0, errors: [] }
+      };
+    }
+  },
+
+  // Seed sample directory data
+  seedDirectory: async () => {
+    try {
+      return await apiRequest('/admin/seed-directory', {
+        method: 'POST',
+      });
+    } catch (error) {
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Failed to seed directory'
+      };
     }
   },
 
@@ -381,8 +415,46 @@ export const adminAPI = {
     try {
       return await apiRequest('/admin/stats');
     } catch (error) {
-      console.log('Using mock admin stats');
-      return MOCK_ADMIN_STATS;
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Failed to load admin stats',
+        stats: {
+          totalUsers: 0,
+          pendingMentors: 0,
+          pendingMentees: 0,
+          approvedMentors: 0,
+          approvedMentees: 0,
+          communityMembers: 0,
+          directoryMembers: 0
+        }
+      };
+    }
+  },
+
+  // Get platform settings
+  getSettings: async () => {
+    try {
+      return await apiRequest('/admin/settings');
+    } catch (error) {
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Failed to load settings'
+      };
+    }
+  },
+
+  // Update platform settings
+  updateSettings: async (settings: Record<string, any>) => {
+    try {
+      return await apiRequest('/admin/settings', {
+        method: 'PUT',
+        body: JSON.stringify({ settings }),
+      });
+    } catch (error) {
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Failed to save settings'
+      };
     }
   },
 };
@@ -393,10 +465,18 @@ export const adminAPI = {
 
 export const directoryAPI = {
   // Get all directory members
-  getMembers: async () => {
+  getMembers: async (options: { includeHidden?: boolean; allowMockFallback?: boolean } = {}) => {
     try {
-      return await apiRequest('/directory');
+      return await apiRequest(options.includeHidden ? '/admin/directory' : '/directory');
     } catch (error) {
+      if (options.allowMockFallback === false) {
+        return {
+          success: false,
+          error: error instanceof Error ? error.message : 'Failed to load directory members',
+          members: []
+        };
+      }
+
       console.log('Using mock directory members');
       return { success: true, members: MOCK_DIRECTORY_MEMBERS };
     }

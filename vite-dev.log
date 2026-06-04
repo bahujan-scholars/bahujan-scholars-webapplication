@@ -3,17 +3,17 @@
 > vite --host 127.0.0.1 --port 5173
 
 
-  [32m[1mVITE[22m v6.3.5[39m  [2mready in [0m[1m11482[22m[2m[0m ms[22m
+  [32m[1mVITE[22m v6.3.5[39m  [2mready in [0m[1m981[22m[2m[0m ms[22m
 
   [32m➜[39m  [1mLocal[22m:   [36mhttp://127.0.0.1:[1m5173[22m/[39m
-[2m12:20:24 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/styles/index.css[22m
-[2m12:29:46 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/app/pages/public/HomePage.tsx, /src/styles/index.css[22m
-[2m12:34:27 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/app/pages/public/HomePage.tsx, /src/styles/index.css[22m
-[2m12:35:05 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/app/pages/public/HomePage.tsx, /src/styles/index.css[22m
-[2m12:38:17 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/app/pages/public/HomePage.tsx, /src/styles/index.css[22m
-[2m12:41:08 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/app/pages/public/HomePage.tsx, /src/styles/index.css[22m
-[2m12:41:24 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/app/pages/public/HomePage.tsx, /src/styles/index.css[22m
-[2m12:54:25 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/app/pages/public/AboutPage.tsx, /src/styles/index.css[22m
-[2m12:56:03 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/app/pages/public/AboutPage.tsx, /src/styles/index.css[22m
-[2m12:57:22 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/app/pages/public/AboutPage.tsx, /src/styles/index.css[22m
-[2m1:19:14 am[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/app/pages/public/AboutPage.tsx, /src/styles/index.css[22m
+[2m9:53:06 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/styles/index.css, /src/app/contexts/AuthContext.tsx, /src/app/pages/admin/PendingMentorsPage.tsx, /src/app/pages/directory/MemberProfilePage.tsx, /src/app/pages/admin/PendingMenteesPage.tsx, /src/app/pages/admin/DirectoryManagementPage.tsx, /src/app/pages/directory/MembersDirectoryPage.tsx[22m
+[2m9:53:06 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [33mhmr invalidate [39m[2m/src/app/contexts/AuthContext.tsx[22m Could not Fast Refresh ("useAuth" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+[2m9:53:09 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/app/App.tsx, /src/styles/index.css, /src/app/components/ProtectedRoute.tsx, /src/app/pages/public/MenteeInterestFormPage.tsx, /src/app/pages/public/CoursesPreviewPage.tsx, /src/app/pages/public/EventsPage.tsx, /src/app/pages/dashboard/MemberHomePage.tsx, /src/app/pages/directory/MemberProfilePage.tsx, /src/app/pages/dashboard/MentorDashboardPage.tsx, /src/app/pages/directory/DirectoryWelcomePage.tsx, /src/app/pages/public/ApplicationPendingPage.tsx, /src/app/pages/mentor/ProfilePage.tsx, /src/app/pages/mentee/MyMentorPage.tsx, /src/app/pages/dashboard/ProfilePage.tsx, /src/app/pages/admin/DirectoryManagementPage.tsx, /src/app/pages/dashboard/MenteeDashboardPage.tsx, /src/app/pages/public/CommunityMemberSignUpPage.tsx, /src/app/pages/meeting/ZoomMeetingPage.tsx, /src/app/pages/directory/MembersDirectoryPage.tsx, /src/app/pages/public/LoginPage.tsx, /src/app/pages/public/OnboardingPage.tsx, /src/app/pages/public/SignUpPage.tsx, /src/app/pages/public/MentorRegistrationPage.tsx, /@fs/C:\bahujan-scholars-webapplication\src\app\components\DashboardLayout.tsx, /@fs/C:\bahujan-scholars-webapplication\src\app\components\MenteeLayout.tsx, /@fs/C:\bahujan-scholars-webapplication\src\app\components\AdminLayout.tsx, /@fs/C:\bahujan-scholars-webapplication\src\app\components\MemberLayout.tsx, /@fs/C:\bahujan-scholars-webapplication\src\app\components\MentorLayout.tsx[22m
+[2m9:53:45 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/app/pages/admin/NewAdminDashboard.tsx, /src/styles/index.css[22m
+[2m9:54:31 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/app/pages/admin/NewAdminDashboard.tsx, /src/styles/index.css[22m
+[2m9:54:45 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/app/pages/admin/UserManagementPage.tsx, /src/styles/index.css[22m
+[2m9:55:55 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/app/pages/admin/UserManagementPage.tsx, /src/styles/index.css[22m
+[2m9:56:14 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/app/pages/admin/DirectoryManagementPage.tsx, /src/styles/index.css[22m
+[2m9:56:27 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/app/pages/admin/DirectoryManagementPage.tsx, /src/styles/index.css[22m
+[2m9:56:43 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/app/pages/admin/AdminSettingsPage.tsx, /src/styles/index.css[22m
+[2m9:58:42 pm[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/app/pages/admin/UserManagementPage.tsx, /src/styles/index.css[22m

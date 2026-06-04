@@ -5,6 +5,24 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import bcrypt from "npm:bcryptjs@2.4.3";
 
 const app = new Hono();
+const FUNCTION_PREFIX = "/make-server-929e102c";
+const routes = (path: string) => [path, `${FUNCTION_PREFIX}${path}`];
+
+const DEFAULT_PLATFORM_SETTINGS = {
+  mentorCanViewAllMentees: true,
+  menteeCanSearchMentors: false,
+  memberDirectoryPublic: false,
+  autoApproveMentors: false,
+  autoApproveMentees: false,
+  platformName: 'Bahujan Scholars',
+  supportEmail: 'support@bahujanscholars.org',
+  maxMenteesPerMentor: 5,
+  sessionDuration: 60,
+  emailNotifications: true,
+  mentorApprovalNotify: true,
+  menteeApprovalNotify: true,
+  newUserNotify: true,
+};
 
 // Supabase client
 const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
@@ -93,7 +111,7 @@ async function sendEmail(to: string, subject: string, html: string) {
 // ============================================================================
 
 // Health check
-app.get("/health", (c) => {
+app.on("GET", routes("/health"), (c) => {
   return c.json({ 
     status: 'ok',
     timestamp: new Date().toISOString()
@@ -101,7 +119,7 @@ app.get("/health", (c) => {
 });
 
 // Signup endpoint
-app.post("/signup", async (c) => {
+app.on("POST", routes("/signup"), async (c) => {
   try {
     const body = await c.req.json();
     const { 
@@ -297,7 +315,7 @@ app.post("/signup", async (c) => {
 });
 
 // Login endpoint
-app.post("/login", async (c) => {
+app.on("POST", routes("/login"), async (c) => {
   try {
     const body = await c.req.json();
     const { email, password } = body;
@@ -371,7 +389,7 @@ app.post("/login", async (c) => {
 });
 
 // Verify token endpoint
-app.get("/verify", async (c) => {
+app.on("GET", routes("/verify"), async (c) => {
   try {
     const authHeader = c.req.header('Authorization');
     
@@ -427,7 +445,7 @@ app.get("/verify", async (c) => {
 // ============================================================================
 
 // Get pending mentors
-app.get("/admin/pending-mentors", async (c) => {
+app.on("GET", routes("/admin/pending-mentors"), async (c) => {
   try {
     const authHeader = c.req.header('Authorization');
     if (!authHeader) {
@@ -455,7 +473,7 @@ app.get("/admin/pending-mentors", async (c) => {
 });
 
 // Get pending mentees
-app.get("/admin/pending-mentees", async (c) => {
+app.on("GET", routes("/admin/pending-mentees"), async (c) => {
   try {
     const authHeader = c.req.header('Authorization');
     if (!authHeader) {
@@ -483,7 +501,7 @@ app.get("/admin/pending-mentees", async (c) => {
 });
 
 // Approve mentor
-app.post("/admin/approve-mentor/:id", async (c) => {
+app.on("POST", routes("/admin/approve-mentor/:id"), async (c) => {
   try {
     const userId = c.req.param('id');
     const authHeader = c.req.header('Authorization');
@@ -545,7 +563,7 @@ app.post("/admin/approve-mentor/:id", async (c) => {
 });
 
 // Reject mentor
-app.post("/admin/reject-mentor/:id", async (c) => {
+app.on("POST", routes("/admin/reject-mentor/:id"), async (c) => {
   try {
     const userId = c.req.param('id');
     const body = await c.req.json();
@@ -593,7 +611,7 @@ app.post("/admin/reject-mentor/:id", async (c) => {
 });
 
 // Approve mentee
-app.post("/admin/approve-mentee/:id", async (c) => {
+app.on("POST", routes("/admin/approve-mentee/:id"), async (c) => {
   try {
     const userId = c.req.param('id');
     const authHeader = c.req.header('Authorization');
@@ -656,7 +674,7 @@ app.post("/admin/approve-mentee/:id", async (c) => {
 });
 
 // Reject mentee
-app.post("/admin/reject-mentee/:id", async (c) => {
+app.on("POST", routes("/admin/reject-mentee/:id"), async (c) => {
   try {
     const userId = c.req.param('id');
     const body = await c.req.json();
@@ -704,7 +722,7 @@ app.post("/admin/reject-mentee/:id", async (c) => {
 });
 
 // Get all users for admin
-app.get("/admin/users", async (c) => {
+app.on("GET", routes("/admin/users"), async (c) => {
   try {
     const authHeader = c.req.header('Authorization');
     if (!authHeader) {
@@ -713,7 +731,21 @@ app.get("/admin/users", async (c) => {
 
     const { data: users, error } = await supabase
       .from('users')
-      .select('id, email, name, first_name, last_name, role, created_at, mentee_application_status, mentor_application_status, is_active')
+      .select(`
+        id,
+        email,
+        name,
+        first_name,
+        last_name,
+        role,
+        created_at,
+        last_login,
+        mentee_application_status,
+        mentor_application_status,
+        is_active,
+        mentor_profiles (institution, location),
+        mentee_profiles (institution, location)
+      `)
       .order('created_at', { ascending: false });
 
     if (error) throw error;
@@ -727,7 +759,7 @@ app.get("/admin/users", async (c) => {
 });
 
 // Import directory members from CSV
-app.post("/admin/import-directory", async (c) => {
+app.on("POST", routes("/admin/import-directory"), async (c) => {
   try {
     const authHeader = c.req.header('Authorization');
     if (!authHeader) {
@@ -808,12 +840,117 @@ app.post("/admin/import-directory", async (c) => {
   }
 });
 
+// Get all directory members for admin, including hidden records
+app.on("GET", routes("/admin/directory"), async (c) => {
+  try {
+    const authHeader = c.req.header('Authorization');
+    if (!authHeader) {
+      return c.json({ success: false, error: 'Unauthorized' }, 401);
+    }
+
+    const { data: members, error } = await supabase
+      .from('directory_members')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+
+    return c.json({ success: true, members });
+
+  } catch (error) {
+    console.error('❌ Error fetching admin directory:', error);
+    return c.json({ success: false, error: 'Failed to fetch directory' }, 500);
+  }
+});
+
+// Seed sample directory data for initial admin testing
+app.on("POST", routes("/admin/seed-directory"), async (c) => {
+  try {
+    const authHeader = c.req.header('Authorization');
+    if (!authHeader) {
+      return c.json({ success: false, error: 'Unauthorized' }, 401);
+    }
+
+    const sampleMembers = [
+      {
+        first_name: 'Priya',
+        last_name: 'Sharma',
+        email: 'priya.sharma@example.com',
+        area_of_work: 'Artificial Intelligence',
+        current_role: 'Research Mentor',
+        organization: 'Stanford University',
+        comment: 'Sample mentor profile for directory testing',
+        member_role: 'mentor',
+        is_visible: true,
+        imported_from_csv: false
+      },
+      {
+        first_name: 'Rajesh',
+        last_name: 'Kumar',
+        email: 'rajesh.kumar@example.com',
+        area_of_work: 'Development Economics',
+        current_role: 'Graduate Scholar',
+        organization: 'MIT',
+        comment: 'Sample mentee profile for directory testing',
+        member_role: 'mentee',
+        is_visible: true,
+        imported_from_csv: false
+      },
+      {
+        first_name: 'Anjali',
+        last_name: 'Desai',
+        email: 'anjali.desai@example.com',
+        area_of_work: 'Social Policy',
+        current_role: 'Community Member',
+        organization: 'University of Oxford',
+        comment: 'Sample community profile for directory testing',
+        member_role: 'member',
+        is_visible: true,
+        imported_from_csv: false
+      }
+    ];
+
+    let imported = 0;
+    let skipped = 0;
+
+    for (const member of sampleMembers) {
+      const { data: existing } = await supabase
+        .from('directory_members')
+        .select('id')
+        .eq('email', member.email)
+        .maybeSingle();
+
+      if (existing) {
+        skipped++;
+        continue;
+      }
+
+      const { error } = await supabase
+        .from('directory_members')
+        .insert(member);
+
+      if (!error) imported++;
+    }
+
+    return c.json({
+      success: true,
+      imported,
+      skipped,
+      message: `Seeded ${imported} sample members`
+    });
+
+  } catch (error) {
+    console.error('❌ Error seeding directory:', error);
+    return c.json({ success: false, error: 'Failed to seed directory' }, 500);
+  }
+});
+
 // ============================================================================
 // DIRECTORY ENDPOINTS
 // ============================================================================
 
 // Get directory members
-app.get("/directory", async (c) => {
+app.on("GET", routes("/directory"), async (c) => {
   try {
     const authHeader = c.req.header('Authorization');
     if (!authHeader) {
@@ -837,7 +974,7 @@ app.get("/directory", async (c) => {
 });
 
 // Get single directory member
-app.get("/directory/:id", async (c) => {
+app.on("GET", routes("/directory/:id"), async (c) => {
   try {
     const memberId = c.req.param('id');
     const authHeader = c.req.header('Authorization');
@@ -863,7 +1000,7 @@ app.get("/directory/:id", async (c) => {
 });
 
 // Update directory member
-app.put("/admin/directory/:id", async (c) => {
+app.on("PUT", routes("/admin/directory/:id"), async (c) => {
   try {
     const memberId = c.req.param('id');
     const authHeader = c.req.header('Authorization');
@@ -892,7 +1029,7 @@ app.put("/admin/directory/:id", async (c) => {
 });
 
 // Delete directory member
-app.delete("/admin/directory/:id", async (c) => {
+app.on("DELETE", routes("/admin/directory/:id"), async (c) => {
   try {
     const memberId = c.req.param('id');
     const authHeader = c.req.header('Authorization');
@@ -920,7 +1057,7 @@ app.delete("/admin/directory/:id", async (c) => {
 // DASHBOARD STATS
 // ============================================================================
 
-app.get("/admin/stats", async (c) => {
+app.on("GET", routes("/admin/stats"), async (c) => {
   try {
     const authHeader = c.req.header('Authorization');
     if (!authHeader) {
@@ -980,12 +1117,85 @@ app.get("/admin/stats", async (c) => {
   }
 });
 
+// Get platform settings
+app.on("GET", routes("/admin/settings"), async (c) => {
+  try {
+    const authHeader = c.req.header('Authorization');
+    if (!authHeader) {
+      return c.json({ success: false, error: 'Unauthorized' }, 401);
+    }
+
+    const { data, error } = await supabase
+      .from('platform_settings')
+      .select('settings')
+      .eq('id', 'default')
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (!data) {
+      const { data: inserted, error: insertError } = await supabase
+        .from('platform_settings')
+        .insert({ id: 'default', settings: DEFAULT_PLATFORM_SETTINGS })
+        .select('settings')
+        .single();
+
+      if (insertError) throw insertError;
+      return c.json({ success: true, settings: inserted.settings });
+    }
+
+    return c.json({
+      success: true,
+      settings: { ...DEFAULT_PLATFORM_SETTINGS, ...data.settings }
+    });
+
+  } catch (error) {
+    console.error('❌ Error fetching settings:', error);
+    return c.json({ success: false, error: 'Failed to fetch settings' }, 500);
+  }
+});
+
+// Update platform settings
+app.on("PUT", routes("/admin/settings"), async (c) => {
+  try {
+    const authHeader = c.req.header('Authorization');
+    if (!authHeader) {
+      return c.json({ success: false, error: 'Unauthorized' }, 401);
+    }
+
+    const body = await c.req.json();
+    const settings = { ...DEFAULT_PLATFORM_SETTINGS, ...(body.settings || {}) };
+
+    const { data, error } = await supabase
+      .from('platform_settings')
+      .upsert({
+        id: 'default',
+        settings,
+        updated_at: new Date().toISOString()
+      })
+      .select('settings')
+      .single();
+
+    if (error) throw error;
+
+    return c.json({
+      success: true,
+      settings: data.settings,
+      message: 'Settings saved'
+    });
+
+  } catch (error) {
+    console.error('❌ Error updating settings:', error);
+    return c.json({ success: false, error: 'Failed to update settings' }, 500);
+  }
+});
+
 // ============================================================================
 // CONTACT FORM ENDPOINT
 // ============================================================================
 
 // Submit contact form
-app.post("/contact", async (c) => {
+app.on("POST", routes("/contact"), async (c) => {
   try {
     const body = await c.req.json();
     const { name, email, pronouns, comments } = body;
