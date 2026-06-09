@@ -1336,6 +1336,77 @@ function createEmailTransporter() {
   });
 }
 
+async function sendPasswordResetEmail(email: string, name: string, resetToken: string, origin: string) {
+  const fromEmail = Deno.env.get('SMTP_FROM_EMAIL') || 'noreply@bahujanscholars.org';
+  const fromName = Deno.env.get('SMTP_FROM_NAME') || 'Bahujan Scholars';
+  const resendApiKey = Deno.env.get('RESEND_API_KEY');
+
+  const html = `
+    <!DOCTYPE html>
+    <html>
+      <head>
+        <style>
+          body { font-family: Arial, sans-serif; line-height: 1.6; color: #374151; margin: 0; padding: 0; background-color: #f9fafb; }
+          .container { max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); }
+          .header { background: linear-gradient(135deg, #059669 0%, #047857 100%); padding: 40px 30px; text-align: center; }
+          .header h1 { color: white; margin: 0; font-size: 28px; font-weight: 700; }
+          .content { padding: 40px 30px; }
+          .cta-button { display: inline-block; padding: 16px 32px; background: linear-gradient(135deg, #059669 0%, #047857 100%); color: white; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 16px; margin: 20px 0; }
+          .token-box { background-color: #f3f4f6; border: 1px dashed #d1d5db; padding: 15px; margin: 20px 0; border-radius: 6px; font-family: monospace; word-break: break-all; color: #1f2937; }
+          .warning-box { background-color: #fef3c7; border-left: 4px solid #f59e0b; padding: 15px; margin: 25px 0; border-radius: 4px; }
+          .footer { background-color: #f9fafb; padding: 30px; text-align: center; border-top: 1px solid #e5e7eb; }
+        </style>
+      </head>
+      <body>
+        <div class="container">
+          <div class="header"><h1>Password Reset Request</h1></div>
+          <div class="content">
+            <p><strong>Hello ${name},</strong></p>
+            <p>We received a request to reset the password for your Bahujan Scholars account.</p>
+            <div style="text-align: center; margin: 30px 0;"><a href="${origin}/reset-password?token=${resetToken}" class="cta-button" style="color: white;">Reset Your Password</a></div>
+            <p>Or copy and paste this link into your browser:</p>
+            <div class="token-box">${origin}/reset-password?token=${resetToken}</div>
+            <div class="warning-box"><p>⏰ <strong>This link will expire in 1 hour</strong></p></div>
+            <p>If you didn't request this, you can safely ignore this email.</p>
+          </div>
+          <div class="footer"><p><strong>Bahujan Scholars</strong></p><p>Empowering Through Education</p></div>
+        </div>
+      </body>
+    </html>
+  `;
+
+  if (resendApiKey) {
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${resendApiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: `${fromName} <${fromEmail}>`,
+        to: [email],
+        subject: 'Reset Your Password - Bahujan Scholars',
+        html,
+      }),
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(`Resend email failed: ${errorText}`);
+    }
+
+    return;
+  }
+
+  const transporter = createEmailTransporter();
+  await transporter.sendMail({
+    from: `"${fromName}" <${fromEmail}>`,
+    to: email,
+    subject: 'Reset Your Password - Bahujan Scholars',
+    html,
+  });
+}
+
 // Test email endpoint - Check SMTP configuration and send test email
 app.post("/make-server-929e102c/test-email", async (c) => {
   try {
@@ -1831,17 +1902,111 @@ app.post("/make-server-929e102c/forgot-password", async (c) => {
 
     console.log(`✅ Reset token generated for: ${email}`);
 
-    // Send password reset email
-    const transporter = createEmailTransporter();
-    const fromEmail = Deno.env.get('SMTP_FROM_EMAIL')!;
-    const fromName = Deno.env.get('SMTP_FROM_NAME') || 'Bahujan Scholars';
     const origin = c.req.header('origin') || 'https://bahujanscholars.org';
 
-    await transporter.sendMail({
-      from: `"${fromName}" <${fromEmail}>`,
-      to: email,
-      subject: 'Reset Your Password - Bahujan Scholars',
-      html: `
+    await sendPasswordResetEmail(email, user.name || email, resetToken, origin);
+
+    console.log(`✅ Password reset email sent to: ${email}`);
+
+    return c.json({
+      success: true,
+      message: 'If an account exists with this email, a password reset link has been sent.'
+    });
+
+  } catch (error) {
+    console.error('❌ Error processing password reset request:', error);
+    return c.json({
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to process password reset request'
+    }, 500);
+  }
+});
+
+// Reset password with token
+app.post("/make-server-929e102c/reset-password", async (c) => {
+  try {
+    const body = await c.req.json();
+    const { token, newPassword } = body;
+
+    console.log(`🔑 Password reset attempt with token`);
+
+    // Validate inputs
+    if (!token || !newPassword) {
+      return c.json({
+        success: false,
+        error: 'Token and new password are required'
+      }, 400);
+    }
+
+    if (newPassword.length < 8) {
+      return c.json({
+        success: false,
+        error: 'Password must be at least 8 characters long'
+      }, 400);
+    }
+
+    // Get reset token data
+    const resetData = await kv.get(`reset:${token}`);
+    
+    if (!resetData) {
+      return c.json({
+        success: false,
+        error: 'Invalid or expired reset token'
+      }, 400);
+    }
+
+    // Check if token is expired
+    if (Date.now() > resetData.expiry) {
+      await kv.del(`reset:${token}`);
+      return c.json({
+        success: false,
+        error: 'Reset token has expired. Please request a new password reset.'
+      }, 400);
+    }
+
+    // Check if token was already used
+    if (resetData.used) {
+      return c.json({
+        success: false,
+        error: 'This reset token has already been used'
+      }, 400);
+    }
+
+    // Get user and update password
+    const user = await kv.get(`user:${resetData.email}`);
+    
+    if (!user) {
+      return c.json({
+        success: false,
+        error: 'User not found'
+      }, 404);
+    }
+
+    // Update password (in production, this should be hashed)
+    user.password = newPassword;
+    await kv.set(`user:${resetData.email}`, user);
+
+    // Mark token as used
+    resetData.used = true;
+    await kv.set(`reset:${token}`, resetData);
+
+    console.log(`✅ Password successfully reset for: ${resetData.email}`);
+
+    return c.json({
+      success: true,
+      message: 'Password successfully reset. You can now login with your new password.'
+    });
+
+  } catch (error) {
+    console.error('❌ Error resetting password:', error);
+    return c.json({
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to reset password'
+    }, 500);
+  }
+});
+
+Deno.serve(app.fetch);
         <!DOCTYPE html>
         <html>
           <head>

@@ -3,9 +3,9 @@ import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Users, GraduationCap, Briefcase, MapPin, Mail, Phone, ArrowRight, Check, Eye, EyeOff, Loader2, ChevronDown } from 'lucide-react';
 import { PrivacyPolicyModal } from '@/app/components/PrivacyPolicyModal';
-import { projectId, publicAnonKey } from '/utils/supabase/info';
 import { useAuth } from '@/app/contexts/AuthContext';
 import { COUNTRIES, PROFESSIONS, ACADEMIC_DISCIPLINES, COUNTRY_CODES } from '@/app/data/dropdownData';
+import { checkSignupEmailAvailability } from '@/app/utils/emailAvailability';
 
 type EducationLevel = 'bachelor' | 'master' | 'mphil' | 'phd';
 type CurrentStatus = 'student' | 'faculty' | 'professional' | 'other';
@@ -15,6 +15,7 @@ export default function CommunityMemberSignUpPage() {
   const [showPrivacyModal, setShowPrivacyModal] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isCheckingEmail, setIsCheckingEmail] = useState(false);
+  const [emailStatus, setEmailStatus] = useState<'idle' | 'checking' | 'available' | 'taken' | 'error'>('idle');
   const [showComingSoon, setShowComingSoon] = useState(false);
   
   // Personal Information
@@ -72,87 +73,49 @@ export default function CommunityMemberSignUpPage() {
   const navigate = useNavigate();
   const { signup } = useAuth();
 
-  // Check email availability with backend and local storage fallback
-  const checkEmailAvailability = async (emailToCheck: string) => {
-    if (!emailToCheck || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailToCheck)) {
-      return; // Don't check if email is empty or invalid format
+  // Debounced email check on email change
+  useEffect(() => {
+    if (emailCheckTimeoutRef.current) {
+      clearTimeout(emailCheckTimeoutRef.current);
     }
-    
-    setIsCheckingEmail(true);
-    
-    try {
-      console.log('🔍 Checking email availability:', emailToCheck);
 
-      // Local storage check first
-      try {
-        const registered = JSON.parse(localStorage.getItem('registered_users') || '[]');
-        const exists = registered.some((u: any) => u.email && u.email.toLowerCase() === emailToCheck.toLowerCase());
-        if (exists) {
-          console.log('❌ Email already registered locally:', emailToCheck);
-          setErrors(prev => ({ ...prev, email: 'This email is already registered' }));
-          setIsCheckingEmail(false);
-          return;
-        }
-      } catch (err) {
-        console.warn('Could not read registered_users from localStorage:', err);
-      }
+    const normalizedEmail = email.trim();
+    if (!normalizedEmail) {
+      setIsCheckingEmail(false);
+      setEmailStatus('idle');
+      return;
+    }
 
-      // Try backend check
-      try {
-        const response = await fetch(
-          `https://${projectId}.supabase.co/functions/v1/make-server-929e102c/check-email`,
-          {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${publicAnonKey}`
-            },
-            body: JSON.stringify({ email: emailToCheck })
-          }
-        );
-        
-        const data = await response.json();
-        
-        if (response.ok && !data.available) {
-          console.log('❌ Email not available:', data.message);
-          setErrors(prev => ({ ...prev, email: data.message }));
-        } else if (response.ok && data.available) {
-          console.log('✅ Email is available');
-          setErrors(prev => {
-            const newErrors = { ...prev };
-            delete newErrors.email;
-            return newErrors;
-          });
-        }
-      } catch (backendError) {
-        console.warn('⚠️ Backend check unavailable, using local validation only:', backendError);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      setIsCheckingEmail(false);
+      setEmailStatus('idle');
+      return;
+    }
+
+    let isActive = true;
+    emailCheckTimeoutRef.current = setTimeout(async () => {
+      setIsCheckingEmail(true);
+      setEmailStatus('checking');
+
+      const result = await checkSignupEmailAvailability(normalizedEmail);
+      if (!isActive) return;
+
+      setIsCheckingEmail(false);
+      if (result.available) {
+        setEmailStatus('available');
         setErrors(prev => {
           const newErrors = { ...prev };
           delete newErrors.email;
           return newErrors;
         });
+      } else {
+        setEmailStatus(result.reason === 'taken' ? 'taken' : 'error');
+        setErrors(prev => ({ ...prev, email: result.message }));
       }
-    } catch (error) {
-      console.error('❌ Email check error:', error);
-    } finally {
-      setIsCheckingEmail(false);
-    }
-  };
+    }, 700);
 
-  // Debounced email check on email change
-  useEffect(() => {
-    // Clear previous timeout
-    if (emailCheckTimeoutRef.current) {
-      clearTimeout(emailCheckTimeoutRef.current);
-    }
-    
-    // Set new timeout for debounced check
-    emailCheckTimeoutRef.current = setTimeout(() => {
-      checkEmailAvailability(email);
-    }, 800); // Check 800ms after user stops typing
-    
-    // Cleanup
     return () => {
+      isActive = false;
       if (emailCheckTimeoutRef.current) {
         clearTimeout(emailCheckTimeoutRef.current);
       }
@@ -174,9 +137,10 @@ export default function CommunityMemberSignUpPage() {
       newErrors.email = 'Email is required';
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       newErrors.email = 'Please enter a valid email address';
-    } else if (errors.email) {
-      // Keep the email availability error from checkEmailAvailability
-      newErrors.email = errors.email;
+    } else if (emailStatus !== 'available') {
+      newErrors.email = isCheckingEmail
+        ? 'Please wait while we check your email availability.'
+        : 'Please use an unused email address.';
     }
     
     if (!password) {
@@ -325,7 +289,7 @@ export default function CommunityMemberSignUpPage() {
         mobile: mobile ? `${countryCode} ${mobile}` : '',
         mentorInterest
       });
-      navigate('/member-home');
+      navigate(`/confirm-email-sent?email=${encodeURIComponent(email)}&role=member`);
     } catch (error: any) {
       setErrors({ submit: error?.message || 'Failed to create account. Please try again.' });
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -521,6 +485,7 @@ export default function CommunityMemberSignUpPage() {
                         value={email}
                         onChange={(e) => {
                           setEmail(e.target.value);
+                          setEmailStatus('idle');
                           // Clear email error when user starts typing
                           if (errors.email) {
                             setErrors(prev => {
@@ -546,6 +511,9 @@ export default function CommunityMemberSignUpPage() {
                     )}
                     {isCheckingEmail && (
                       <p className="mt-1 text-sm text-gray-500">Checking email availability...</p>
+                    )}
+                    {!errors.email && !isCheckingEmail && emailStatus === 'available' && (
+                      <p className="mt-1 text-sm text-green-600">Email is available.</p>
                     )}
                   </div>
 
@@ -615,6 +583,8 @@ export default function CommunityMemberSignUpPage() {
                     <div className="flex">
                       <div className="relative">
                         <select
+                          aria-label="Mobile country code"
+                          title="Mobile country code"
                           value={countryCode}
                           onChange={(e) => setCountryCode(e.target.value)}
                           className="absolute left-3 top-1/2 -translate-y-1/2 w-20 h-8 bg-gray-100 border-r border-gray-300 rounded-l-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
@@ -649,7 +619,8 @@ export default function CommunityMemberSignUpPage() {
                   <button
                     type="button"
                     onClick={handleNext}
-                    className="px-6 py-3 bg-gradient-to-r from-teal-600 to-teal-700 hover:from-teal-700 hover:to-teal-800 text-white font-semibold rounded-xl shadow-lg transition-all hover:shadow-xl flex items-center gap-2"
+                    disabled={isCheckingEmail || emailStatus !== 'available'}
+                    className="px-6 py-3 bg-gradient-to-r from-teal-600 to-teal-700 hover:from-teal-700 hover:to-teal-800 text-white font-semibold rounded-xl shadow-lg transition-all hover:shadow-xl flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     Continue
                     <ArrowRight className="w-5 h-5" />
@@ -1288,7 +1259,7 @@ export default function CommunityMemberSignUpPage() {
                   </button>
                   <button
                     type="submit"
-                    disabled={isSubmitting}
+                    disabled={isSubmitting || isCheckingEmail || emailStatus !== 'available'}
                     className="px-8 py-4 bg-gradient-to-r from-teal-600 to-teal-700 hover:from-teal-700 hover:to-teal-800 text-white font-semibold rounded-xl shadow-lg transition-all hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                   >
                     {isSubmitting && <Loader2 className="w-5 h-5 animate-spin" />}

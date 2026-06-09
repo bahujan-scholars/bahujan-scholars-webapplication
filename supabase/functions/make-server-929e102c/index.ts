@@ -1,1 +1,1 @@
-import "../make-server/index.tsx";
+import "../server/index.tsx";

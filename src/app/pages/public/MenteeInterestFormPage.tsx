@@ -3,9 +3,9 @@ import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Users, GraduationCap, MapPin, Mail, Phone, ArrowRight, Check, Info, Loader2, Eye, EyeOff, ChevronDown } from 'lucide-react';
 import { PrivacyPolicyModal } from '@/app/components/PrivacyPolicyModal';
-import { projectId, publicAnonKey } from '/utils/supabase/info';
 import { useAuth } from '@/app/contexts/AuthContext';
 import { COUNTRIES, PROFESSIONS, ACADEMIC_DISCIPLINES, COUNTRY_CODES } from '@/app/data/dropdownData';
+import { checkSignupEmailAvailability } from '@/app/utils/emailAvailability';
 
 type HighestDegree = 'high-school' | 'bachelor' | 'master' | 'mphil' | 'phd';
 type MentorInterest = 'yes' | 'no' | 'maybe';
@@ -15,6 +15,8 @@ export default function MenteeInterestFormPage() {
   const [showPrivacyModal, setShowPrivacyModal] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isCheckingEmail, setIsCheckingEmail] = useState(false);
+  const [emailStatus, setEmailStatus] = useState<'idle' | 'checking' | 'available' | 'taken' | 'error'>('idle');
+  const [showIntroMore, setShowIntroMore] = useState(false);
   
   // Personal Information
   const [firstName, setFirstName] = useState('');
@@ -63,88 +65,49 @@ export default function MenteeInterestFormPage() {
   const navigate = useNavigate();
   const { signup } = useAuth();
 
-  // Check email availability with backend
-  // Check email availability with backend and local storage fallback
-  const checkEmailAvailability = async (emailToCheck: string) => {
-    if (!emailToCheck || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailToCheck)) {
-      return; // Don't check if email is empty or invalid format
+  // Debounced email check on email change
+  useEffect(() => {
+    if (emailCheckTimeoutRef.current) {
+      clearTimeout(emailCheckTimeoutRef.current);
     }
-    
-    setIsCheckingEmail(true);
-    
-    try {
-      console.log('🔍 Checking email availability:', emailToCheck);
 
-      // Local storage check first
-      try {
-        const registered = JSON.parse(localStorage.getItem('registered_users') || '[]');
-        const exists = registered.some((u: any) => u.email && u.email.toLowerCase() === emailToCheck.toLowerCase());
-        if (exists) {
-          console.log('❌ Email already registered locally:', emailToCheck);
-          setErrors(prev => ({ ...prev, email: 'This email is already registered' }));
-          setIsCheckingEmail(false);
-          return;
-        }
-      } catch (err) {
-        console.warn('Could not read registered_users from localStorage:', err);
-      }
+    const normalizedEmail = email.trim();
+    if (!normalizedEmail) {
+      setIsCheckingEmail(false);
+      setEmailStatus('idle');
+      return;
+    }
 
-      // Try backend check
-      try {
-        const response = await fetch(
-          `https://${projectId}.supabase.co/functions/v1/make-server-929e102c/check-email`,
-          {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${publicAnonKey}`
-            },
-            body: JSON.stringify({ email: emailToCheck })
-          }
-        );
-        
-        const data = await response.json();
-        
-        if (response.ok && !data.available) {
-          console.log('❌ Email not available:', data.message);
-          setErrors(prev => ({ ...prev, email: data.message }));
-        } else if (response.ok && data.available) {
-          console.log('✅ Email is available');
-          setErrors(prev => {
-            const newErrors = { ...prev };
-            delete newErrors.email;
-            return newErrors;
-          });
-        }
-      } catch (backendError) {
-        console.warn('⚠️ Backend check unavailable, using local validation only:', backendError);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      setIsCheckingEmail(false);
+      setEmailStatus('idle');
+      return;
+    }
+
+    let isActive = true;
+    emailCheckTimeoutRef.current = setTimeout(async () => {
+      setIsCheckingEmail(true);
+      setEmailStatus('checking');
+
+      const result = await checkSignupEmailAvailability(normalizedEmail);
+      if (!isActive) return;
+
+      setIsCheckingEmail(false);
+      if (result.available) {
+        setEmailStatus('available');
         setErrors(prev => {
           const newErrors = { ...prev };
           delete newErrors.email;
           return newErrors;
         });
+      } else {
+        setEmailStatus(result.reason === 'taken' ? 'taken' : 'error');
+        setErrors(prev => ({ ...prev, email: result.message }));
       }
-    } catch (error) {
-      console.error('❌ Email check error:', error);
-    } finally {
-      setIsCheckingEmail(false);
-    }
-  };
+    }, 700);
 
-  // Debounced email check on email change
-  useEffect(() => {
-    // Clear previous timeout
-    if (emailCheckTimeoutRef.current) {
-      clearTimeout(emailCheckTimeoutRef.current);
-    }
-    
-    // Set new timeout for debounced check
-    emailCheckTimeoutRef.current = setTimeout(() => {
-      checkEmailAvailability(email);
-    }, 800); // Check 800ms after user stops typing
-    
-    // Cleanup
     return () => {
+      isActive = false;
       if (emailCheckTimeoutRef.current) {
         clearTimeout(emailCheckTimeoutRef.current);
       }
@@ -174,9 +137,10 @@ export default function MenteeInterestFormPage() {
       newErrors.email = 'Email is required';
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       newErrors.email = 'Please enter a valid email address';
-    } else if (errors.email) {
-      // Keep the email availability error from checkEmailAvailability
-      newErrors.email = errors.email;
+    } else if (emailStatus !== 'available') {
+      newErrors.email = isCheckingEmail
+        ? 'Please wait while we check your email availability.'
+        : 'Please use an unused email address.';
     }
     
     if (!password.trim()) {
@@ -313,7 +277,7 @@ export default function MenteeInterestFormPage() {
         phone: cellPhone ? `${countryCode} ${cellPhone}` : '',
         documents: [],
       });
-      navigate('/application-pending');
+      navigate(`/confirm-email-sent?email=${encodeURIComponent(email)}&role=mentee`);
     } catch (error: any) {
       setErrors({ submit: error?.message || 'Failed to submit mentee interest form. Please try again.' });
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -329,10 +293,10 @@ export default function MenteeInterestFormPage() {
   return (
     <PublicLayout>
       {/* Header */}
-      <section className="relative bg-gradient-to-br from-blue-900 via-purple-900 to-blue-900 py-12 lg:py-16 overflow-hidden">
+      <section className="relative bg-gradient-to-br from-blue-900 via-teal-800 to-blue-900 py-12 lg:py-16 overflow-hidden">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-20 left-10 w-72 h-72 bg-white rounded-full blur-3xl"></div>
-          <div className="absolute bottom-20 right-10 w-96 h-96 bg-purple-300 rounded-full blur-3xl"></div>
+          <div className="absolute bottom-20 right-10 w-96 h-96 bg-teal-300 rounded-full blur-3xl"></div>
         </div>
         
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
@@ -343,15 +307,28 @@ export default function MenteeInterestFormPage() {
             Mentee Interest Form
           </h1>
           <div className="max-w-4xl mx-auto space-y-3">
-            <p className="text-sm text-purple-100 leading-relaxed">
-              Thank you for your interest in participating in Bahujan Scholars. We only mentor young scholars for graduate programs (i.e., Master's and PhD) in India and abroad. The information provided in this form will be used to contact you regarding the Bahujan Scholars One-on-One Mentorship Program. Our goal is to first learn more about your personal, educational, and professional background to better understand your specific needs. This is not a mentee application form.
-            </p>
-            <p className="text-xs text-purple-200">
-              Please review the <Link to="/about#logic-model" className="text-amber-300 hover:text-amber-200 underline font-semibold">Logic Model</Link> to gain an overview of our One-on-One mentoring process. For more information about the mentoring program, please visit <Link to="/faq" className="text-amber-300 hover:text-amber-200 underline font-semibold">FAQs</Link>.
-            </p>
-            <p className="text-xs text-purple-200">
-              If you have any questions or comments, please write to us <Link to="/contact" className="text-amber-300 hover:text-amber-200 underline font-semibold">@Contact us</Link>.
-            </p>
+            <div>
+              <p className={`text-xs text-teal-100 leading-relaxed ${showIntroMore ? '' : 'line-clamp-2'}`}>
+                Thank you for your interest in participating in Bahujan Scholars. We only mentor young scholars for graduate programs (i.e., Master's and PhD) in India and abroad. The information provided in this form will be used to contact you regarding the Bahujan Scholars One-on-One Mentorship Program. Our goal is to first learn more about your personal, educational, and professional background to better understand your specific needs. This is not a mentee application form. 
+              </p>
+              {showIntroMore && (
+                <>
+                  <p className="mt-3 text-xs text-teal-100">
+                    Please review the <Link to="/about#logic-model" className="text-amber-300 hover:text-amber-200 underline font-semibold">Logic Model</Link> to gain an overview of our One-on-One mentoring process. For more information about the mentoring program, please visit <Link to="/faq" className="text-amber-300 hover:text-amber-200 underline font-semibold">FAQs</Link>.
+                  </p>
+                  <p className="mt-3 text-xs text-teal-100">
+                    If you have any questions or comments, please write to us <Link to="/contact" className="text-amber-300 hover:text-amber-200 underline font-semibold">@Contact us</Link>.
+                  </p>
+                </>
+              )}
+              <button
+                type="button"
+                onClick={() => setShowIntroMore((prev) => !prev)}
+                className="mt-1 text-xs font-semibold text-amber-300 hover:text-amber-200 underline"
+              >
+                {showIntroMore ? 'Read less' : 'Read more'}
+              </button>
+            </div>
           </div>
         </div>
       </section>
@@ -571,6 +548,7 @@ export default function MenteeInterestFormPage() {
                         value={email}
                         onChange={(e) => {
                           setEmail(e.target.value);
+                          setEmailStatus('idle');
                           // Clear email error when user starts typing
                           if (errors.email) {
                             setErrors(prev => {
@@ -596,6 +574,9 @@ export default function MenteeInterestFormPage() {
                     )}
                     {isCheckingEmail && (
                       <p className="mt-1 text-sm text-gray-500">Checking email availability...</p>
+                    )}
+                    {!errors.email && !isCheckingEmail && emailStatus === 'available' && (
+                      <p className="mt-1 text-sm text-green-600">Email is available.</p>
                     )}
                   </div>
 
@@ -636,6 +617,8 @@ export default function MenteeInterestFormPage() {
                     <div className="flex">
                       <div className="relative">
                         <select
+                          aria-label="Cell phone country code"
+                          title="Cell phone country code"
                           value={countryCode}
                           onChange={(e) => setCountryCode(e.target.value)}
                           className="absolute left-3 top-1/2 -translate-y-1/2 w-20 h-8 bg-gray-100 border-r border-gray-300 rounded-l-xl text-sm focus:outline-none focus:ring-2 focus:ring-purple-600"
@@ -670,7 +653,8 @@ export default function MenteeInterestFormPage() {
                   <button
                     type="button"
                     onClick={handleNext}
-                    className="px-6 py-3 bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white font-semibold rounded-xl shadow-lg transition-all hover:shadow-xl flex items-center gap-2"
+                    disabled={isCheckingEmail || emailStatus !== 'available'}
+                    className="px-6 py-3 bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white font-semibold rounded-xl shadow-lg transition-all hover:shadow-xl flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     Continue
                     <ArrowRight className="w-5 h-5" />
@@ -1260,7 +1244,7 @@ export default function MenteeInterestFormPage() {
                   </button>
                   <button
                     type="submit"
-                    disabled={isSubmitting}
+                    disabled={isSubmitting || isCheckingEmail || emailStatus !== 'available'}
                     className="px-8 py-4 bg-gradient-to-r from-teal-600 to-teal-700 hover:from-teal-700 hover:to-teal-800 text-white font-semibold rounded-xl shadow-lg transition-all hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                   >
                     {isSubmitting && <Loader2 className="w-5 h-5 animate-spin" />}

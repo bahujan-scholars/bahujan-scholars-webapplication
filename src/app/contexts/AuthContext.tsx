@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, ReactNode, useEffect } from 'react';
-import { authAPI } from '@/app/utils/api';
+import { supabase } from '../../lib/supabase';
 
 interface User {
   id: string;
@@ -21,7 +21,7 @@ interface AuthContextType {
   user: User | null;
   isAuthenticated: boolean;
   login: (email: string, password: string) => Promise<void>;
-  logout: () => void;
+  logout: () => Promise<void>;
   signup: (email: string, password: string, role: string, profileData?: Partial<User>) => Promise<void>;
   updateProfile: (data: Partial<User>) => void;
   accessToken: string | null;
@@ -126,43 +126,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Load persisted user and verify token on mount
   useEffect(() => {
     const initAuth = async () => {
-      const savedToken = localStorage.getItem('auth_token');
-      const savedUser = localStorage.getItem('user');
-      
-      if (savedToken && savedUser) {
-        try {
-          // Verify token with backend
-          const response = await authAPI.verify();
-          if (response.success) {
-            setUser(normalizeUser(response.user));
-            setAccessToken(savedToken);
-          } else {
-            // Token invalid, clear storage
-            localStorage.removeItem('auth_token');
-            localStorage.removeItem('user');
-          }
-        } catch (error) {
-          // Backend verification failed, using local session if available
-          // If backend is unavailable but we have a local token, trust it
-          if (savedToken.startsWith('local-token-')) {
-            try {
-              const userData = JSON.parse(savedUser);
-              setUser(normalizeUser(userData));
-              setAccessToken(savedToken);
-              console.log('✅ Local session restored');
-            } catch (parseError) {
-              console.error('Failed to parse saved user:', parseError);
-              localStorage.removeItem('auth_token');
-              localStorage.removeItem('user');
-            }
-          } else {
-            // Backend token but backend is down - clear it
-            localStorage.removeItem('auth_token');
-            localStorage.removeItem('user');
-          }
+      const { data: { session } } = await supabase.auth.getSession();
+
+      if (session) {
+        const { data: profile } = await supabase
+          .from('users')
+          .select('*')
+          .eq('id', session.user.id)
+          .single();
+
+        if (profile) {
+          setUser(normalizeUser(profile));
+          setAccessToken(session.access_token);
         }
       }
-      
+
       setIsLoading(false);
     };
 
@@ -189,34 +167,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = async (email: string, password: string) => {
     try {
-      // Try backend first
-      try {
-        const response = await authAPI.login(email, password);
-        if (!response.success) {
-          throw new Error(response.error || 'Login failed');
-        }
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password
+      });
 
-        setUser(normalizeUser(response.user));
-        setAccessToken(response.access_token);
-        console.log('✅ Backend login successful');
-        return;
-      } catch (backendError) {
-        // Silently fall back to local authentication
-        // Continue to local fallback
-      }
-      
-      // Fallback to local authentication
-      const localResponse = localLogin(email, password);
-      setUser(normalizeUser(localResponse.user));
-      setAccessToken(localResponse.access_token);
-      console.log('✅ Local login successful');
+      if (error) throw new Error(error.message);
+
+      // Fetch user profile from users table
+      const { data: profile, error: profileError } = await supabase
+        .from('users')
+        .select('*')
+        .eq('id', data.user.id)
+        .single();
+
+      if (profileError) throw new Error(profileError.message);
+
+      setUser(normalizeUser(profile));
+      setAccessToken(data.session.access_token);
     } catch (error) {
       console.error('❌ Login error:', error);
       throw error;
     }
   };
 
-  const logout = () => {
+  const logout = async () => {
+    await supabase.auth.signOut();
     setUser(null);
     setAccessToken(null);
   };
@@ -228,51 +204,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const fullName = profileData?.name?.trim() || '';
       const [derivedFirstName = '', ...restNameParts] = fullName.split(' ').filter(Boolean);
       const derivedLastName = restNameParts.join(' ');
+      const firstName = explicitFirstName || derivedFirstName;
+      const lastName = explicitLastName || derivedLastName;
+      const name = fullName || `${firstName} ${lastName}`.trim();
+      const postConfirmPath = role === 'member' ? '/member-home' : '/application-pending';
+      const emailRedirectTo = typeof window !== 'undefined'
+        ? `${window.location.origin}/auth/confirm?next=${encodeURIComponent(postConfirmPath)}`
+        : undefined;
 
-      // Try backend signup first
-      try {
-        const response = await authAPI.signup({
-          email,
-          password,
-          name: profileData?.name || '',
-          firstName: explicitFirstName || derivedFirstName,
-          lastName: explicitLastName || derivedLastName,
-          role,
-          ...profileData
-        });
-
-        if (!response.success) {
-          throw new Error(response.error || 'Signup failed');
-        }
-
-        setUser(normalizeUser(response.user));
-        setAccessToken(response.access_token || null);
-
-        // Persist registered user list locally for dev/local fallback
-        try {
-          const registered = JSON.parse(localStorage.getItem('registered_users') || '[]');
-          const exists = registered.some((u: any) => u.email && u.email.toLowerCase() === response.user.email.toLowerCase());
-          if (!exists) {
-            registered.push({ email: response.user.email, role: response.user.role, id: response.user.id });
-            localStorage.setItem('registered_users', JSON.stringify(registered));
+      // Supabase Auth signup - trigger auto-creates users table row
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          emailRedirectTo,
+          data: {
+            name,
+            first_name: firstName,
+            last_name: lastName,
+            role
           }
-        } catch (e) {
-          console.warn('Could not persist registered_users:', e);
         }
+      });
 
-        console.log('✅ Backend signup successful');
-        return;
-      } catch (backendError) {
-        console.warn('⚠️ Backend signup failed, using local fallback:', backendError);
-        // Continue to local fallback
-      }
+      if (error) throw new Error(error.message);
+      if (!data.user) throw new Error('Signup failed');
 
-      // Fallback to local signup (when backend is unavailable)
-      console.log('💾 Using local signup fallback');
-      const localUser = {
-        id: `local-user-${Date.now()}`,
+      // Set user state (email confirmation pending)
+      const newUser = {
+        id: data.user.id,
         email: email.toLowerCase(),
-        name: `${explicitFirstName || derivedFirstName} ${explicitLastName || derivedLastName}`.trim(),
+        name,
         role: role as any,
         profileComplete: role === 'member',
         hasOneOnOneMentorship: false,
@@ -280,27 +242,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isGroupMentoringEnrolled: false,
         menteeApplicationStatus: role === 'mentee' ? 'pending' : 'none' as any,
         mentorApplicationStatus: role === 'mentor' ? 'pending' : 'none' as any,
-        mentorAssigned: false,
-        ...profileData
+        mentorAssigned: false
       };
 
-      const token = `local-token-${Date.now()}-${Math.random().toString(36)}`;
-      setUser(normalizeUser(localUser));
-      setAccessToken(token);
-
-      // Persist registered user locally
-      try {
-        const registered = JSON.parse(localStorage.getItem('registered_users') || '[]');
-        const exists = registered.some((u: any) => u.email && u.email.toLowerCase() === localUser.email.toLowerCase());
-        if (!exists) {
-          registered.push({ email: localUser.email, role: localUser.role, id: localUser.id });
-          localStorage.setItem('registered_users', JSON.stringify(registered));
-        }
-      } catch (e) {
-        console.warn('Could not persist registered_users (local):', e);
+      if (data.session?.access_token) {
+        setUser(normalizeUser(newUser));
+        setAccessToken(data.session.access_token);
+      } else {
+        setUser(null);
+        setAccessToken(null);
       }
-
-      console.log('✅ Local signup successful (demo mode)');
+      console.log('✅ Signup successful');
 
     } catch (error) {
       console.error('❌ Signup error:', error);

@@ -32,6 +32,8 @@ import ResetPasswordPage from '@/app/pages/public/ResetPasswordPage';
 import CreateNeelaveniPage from '@/app/pages/public/CreateNeelaveniPage';
 import DebugAuthPage from '@/app/pages/public/DebugAuthPage';
 import ApplicationPendingPage from '@/app/pages/public/ApplicationPendingPage';
+import ConfirmEmailSentPage from '@/app/pages/public/ConfirmEmailSentPage';
+import AuthConfirmPage from '@/app/pages/public/AuthConfirmPage';
 
 // Dashboard Pages
 import MenteeDashboardPage from '@/app/pages/dashboard/MenteeDashboardPage';
@@ -159,47 +161,49 @@ export default function App() {
           <Route path="/create-neelaveni" element={<CreateNeelaveniPage />} />
           <Route path="/debug-auth" element={<DebugAuthPage />} />
           <Route path="/application-pending" element={<ApplicationPendingPage />} />
+          <Route path="/confirm-email-sent" element={<ConfirmEmailSentPage />} />
+          <Route path="/auth/confirm" element={<AuthConfirmPage />} />
           
           {/* Email Test Route - For Testing Email System */}
           <Route path="/test-email" element={<EmailTest />} />
 
           {/* Authenticated Routes */}
-          <Route path="/dashboard" element={<MenteeDashboardPage />} />
-          <Route path="/mentor-dashboard" element={<MentorDashboardPage />} />
-          <Route path="/member-home" element={<MemberHomePage />} />
-          <Route path="/mentee-application-status" element={<MenteeApplicationStatusPage />} />
+          <Route path="/dashboard" element={<ProtectedRoute><MenteeDashboardPage /></ProtectedRoute>} />
+          <Route path="/mentor-dashboard" element={<ProtectedRoute><MentorDashboardPage /></ProtectedRoute>} />
+          <Route path="/member-home" element={<ProtectedRoute><MemberHomePage /></ProtectedRoute>} />
+          <Route path="/mentee-application-status" element={<ProtectedRoute><MenteeApplicationStatusPage /></ProtectedRoute>} />
           
           {/* Mentee-Specific Routes */}
-          <Route path="/mentee" element={<MenteeDashboardPage />} />
-          <Route path="/mentee/my-mentor" element={<MyMentorPage />} />
-          <Route path="/mentee/sessions/upcoming" element={<UpcomingSessionsPage />} />
-          <Route path="/mentee/sessions/past" element={<PastSessionsPage />} />
-          <Route path="/mentee/webinars/upcoming" element={<UpcomingWebinarsPage />} />
-          <Route path="/mentee/webinars/recordings" element={<RecordingsPage />} />
+          <Route path="/mentee" element={<ProtectedRoute><MenteeDashboardPage /></ProtectedRoute>} />
+          <Route path="/mentee/my-mentor" element={<ProtectedRoute><MyMentorPage /></ProtectedRoute>} />
+          <Route path="/mentee/sessions/upcoming" element={<ProtectedRoute><UpcomingSessionsPage /></ProtectedRoute>} />
+          <Route path="/mentee/sessions/past" element={<ProtectedRoute><PastSessionsPage /></ProtectedRoute>} />
+          <Route path="/mentee/webinars/upcoming" element={<ProtectedRoute><UpcomingWebinarsPage /></ProtectedRoute>} />
+          <Route path="/mentee/webinars/recordings" element={<ProtectedRoute><RecordingsPage /></ProtectedRoute>} />
           <Route path="/mentee/progress-tracker" element={<ProtectedRoute requiresProgram><MenteeProgressTrackerPage /></ProtectedRoute>} />
-          <Route path="/mentee/group-sessions/upcoming" element={<GroupSessionsPage />} />
-          <Route path="/mentee/group-sessions/recordings" element={<GroupRecordingsPage />} />
-          <Route path="/mentee/resources/all" element={<MenteeResourcesPage />} />
-          <Route path="/mentee/resources/saved" element={<MenteeResourcesPage />} />
-          <Route path="/mentee/opportunities" element={<MenteeOpportunitiesPage />} />
-          <Route path="/mentee/directory" element={<MenteeScholarDirectoryPage />} />
-          <Route path="/mentee/messages/mentor" element={<MenteeMentorMessagesPage />} />
-          <Route path="/mentee/messages/announcements" element={<MenteeAnnouncementsPage />} />
-          <Route path="/mentee/profile" element={<ProfilePage />} />
-          <Route path="/mentee/settings" element={<ProfilePage />} />
+          <Route path="/mentee/group-sessions/upcoming" element={<ProtectedRoute><GroupSessionsPage /></ProtectedRoute>} />
+          <Route path="/mentee/group-sessions/recordings" element={<ProtectedRoute><GroupRecordingsPage /></ProtectedRoute>} />
+          <Route path="/mentee/resources/all" element={<ProtectedRoute><MenteeResourcesPage /></ProtectedRoute>} />
+          <Route path="/mentee/resources/saved" element={<ProtectedRoute><MenteeResourcesPage /></ProtectedRoute>} />
+          <Route path="/mentee/opportunities" element={<ProtectedRoute><MenteeOpportunitiesPage /></ProtectedRoute>} />
+          <Route path="/mentee/directory" element={<ProtectedRoute><MenteeScholarDirectoryPage /></ProtectedRoute>} />
+          <Route path="/mentee/messages/mentor" element={<ProtectedRoute><MenteeMentorMessagesPage /></ProtectedRoute>} />
+          <Route path="/mentee/messages/announcements" element={<ProtectedRoute><MenteeAnnouncementsPage /></ProtectedRoute>} />
+          <Route path="/mentee/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
+          <Route path="/mentee/settings" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
           
           {/* Meeting Route */}
-          <Route path="/meeting/join" element={<ZoomMeetingPage />} />
+          <Route path="/meeting/join" element={<ProtectedRoute><ZoomMeetingPage /></ProtectedRoute>} />
           
-          <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
 
           {/* Mentorship Routes */}
-          <Route path="/mentorship/apply" element={<MentorshipApplicationPage />} />
-          <Route path="/mentorship/matching" element={<MentorMatchingPage />} />
+          <Route path="/mentorship/apply" element={<ProtectedRoute><MentorshipApplicationPage /></ProtectedRoute>} />
+          <Route path="/mentorship/matching" element={<ProtectedRoute><MentorMatchingPage /></ProtectedRoute>} />
           <Route path="/mentorship/dashboard" element={<ProtectedRoute requiresProgram><MentorshipDashboardPage /></ProtectedRoute>} />
           <Route path="/mentorship/progress" element={<ProtectedRoute requiresProgram><ProgressTrackerPage /></ProtectedRoute>} />
-          <Route path="/mentorship/group-sessions" element={<GroupSessionsPage />} />
-          <Route path="/mentorship/group-recordings" element={<GroupRecordingsPage />} /> 
+          <Route path="/mentorship/group-sessions" element={<ProtectedRoute><GroupSessionsPage /></ProtectedRoute>} />
+          <Route path="/mentorship/group-recordings" element={<ProtectedRoute><GroupRecordingsPage /></ProtectedRoute>} /> 
           
           {/* Redirect old routes to new ones */}
           <Route path="/group-sessions" element={<Navigate to="/mentorship/group-sessions" replace />} />

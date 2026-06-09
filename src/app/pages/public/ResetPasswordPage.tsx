@@ -73,7 +73,14 @@ export default function ResetPasswordPage() {
         }
       );
 
-      const data = await response.json();
+      const text = await response.text();
+      let data: { success?: boolean; error?: string; message?: string } = {};
+
+      try {
+        data = text ? JSON.parse(text) : {};
+      } catch {
+        data = {};
+      }
 
       if (response.ok && data.success) {
         console.log('✅ Password reset successful');
@@ -84,8 +91,8 @@ export default function ResetPasswordPage() {
           navigate('/login');
         }, 3000);
       } else {
-        console.error('❌ Password reset failed:', data.error);
-        setError(data.error || 'Failed to reset password. Please try again.');
+        console.error('❌ Password reset failed:', data.error || data.message || text);
+        setError(data.error || data.message || text || 'Failed to reset password. Please try again.');
       }
     } catch (error) {
       console.error('❌ Password reset error:', error);

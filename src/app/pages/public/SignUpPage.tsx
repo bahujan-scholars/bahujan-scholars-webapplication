@@ -1,9 +1,10 @@
 import { PublicLayout } from '@/app/components/PublicLayout';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/app/contexts/AuthContext';
 import { Users, GraduationCap, User, ArrowRight, Check, Eye, EyeOff, Info } from 'lucide-react';
 import { PrivacyPolicyModal } from '@/app/components/PrivacyPolicyModal';
+import { checkSignupEmailAvailability } from '@/app/utils/emailAvailability';
 
 type UserRole = 'member' | 'mentee' | 'mentor';
 
@@ -12,6 +13,10 @@ export default function SignUpPage() {
   const [step, setStep] = useState<1 | 2>(1);
   const [selectedRole, setSelectedRole] = useState<UserRole | null>(null);
   const [showPrivacyModal, setShowPrivacyModal] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isCheckingEmail, setIsCheckingEmail] = useState(false);
+  const [emailStatus, setEmailStatus] = useState<'idle' | 'checking' | 'available' | 'taken' | 'error'>('idle');
+  const emailCheckTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   
   // Account fields
   const [fullName, setFullName] = useState('Ananya Singh');
@@ -39,6 +44,54 @@ export default function SignUpPage() {
     }
   }, [searchParams, navigate]);
 
+  useEffect(() => {
+    if (emailCheckTimeoutRef.current) {
+      clearTimeout(emailCheckTimeoutRef.current);
+    }
+
+    const normalizedEmail = email.trim();
+    if (!normalizedEmail) {
+      setIsCheckingEmail(false);
+      setEmailStatus('idle');
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      setIsCheckingEmail(false);
+      setEmailStatus('idle');
+      return;
+    }
+
+    let isActive = true;
+    emailCheckTimeoutRef.current = setTimeout(async () => {
+      setIsCheckingEmail(true);
+      setEmailStatus('checking');
+
+      const result = await checkSignupEmailAvailability(normalizedEmail);
+      if (!isActive) return;
+
+      setIsCheckingEmail(false);
+      if (result.available) {
+        setEmailStatus('available');
+        setErrors((prev) => {
+          const next = { ...prev };
+          delete next.email;
+          return next;
+        });
+      } else {
+        setEmailStatus(result.reason === 'taken' ? 'taken' : 'error');
+        setErrors((prev) => ({ ...prev, email: result.message }));
+      }
+    }, 700);
+
+    return () => {
+      isActive = false;
+      if (emailCheckTimeoutRef.current) {
+        clearTimeout(emailCheckTimeoutRef.current);
+      }
+    };
+  }, [email]);
+
   const handleRoleSelection = (role: UserRole) => {
     // Redirect to detailed signup pages
     if (role === 'member') {
@@ -61,6 +114,10 @@ export default function SignUpPage() {
       newErrors.email = 'Email is required';
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       newErrors.email = 'Please enter a valid email address';
+    } else if (emailStatus !== 'available') {
+      newErrors.email = isCheckingEmail
+        ? 'Please wait while we check your email availability.'
+        : 'Please use an unused email address.';
     }
     
     if (!password) {
@@ -87,23 +144,29 @@ export default function SignUpPage() {
     if (!validateForm()) {
       return;
     }
+
+    if (isCheckingEmail || emailStatus !== 'available') {
+      setErrors((prev) => ({
+        ...prev,
+        email: isCheckingEmail
+          ? 'Please wait while we check your email availability.'
+          : 'Please use an unused email address.'
+      }));
+      return;
+    }
     
+    setIsSubmitting(true);
     try {
       await signup(email, password, selectedRole!, {
         name: fullName,
         profileComplete: false
       });
-      
-      // Navigate based on role
-      if (selectedRole === 'mentor') {
-        navigate('/application-pending');
-      } else if (selectedRole === 'mentee') {
-        navigate('/application-pending');
-      } else {
-        navigate('/member-home');
-      }
+
+      navigate(`/confirm-email-sent?email=${encodeURIComponent(email)}&role=${encodeURIComponent(selectedRole || '')}`);
     } catch (error) {
       setErrors({ submit: 'Failed to create account. Please try again.' });
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -323,7 +386,17 @@ export default function SignUpPage() {
                     id="email"
                     type="email"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      setEmailStatus('idle');
+                      if (errors.email) {
+                        setErrors((prev) => {
+                          const next = { ...prev };
+                          delete next.email;
+                          return next;
+                        });
+                      }
+                    }}
                     className={`w-full px-4 py-3 border-2 ${
                       errors.email ? 'border-red-500' : 'border-gray-200'
                     } rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent`}
@@ -331,6 +404,12 @@ export default function SignUpPage() {
                   />
                   {errors.email && (
                     <p className="mt-1 text-sm text-red-600">{errors.email}</p>
+                  )}
+                  {!errors.email && isCheckingEmail && (
+                    <p className="mt-1 text-sm text-gray-500">Checking email availability...</p>
+                  )}
+                  {!errors.email && !isCheckingEmail && emailStatus === 'available' && (
+                    <p className="mt-1 text-sm text-green-600">Email is available.</p>
                   )}
                 </div>
 
@@ -421,9 +500,10 @@ export default function SignUpPage() {
                 {/* Submit Button */}
                 <button
                   type="submit"
-                  className="w-full px-6 py-4 bg-gradient-to-r from-teal-600 to-teal-700 hover:from-teal-700 hover:to-teal-800 text-white font-semibold rounded-xl shadow-lg transition-all hover:shadow-xl"
+                  disabled={isSubmitting || isCheckingEmail || emailStatus !== 'available'}
+                  className="w-full px-6 py-4 bg-gradient-to-r from-teal-600 to-teal-700 hover:from-teal-700 hover:to-teal-800 text-white font-semibold rounded-xl shadow-lg transition-all hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  Create Account
+                  {isSubmitting ? 'Creating Account...' : 'Create Account'}
                 </button>
 
                 {/* Sign In Link */}
