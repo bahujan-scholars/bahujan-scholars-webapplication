@@ -504,6 +504,167 @@ app.on("GET", routes("/verify"), async (c) => {
   }
 });
 
+// Sync signup metadata into profile tables after email confirmation/login
+app.on("POST", routes("/auth/sync-signup-profile"), async (c) => {
+  try {
+    const authHeader = c.req.header('Authorization');
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return c.json({ success: false, error: 'Unauthorized' }, 401);
+    }
+
+    const token = authHeader.substring(7);
+    const { data: authData, error: authError } = await supabase.auth.getUser(token);
+    if (authError || !authData?.user) {
+      return c.json({ success: false, error: 'Invalid auth token' }, 401);
+    }
+
+    const authUser = authData.user;
+    const metadata = authUser.user_metadata || {};
+    const profile = metadata.profile_data || metadata;
+
+    const role = (metadata.role || profile.role || 'member') as 'mentor' | 'mentee' | 'member' | 'admin';
+    const firstName = metadata.first_name || profile.firstName || profile.first_name || '';
+    const lastName = metadata.last_name || profile.lastName || profile.last_name || '';
+    const name = metadata.name || profile.name || `${firstName} ${lastName}`.trim();
+    const email = (authUser.email || '').toLowerCase();
+
+    const menteeStatus = role === 'mentee' ? 'pending' : 'none';
+    const mentorStatus = role === 'mentor' ? 'pending' : 'none';
+
+    const { error: userError } = await supabase
+      .from('users')
+      .upsert({
+        id: authUser.id,
+        email,
+        name,
+        first_name: firstName,
+        last_name: lastName,
+        role,
+        profile_complete: role === 'member',
+        mentee_application_status: menteeStatus,
+        mentor_application_status: mentorStatus,
+        email_verified: Boolean(authUser.email_confirmed_at),
+        is_active: true,
+      }, { onConflict: 'id' });
+
+    if (userError) {
+      console.error('❌ Error syncing users table:', userError);
+      throw userError;
+    }
+
+    if (role === 'mentor') {
+      await supabase
+        .from('mentor_profiles')
+        .upsert({
+          user_id: authUser.id,
+          education_level: profile.educationLevel || '',
+          subject_of_degree: profile.subjectOfDegree || '',
+          institution: profile.institution || '',
+          occupation: profile.occupation || '',
+          has_international_experience: profile.hasInternationalExperience === true ? 'yes' : profile.hasInternationalExperience === false ? 'no' : (profile.hasInternationalExperience || ''),
+          international_experience_details: profile.internationalExperienceDetails || '',
+          motivation: profile.motivation || '',
+          suggested_mentors: profile.suggestedMentors || '',
+          location: profile.country || profile.location || '',
+          phone: profile.phone || '',
+          country: profile.country || '',
+        }, { onConflict: 'user_id' });
+    }
+
+    if (role === 'mentee') {
+      await supabase
+        .from('mentee_profiles')
+        .upsert({
+          user_id: authUser.id,
+          education_level: profile.educationLevel || '',
+          discipline: profile.discipline || '',
+          area_of_study: profile.areaOfStudy || profile.discipline || '',
+          institution: profile.institution || '',
+          career_goals: profile.careerGoals || profile.academicAspirations || '',
+          mentorship_needs: profile.mentorshipNeeds || profile.supportNeeded || '',
+          motivation: profile.motivation || profile.supportNeeded || '',
+          location: profile.location || [profile.city, profile.country].filter(Boolean).join(', '),
+          phone: profile.phone || '',
+          city: profile.city || '',
+          country: profile.country || '',
+          social_engagement: profile.socialEngagement || '',
+          currently_pursuing: profile.currentlyPursuing || '',
+          pursuing_degree_name: profile.pursuingDegreeName || '',
+          pursuing_institution: profile.pursuingInstitution || '',
+          mentor_interest: profile.mentorInterest || '',
+          documents: profile.documents || [],
+        }, { onConflict: 'user_id' });
+    }
+
+    if (role === 'member') {
+      await supabase
+        .from('member_profiles')
+        .upsert({
+          user_id: authUser.id,
+          education_level: profile.educationLevel || '',
+          institution_name: profile.institutionName || '',
+          subject_area: profile.subjectArea || '',
+          current_status: profile.currentStatus || '',
+          other_status_text: profile.otherStatusText || '',
+          student_degree_program: profile.studentDegreeProgram || '',
+          student_college: profile.studentCollege || '',
+          faculty_position: profile.facultyPosition || '',
+          faculty_discipline: profile.facultyDiscipline || '',
+          faculty_college: profile.facultyCollege || '',
+          professional_position: profile.professionalPosition || '',
+          professional_area: profile.professionalArea || '',
+          associated_institution: profile.associatedInstitution || '',
+          research_area: profile.researchArea || '',
+          city: profile.city || '',
+          country: profile.country || '',
+          mobile: profile.mobile || profile.phone || '',
+          mentor_interest: profile.mentorInterest || '',
+        }, { onConflict: 'user_id' });
+    }
+
+    const areaOfWork =
+      role === 'mentor'
+        ? (profile.subjectOfDegree || profile.occupation || 'Mentorship')
+        : role === 'mentee'
+          ? (profile.discipline || profile.areaOfStudy || 'Graduate Studies')
+          : (profile.subjectArea || profile.professionalArea || profile.facultyDiscipline || 'Community Member');
+
+    const currentRole =
+      role === 'mentor'
+        ? (profile.occupation || 'Mentor')
+        : role === 'mentee'
+          ? (profile.currentPosition || 'Mentee')
+          : (profile.currentStatus || profile.professionalPosition || profile.facultyPosition || profile.studentDegreeProgram || 'Community Member');
+
+    const organization =
+      role === 'mentor'
+        ? (profile.institution || 'Bahujan Scholars')
+        : role === 'mentee'
+          ? (profile.institution || 'Bahujan Scholars')
+          : (profile.associatedInstitution || profile.institutionName || profile.studentCollege || profile.facultyCollege || 'Bahujan Scholars');
+
+    await supabase
+      .from('directory_members')
+      .upsert({
+        user_id: authUser.id,
+        first_name: firstName || 'Member',
+        last_name: lastName || 'Profile',
+        email,
+        area_of_work: areaOfWork,
+        current_role: currentRole,
+        organization,
+        comment: profile.motivation || profile.supportNeeded || '',
+        member_role: role === 'admin' ? 'member' : role,
+        is_visible: role === 'member',
+      }, { onConflict: 'user_id' });
+
+    return c.json({ success: true, message: 'Signup profile synced successfully' });
+  } catch (error) {
+    console.error('❌ Error syncing signup profile:', error);
+    return c.json({ success: false, error: 'Failed to sync signup profile' }, 500);
+  }
+});
+
 // ============================================================================
 // ADMIN ENDPOINTS
 // ============================================================================
@@ -1113,6 +1274,13 @@ app.on("GET", routes("/admin/member-profile/:id"), async (c) => {
       } else if (dir.member_role === 'mentee') {
         const { data: p } = await supabase
           .from('mentee_profiles')
+          .select('*')
+          .eq('user_id', dir.user_id)
+          .single();
+        profileData = p;
+      } else if (dir.member_role === 'member') {
+        const { data: p } = await supabase
+          .from('member_profiles')
           .select('*')
           .eq('user_id', dir.user_id)
           .single();

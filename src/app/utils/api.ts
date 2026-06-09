@@ -226,6 +226,20 @@ export const authAPI = {
     return response;
   },
 
+  // Sync full signup profile data from auth metadata into profile tables
+  syncSignupProfile: async () => {
+    try {
+      return await apiRequest('/auth/sync-signup-profile', {
+        method: 'POST',
+      });
+    } catch (error) {
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Failed to sync signup profile',
+      };
+    }
+  },
+
   // Verify token
   verify: async () => {
     return await apiRequest('/verify');

@@ -79,6 +79,37 @@ interface MenteeProfile {
   mentorship_needs: string;
   motivation: string;
   location: string;
+  phone: string;
+  city: string;
+  country: string;
+  social_engagement: string;
+  currently_pursuing: string;
+  pursuing_degree_name: string;
+  pursuing_institution: string;
+  mentor_interest: string;
+  application_date: string;
+  approved_date: string;
+}
+
+interface MemberProfile {
+  education_level: string;
+  institution_name: string;
+  subject_area: string;
+  current_status: string;
+  other_status_text: string;
+  student_degree_program: string;
+  student_college: string;
+  faculty_position: string;
+  faculty_discipline: string;
+  faculty_college: string;
+  professional_position: string;
+  professional_area: string;
+  associated_institution: string;
+  research_area: string;
+  city: string;
+  country: string;
+  mobile: string;
+  mentor_interest: string;
   application_date: string;
   approved_date: string;
 }
@@ -283,6 +314,7 @@ export default function ScholarProfilePage() {
 
   const mentorProfile = directoryMember.member_role === 'mentor' ? (profileData as MentorProfile | null) : null;
   const menteeProfile = directoryMember.member_role === 'mentee' ? (profileData as MenteeProfile | null) : null;
+  const memberProfile = directoryMember.member_role === 'member' ? (profileData as MemberProfile | null) : null;
 
   return (
     <AdminLayout>
@@ -438,28 +470,16 @@ export default function ScholarProfilePage() {
             )}
           </InfoCard>
 
-          <InfoCard title="Data Availability Check">
+          <InfoCard title="Profile Data Source">
             <div className="flex items-start gap-2 text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-3">
               <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
               <p>
-                This view can only show fields that exist in users, directory_members, mentor_profiles, and mentee_profiles tables.
+                This view now reads data from users, directory_members, mentor_profiles, mentee_profiles, and member_profiles.
               </p>
             </div>
-            {directoryMember.member_role === 'member' && (
-              <p className="text-sm text-gray-700">
-                Community signup captures extra fields like student/faculty/professional details, mentor interest, and research area, but those are not persisted in a dedicated member_profiles table yet.
-              </p>
-            )}
-            {directoryMember.member_role === 'mentor' && (
-              <p className="text-sm text-gray-700">
-                Mentor phone and country from signup are not currently stored in mentor_profiles, so those values are unavailable here.
-              </p>
-            )}
-            {directoryMember.member_role === 'mentee' && (
-              <p className="text-sm text-gray-700">
-                Mentee phone, social engagement, and currently pursuing details are not currently stored in mentee_profiles, so they are unavailable here.
-              </p>
-            )}
+            <p className="text-sm text-gray-700">
+              For old accounts created before this update, some fields may still appear empty until those users confirm again or their records are backfilled.
+            </p>
           </InfoCard>
         </div>
 
@@ -472,6 +492,8 @@ export default function ScholarProfilePage() {
               <DetailRow icon={Briefcase} label="Occupation" value={mentorProfile?.occupation} />
               <DetailRow icon={Globe} label="International Experience" value={mentorProfile?.has_international_experience} />
               <DetailRow icon={MapPin} label="Location" value={mentorProfile?.location} />
+              <DetailRow icon={Mail} label="Phone" value={(mentorProfile as any)?.phone} />
+              <DetailRow icon={Globe} label="Country" value={(mentorProfile as any)?.country} />
             </InfoCard>
 
             <InfoCard title="Mentor Motivation & Timeline">
@@ -492,6 +514,14 @@ export default function ScholarProfilePage() {
               <DetailRow icon={BookOpen} label="Area Of Study" value={menteeProfile?.area_of_study} />
               <DetailRow icon={Building2} label="Institution" value={menteeProfile?.institution} />
               <DetailRow icon={MapPin} label="Location" value={menteeProfile?.location} />
+              <DetailRow icon={Mail} label="Phone" value={menteeProfile?.phone} />
+              <DetailRow icon={MapPin} label="City" value={menteeProfile?.city} />
+              <DetailRow icon={Globe} label="Country" value={menteeProfile?.country} />
+              <DetailRow icon={BookOpen} label="Currently Pursuing" value={menteeProfile?.currently_pursuing} />
+              <DetailRow icon={BookOpen} label="Pursuing Degree Name" value={menteeProfile?.pursuing_degree_name} />
+              <DetailRow icon={Building2} label="Pursuing Institution" value={menteeProfile?.pursuing_institution} />
+              <DetailRow icon={Users} label="Mentor Interest" value={menteeProfile?.mentor_interest} />
+              <LongBlock label="Social Engagement" value={menteeProfile?.social_engagement} />
             </InfoCard>
 
             <InfoCard title="Mentee Goals & Needs">
@@ -500,6 +530,36 @@ export default function ScholarProfilePage() {
               <LongBlock label="Motivation" value={menteeProfile?.motivation} />
               <DetailRow icon={Calendar} label="Application Date" value={formatDate(menteeProfile?.application_date)} />
               <DetailRow icon={CheckCircle} label="Approved Date" value={formatDate(menteeProfile?.approved_date)} />
+            </InfoCard>
+          </div>
+        )}
+
+        {directoryMember.member_role === 'member' && (
+          <div className="grid lg:grid-cols-2 gap-6 mb-8">
+            <InfoCard title="Community Member Details">
+              <DetailRow icon={GraduationCap} label="Education Level" value={memberProfile?.education_level} />
+              <DetailRow icon={Building2} label="Institution Name" value={memberProfile?.institution_name} />
+              <DetailRow icon={BookOpen} label="Subject Area" value={memberProfile?.subject_area} />
+              <DetailRow icon={Users} label="Current Status" value={memberProfile?.current_status} />
+              <DetailRow icon={BookOpen} label="Other Status Text" value={memberProfile?.other_status_text} />
+              <DetailRow icon={BookOpen} label="Student Degree Program" value={memberProfile?.student_degree_program} />
+              <DetailRow icon={Building2} label="Student College" value={memberProfile?.student_college} />
+              <DetailRow icon={Briefcase} label="Faculty Position" value={memberProfile?.faculty_position} />
+              <DetailRow icon={BookOpen} label="Faculty Discipline" value={memberProfile?.faculty_discipline} />
+              <DetailRow icon={Building2} label="Faculty College" value={memberProfile?.faculty_college} />
+            </InfoCard>
+
+            <InfoCard title="Professional & Additional Information">
+              <DetailRow icon={Briefcase} label="Professional Position" value={memberProfile?.professional_position} />
+              <DetailRow icon={BookOpen} label="Professional Area" value={memberProfile?.professional_area} />
+              <DetailRow icon={Building2} label="Associated Institution" value={memberProfile?.associated_institution} />
+              <DetailRow icon={Target} label="Research Area" value={memberProfile?.research_area} />
+              <DetailRow icon={MapPin} label="City" value={memberProfile?.city} />
+              <DetailRow icon={Globe} label="Country" value={memberProfile?.country} />
+              <DetailRow icon={Mail} label="Mobile" value={memberProfile?.mobile} />
+              <DetailRow icon={Heart} label="Mentor Interest" value={memberProfile?.mentor_interest} />
+              <DetailRow icon={Calendar} label="Application Date" value={formatDate(memberProfile?.application_date)} />
+              <DetailRow icon={CheckCircle} label="Approved Date" value={formatDate(memberProfile?.approved_date)} />
             </InfoCard>
           </div>
         )}

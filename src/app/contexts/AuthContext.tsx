@@ -222,7 +222,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             name,
             first_name: firstName,
             last_name: lastName,
-            role
+            role,
+            profile_data: profileData || {}
           }
         }
       });

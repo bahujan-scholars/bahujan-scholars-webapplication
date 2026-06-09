@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { PublicLayout } from '@/app/components/PublicLayout';
 import { Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
 import { supabase } from '../../../lib/supabase';
+import { authAPI } from '@/app/utils/api';
 
 type Status = 'verifying' | 'success' | 'error';
 
@@ -54,6 +55,13 @@ export default function AuthConfirmPage() {
 
         if (!isConfirmed) {
           throw new Error('Email confirmation failed. Please try the link again.');
+        }
+
+        // Persist full signup fields into role-specific profile tables.
+        try {
+          await authAPI.syncSignupProfile();
+        } catch (syncError) {
+          console.warn('Profile sync warning (non-blocking):', syncError);
         }
 
         setStatus('success');
