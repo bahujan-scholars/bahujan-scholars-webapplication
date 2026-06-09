@@ -118,6 +118,70 @@ app.on("GET", routes("/health"), (c) => {
   });
 });
 
+// Check email availability
+app.on("POST", routes("/check-email"), async (c) => {
+  try {
+    const body = await c.req.json();
+    const normalizedEmail = body?.email?.trim().toLowerCase();
+
+    if (!normalizedEmail) {
+      return c.json({
+        available: false,
+        message: 'Email is required'
+      }, 400);
+    }
+
+    const { data: existingUser, error: usersError } = await supabase
+      .from('users')
+      .select('id')
+      .eq('email', normalizedEmail)
+      .limit(1)
+      .maybeSingle();
+
+    if (usersError) {
+      throw usersError;
+    }
+
+    if (existingUser) {
+      return c.json({
+        available: false,
+        message: 'This email is already registered. Please use a different email or login.'
+      });
+    }
+
+    const { data: authUsers, error: authError } = await supabase.auth.admin.listUsers({
+      page: 1,
+      perPage: 1000,
+    });
+
+    if (authError) {
+      throw authError;
+    }
+
+    const authEmailExists = authUsers.users.some((user) =>
+      user.email?.trim().toLowerCase() === normalizedEmail
+    );
+
+    if (authEmailExists) {
+      return c.json({
+        available: false,
+        message: 'This email is already registered. Please use a different email or login.'
+      });
+    }
+
+    return c.json({
+      available: true,
+      message: 'Email is available'
+    });
+  } catch (error) {
+    console.error('Check email error:', error);
+    return c.json({
+      available: false,
+      message: 'Could not verify email availability'
+    }, 500);
+  }
+});
+
 // Signup endpoint
 app.on("POST", routes("/signup"), async (c) => {
   try {
@@ -640,32 +704,46 @@ app.on("POST", routes("/admin/approve-mentee/:id"), async (c) => {
       .update({ approved_date: new Date().toISOString() })
       .eq('user_id', userId);
 
-    // Add to directory
-    await supabase
-      .from('directory_members')
-      .insert({
-        user_id: userId,
-        first_name: user.first_name,
-        last_name: user.last_name,
-        email: user.email,
-        area_of_work: 'Graduate Studies',
-        current_role: 'Scholar',
-        organization: 'Bahujan Scholars',
-        comment: 'Approved scholar in the Bahujan Scholars program',
-        member_role: 'mentee',
-        is_visible: true
-      });
+    const nameParts = (user.name || '').split(' ').filter(Boolean);
+    const firstName = user.first_name || nameParts[0] || 'Scholar';
+    const lastName = user.last_name || nameParts.slice(1).join(' ') || 'Member';
 
-    // Send approval email
-    await sendEmail(
-      user.email,
-      'Scholar Application Approved',
-      `<h2>Congratulations!</h2><p>Your scholar application has been approved. You can now log in to access your dashboard and will be matched with a mentor soon.</p>`
-    );
+    // Keep directory sync best-effort; do not block application approval.
+    const { error: directoryError } = await supabase
+      .from('directory_members')
+      .upsert(
+        {
+          user_id: userId,
+          first_name: firstName,
+          last_name: lastName,
+          email: user.email,
+          area_of_work: 'Graduate Studies',
+          current_role: 'Scholar',
+          organization: 'Bahujan Scholars',
+          comment: 'Approved scholar in the Bahujan Scholars program',
+          member_role: 'mentee',
+          is_visible: true
+        },
+        { onConflict: 'user_id' }
+      );
+
+    if (directoryError) {
+      console.warn('⚠️ Directory sync failed during mentee approval:', directoryError.message);
+    }
+
+    try {
+      await sendEmail(
+        user.email,
+        'Scholar Application Approved',
+        `<h2>Congratulations!</h2><p>Your scholar application has been approved. You can now log in to access your dashboard and will be matched with a mentor soon.</p>`
+      );
+    } catch (emailError) {
+      console.warn('⚠️ Approval email failed (non-critical):', emailError);
+    }
 
     console.log('✅ Mentee approved:', userId);
 
-    return c.json({ success: true, message: 'Mentee approved successfully' });
+    return c.json({ success: true, message: 'Mentee approved successfully', user });
 
   } catch (error) {
     console.error('❌ Error approving mentee:', error);
@@ -1308,6 +1386,46 @@ async function getAccessToken(): Promise<string> {
   const tokenData = await tokenResponse.json();
   return tokenData.access_token;
 }
+
+// Proxy Google Drive poster images through the backend so the browser does not
+// depend on direct Drive hotlinking behavior for private or rate-limited files.
+app.get("/make-server-929e102c/image-proxy/:fileId", async (c) => {
+  try {
+    const fileId = c.req.param('fileId');
+    const accessToken = await getAccessToken();
+    const imageResponse = await fetch(
+      `https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`,
+      {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+      }
+    );
+
+    if (!imageResponse.ok) {
+      const errorText = await imageResponse.text();
+      console.error('❌ Image proxy error:', imageResponse.status, errorText);
+      return c.json({ error: 'Failed to fetch image' }, 500);
+    }
+
+    const imageBuffer = await imageResponse.arrayBuffer();
+    c.header('Access-Control-Allow-Origin', '*');
+    c.header('Cache-Control', 'public, max-age=3600');
+
+    return new Response(imageBuffer, {
+      headers: {
+        'Content-Type': imageResponse.headers.get('Content-Type') || 'image/jpeg',
+        'Access-Control-Allow-Origin': '*',
+        'Cache-Control': 'public, max-age=3600',
+      },
+    });
+  } catch (error) {
+    console.error('❌ Image proxy error:', error);
+    return c.json({
+      error: error instanceof Error ? error.message : 'Failed to proxy image',
+    }, 500);
+  }
+});
 
 // Format duration from milliseconds
 function formatDurationMs(ms: number): string {

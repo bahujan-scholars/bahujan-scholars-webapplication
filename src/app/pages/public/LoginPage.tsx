@@ -37,8 +37,8 @@ export default function LoginPage() {
         return;
       }
       
-      // Priority 4: Mentees (Approved, Mentor Assigned) → Mentee Dashboard
-      if (user.role === 'mentee' && user.menteeApplicationStatus === 'approved' && user.mentorAssigned) {
+      // Priority 4: Mentees (Approved) → Mentee Dashboard
+      if (user.role === 'mentee' && user.menteeApplicationStatus === 'approved') {
         navigate('/dashboard');
         return;
       }

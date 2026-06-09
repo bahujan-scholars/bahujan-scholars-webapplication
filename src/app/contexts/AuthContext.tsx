@@ -207,7 +207,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const firstName = explicitFirstName || derivedFirstName;
       const lastName = explicitLastName || derivedLastName;
       const name = fullName || `${firstName} ${lastName}`.trim();
-      const postConfirmPath = role === 'member' ? '/member-home' : '/application-pending';
+      const postConfirmPath = '/application-pending';
       const emailRedirectTo = typeof window !== 'undefined'
         ? `${window.location.origin}/auth/confirm?next=${encodeURIComponent(postConfirmPath)}`
         : undefined;

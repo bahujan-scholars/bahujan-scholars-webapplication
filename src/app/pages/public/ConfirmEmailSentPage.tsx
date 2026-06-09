@@ -11,7 +11,7 @@ export default function ConfirmEmailSentPage() {
   const [isResending, setIsResending] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
-  const nextPath = useMemo(() => (role === 'member' ? '/member-home' : '/application-pending'), [role]);
+  const nextPath = useMemo(() => '/application-pending', []);
 
   const handleResend = async () => {
     if (!email || email === 'your email address') {
@@ -83,7 +83,7 @@ export default function ConfirmEmailSentPage() {
                 disabled={isResending}
                 className="flex-1 px-6 py-3 text-center border-2 border-teal-600 text-teal-700 font-semibold rounded-xl hover:bg-teal-50 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                {isResending ? 'Resending...' : 'Resend Confirmation Email'}
+                {isResending ? 'Resending...' : 'Resend'}
               </button>
               <Link
                 to="/login"

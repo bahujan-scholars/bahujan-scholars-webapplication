@@ -12,7 +12,10 @@ export default function AuthConfirmPage() {
   const [status, setStatus] = useState<Status>('verifying');
   const [message, setMessage] = useState('Verifying your email confirmation link...');
 
-  const nextPath = useMemo(() => searchParams.get('next') || '/application-pending', [searchParams]);
+  const nextPath = useMemo(() => {
+    const rawPath = searchParams.get('next') || '/application-pending';
+    return rawPath.startsWith('/') ? rawPath : '/application-pending';
+  }, [searchParams]);
 
   useEffect(() => {
     const confirm = async () => {
@@ -25,25 +28,36 @@ export default function AuthConfirmPage() {
         const accessToken = hashParams.get('access_token');
         const refreshToken = hashParams.get('refresh_token');
         const code = searchParams.get('code');
+        const tokenHash = searchParams.get('token_hash');
+        const tokenType = searchParams.get('type');
+        let isConfirmed = false;
 
         if (code) {
           const { error } = await supabase.auth.exchangeCodeForSession(code);
           if (error) throw error;
+          isConfirmed = true;
+        } else if (tokenHash && tokenType) {
+          const { error } = await supabase.auth.verifyOtp({
+            token_hash: tokenHash,
+            type: tokenType as 'signup' | 'recovery' | 'invite' | 'magiclink' | 'email_change' | 'sms' | 'phone_change'
+          });
+          if (error) throw error;
+          isConfirmed = true;
         } else if (accessToken && refreshToken) {
           const { error } = await supabase.auth.setSession({
             access_token: accessToken,
             refresh_token: refreshToken
           });
           if (error) throw error;
+          isConfirmed = true;
         }
 
-        const { data: sessionData } = await supabase.auth.getSession();
-        if (!sessionData.session) {
+        if (!isConfirmed) {
           throw new Error('Email confirmation failed. Please try the link again.');
         }
 
         setStatus('success');
-        setMessage('Email confirmed successfully. Redirecting...');
+        setMessage('Email verified successfully. Redirecting to Application Submitted...');
         setTimeout(() => {
           navigate(nextPath, { replace: true });
         }, 1200);

@@ -1,276 +1,4 @@
-import { Hono } from "npm:hono";
-import { cors } from "npm:hono/cors";
-import { logger } from "npm:hono/logger";
-import nodemailer from "npm:nodemailer";
-import * as kv from './kv_store.tsx';
-
-const app = new Hono();
-
-app.use("/*", cors({ origin: "*" }));
-app.use('*', logger(console.log));
-
-app.get("/make-server-929e102c/health", (c) => {
-  return c.json({ 
-    status: 'ok',
-    timestamp: new Date().toISOString(),
-    version: 'v3.0-minimal'
-  });
-});
-
-// Image Proxy Endpoint - Serves Google Drive images with authentication
-app.get("/make-server-929e102c/image-proxy/:fileId", async (c) => {
-  try {
-    const fileId = c.req.param('fileId');
-    
-    // Get Google Sheets credentials from environment
-    const credentialsJson = Deno.env.get('GOOGLE_SHEETS_CREDENTIALS');
-    if (!credentialsJson) {
-      return c.json({ error: 'Credentials not configured' }, 500);
-    }
-
-    const credentials = JSON.parse(credentialsJson);
-
-    // Get OAuth2 access token (same as event-posters endpoint)
-    const jwtHeader = btoa(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
-    const now = Math.floor(Date.now() / 1000);
-    const jwtClaim = btoa(JSON.stringify({
-      iss: credentials.client_email,
-      scope: 'https://www.googleapis.com/auth/drive.readonly',
-      aud: 'https://oauth2.googleapis.com/token',
-      exp: now + 3600,
-      iat: now,
-    }));
-
-    const signatureInput = `${jwtHeader}.${jwtClaim}`;
-    
-    const pemKey = credentials.private_key
-      .replace(/-----BEGIN PRIVATE KEY-----/, '')
-      .replace(/-----END PRIVATE KEY-----/, '')
-      .replace(/\s/g, '');
-    
-    const binaryKey = Uint8Array.from(atob(pemKey), c => c.charCodeAt(0));
-    
-    const cryptoKey = await crypto.subtle.importKey(
-      'pkcs8',
-      binaryKey,
-      { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
-      false,
-      ['sign']
-    );
-
-    const signature = await crypto.subtle.sign(
-      'RSASSA-PKCS1-v1_5',
-      cryptoKey,
-      new TextEncoder().encode(signatureInput)
-    );
-
-    const jwtSignature = btoa(String.fromCharCode(...new Uint8Array(signature)))
-      .replace(/\+/g, '-')
-      .replace(/\//g, '_')
-      .replace(/=/g, '');
-
-    const jwt = `${signatureInput}.${jwtSignature}`;
-
-    const tokenResponse = await fetch('https://oauth2.googleapis.com/token', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: `grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&assertion=${jwt}`,
-    });
-
-    if (!tokenResponse.ok) {
-      return c.json({ error: 'Failed to get access token' }, 500);
-    }
-
-    const { access_token } = await tokenResponse.json();
-
-    // Fetch the image from Google Drive
-    const imageResponse = await fetch(
-      `https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`,
-      { headers: { Authorization: `Bearer ${access_token}` } }
-    );
-
-    if (!imageResponse.ok) {
-      return c.json({ error: 'Failed to fetch image' }, 500);
-    }
-
-    // Get the image data
-    const imageBlob = await imageResponse.blob();
-    const imageBuffer = await imageBlob.arrayBuffer();
-
-    // Return the image with proper headers
-    return new Response(imageBuffer, {
-      headers: {
-        'Content-Type': imageResponse.headers.get('Content-Type') || 'image/jpeg',
-        'Cache-Control': 'public, max-age=31536000',
-        'Access-Control-Allow-Origin': '*',
-      },
-    });
-
-  } catch (error) {
-    console.error('Image proxy error:', error);
-    return c.json({ error: 'Failed to proxy image' }, 500);
-  }
-});
-
-// Google Drive Event Posters Endpoint - Dynamic Year/Month Structure
-app.get("/make-server-929e102c/event-posters", async (c) => {
-  try {
-    const ARCHIVE_FOLDER_ID = '1zJcxzxfsQ9Vk38gpzmJ7bRKFakU1r-wC';
-    
-    // Get Google Sheets credentials from environment
-    const credentialsJson = Deno.env.get('GOOGLE_SHEETS_CREDENTIALS');
-    if (!credentialsJson) {
-      return c.json({ 
-        success: false, 
-        error: 'Google credentials not configured' 
-      }, 500);
-    }
-
-    const credentials = JSON.parse(credentialsJson);
-
-    // Get OAuth2 access token
-    const jwtHeader = btoa(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
-    const now = Math.floor(Date.now() / 1000);
-    const jwtClaim = btoa(JSON.stringify({
-      iss: credentials.client_email,
-      scope: 'https://www.googleapis.com/auth/drive.readonly',
-      aud: 'https://oauth2.googleapis.com/token',
-      exp: now + 3600,
-      iat: now,
-    }));
-
-    const signatureInput = `${jwtHeader}.${jwtClaim}`;
-    
-    // Import private key
-    const pemKey = credentials.private_key
-      .replace(/-----BEGIN PRIVATE KEY-----/, '')
-      .replace(/-----END PRIVATE KEY-----/, '')
-      .replace(/\s/g, '');
-    
-    const binaryKey = Uint8Array.from(atob(pemKey), c => c.charCodeAt(0));
-    
-    const cryptoKey = await crypto.subtle.importKey(
-      'pkcs8',
-      binaryKey,
-      { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
-      false,
-      ['sign']
-    );
-
-    const signature = await crypto.subtle.sign(
-      'RSASSA-PKCS1-v1_5',
-      cryptoKey,
-      new TextEncoder().encode(signatureInput)
-    );
-
-    const jwtSignature = btoa(String.fromCharCode(...new Uint8Array(signature)))
-      .replace(/\+/g, '-')
-      .replace(/\//g, '_')
-      .replace(/=/g, '');
-
-    const jwt = `${signatureInput}.${jwtSignature}`;
-
-    // Exchange JWT for access token
-    const tokenResponse = await fetch('https://oauth2.googleapis.com/token', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: `grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&assertion=${jwt}`,
-    });
-
-    if (!tokenResponse.ok) {
-      const error = await tokenResponse.text();
-      return c.json({ success: false, error: `Token error: ${error}` }, 500);
-    }
-
-    const { access_token } = await tokenResponse.json();
-
-    // Helper function to list files/folders
-    const listFolder = async (folderId: string) => {
-      const response = await fetch(
-        `https://www.googleapis.com/drive/v3/files?q='${folderId}'+in+parents&fields=files(id,name,mimeType,createdTime)&orderBy=name`,
-        { headers: { Authorization: `Bearer ${access_token}` } }
-      );
-      
-      if (!response.ok) {
-        throw new Error(`Drive API error: ${response.status} ${await response.text()}`);
-      }
-      
-      const data = await response.json();
-      return data.files || [];
-    };
-
-    // Step 1: List year folders in Archive
-    const yearFolders = await listFolder(ARCHIVE_FOLDER_ID);
-    
-    const postersByYear: Record<string, Record<string, any[]>> = {};
-    const years: string[] = [];
-
-    // Step 2: For each year folder, list month folders
-    for (const yearFolder of yearFolders) {
-      if (yearFolder.mimeType !== 'application/vnd.google-apps.folder') continue;
-      
-      const year = yearFolder.name;
-      years.push(year);
-      postersByYear[year] = {};
-
-      const monthFolders = await listFolder(yearFolder.id);
-
-      // Step 3: For each month folder, list poster files
-      for (const monthFolder of monthFolders) {
-        if (monthFolder.mimeType !== 'application/vnd.google-apps.folder') continue;
-        
-        const month = monthFolder.name;
-        const posterFiles = await listFolder(monthFolder.id);
-
-        // Filter only image files
-        const posters = posterFiles
-          .filter(file => {
-            // Filter out screenshots (case-insensitive)
-            const isScreenshot = file.name?.toLowerCase().includes('screenshot') || 
-                               file.name?.toLowerCase().includes('screen shot');
-            
-            // Only include image files that are NOT screenshots
-            const isImage = file.mimeType?.startsWith('image/') || 
-                          file.name?.match(/\.(jpg|jpeg|png|gif|webp)$/i);
-            
-            return isImage && !isScreenshot;
-          })
-          .map(file => ({
-            id: file.id,
-            name: file.name,
-            imageUrl: `https://lh3.googleusercontent.com/d/${file.id}`,
-            thumbnailUrl: `https://drive.google.com/thumbnail?id=${file.id}&sz=w400`,
-            downloadUrl: `https://drive.google.com/uc?export=download&id=${file.id}`,
-            createdAt: file.createdTime,
-            year: year,
-            month: month,
-          }));
-
-        if (posters.length > 0) {
-          postersByYear[year][month] = posters;
-        }
-      }
-    }
-
-    // Sort years in descending order
-    years.sort((a, b) => parseInt(b) - parseInt(a));
-
-    return c.json({
-      success: true,
-      postersByYear,
-      availableYears: years,
-      totalYears: years.length,
-      message: `Found ${years.length} years with event posters`,
-    });
-
-  } catch (error) {
-    console.error('Event posters error:', error);
-    return c.json({ 
-      success: false, 
-      error: error instanceof Error ? error.message : 'Failed to fetch event posters' 
-    }, 500);
-  }
-});
+import "../make-server/index.tsx";
 
 // Testimonial Videos Endpoint - Fetch videos from Google Drive
 app.get("/make-server-929e102c/testimonial-videos", async (c) => {
@@ -414,22 +142,51 @@ app.get("/make-server-929e102c/testimonial-videos", async (c) => {
 app.post("/make-server-929e102c/check-email", async (c) => {
   try {
     const body = await c.req.json();
-    const { email } = body;
+    const normalizedEmail = body?.email?.trim().toLowerCase();
 
-    if (!email) {
+    if (!normalizedEmail) {
       return c.json({ 
         available: false, 
         message: 'Email is required' 
       }, 400);
     }
 
-    // Check if email exists in KV store
-    const existingUsers = await kv.getByPrefix('user:');
-    const emailExists = existingUsers.some((user: any) => 
-      user.value?.email?.toLowerCase() === email.toLowerCase()
+    if (!supabase) {
+      throw new Error('Supabase client is not configured');
+    }
+
+    const { data: existingUser, error: usersError } = await supabase
+      .from('users')
+      .select('id')
+      .eq('email', normalizedEmail)
+      .limit(1)
+      .maybeSingle();
+
+    if (usersError) {
+      throw usersError;
+    }
+
+    if (existingUser) {
+      return c.json({ 
+        available: false, 
+        message: 'This email is already registered. Please use a different email or login.' 
+      });
+    }
+
+    const { data: authUsers, error: authError } = await supabase.auth.admin.listUsers({
+      page: 1,
+      perPage: 1000,
+    });
+
+    if (authError) {
+      throw authError;
+    }
+
+    const authEmailExists = authUsers.users.some((user) =>
+      user.email?.trim().toLowerCase() === normalizedEmail
     );
 
-    if (emailExists) {
+    if (authEmailExists) {
       return c.json({ 
         available: false, 
         message: 'This email is already registered. Please use a different email or login.' 
@@ -444,9 +201,9 @@ app.post("/make-server-929e102c/check-email", async (c) => {
   } catch (error) {
     console.error('Check email error:', error);
     return c.json({ 
-      available: true, // Default to available on error to not block users
+      available: false,
       message: 'Could not verify email availability' 
-    });
+    }, 500);
   }
 });
 

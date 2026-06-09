@@ -2,10 +2,54 @@ import { PublicLayout } from '@/app/components/PublicLayout';
 import { useAuth } from '@/app/contexts/AuthContext';
 import { Clock, CheckCircle2, Mail } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { supabase } from '@/lib/supabase';
 
 export default function ApplicationPendingPage() {
-  const { user } = useAuth();
+  const { user, updateProfile } = useAuth();
+  const navigate = useNavigate();
   const roleLabel = user?.role === 'mentor' ? 'mentor' : 'mentee';
+
+  useEffect(() => {
+    const checkLatestStatus = async () => {
+      if (!user?.id) return;
+
+      const { data: latestProfile, error } = await supabase
+        .from('users')
+        .select('role, mentee_application_status, mentor_application_status')
+        .eq('id', user.id)
+        .single();
+
+      if (error || !latestProfile) return;
+
+      const latestRole = latestProfile.role;
+      const latestMenteeStatus = latestProfile.mentee_application_status ?? 'none';
+      const latestMentorStatus = latestProfile.mentor_application_status ?? 'none';
+
+      updateProfile({
+        role: latestRole,
+        menteeApplicationStatus: latestMenteeStatus,
+        mentorApplicationStatus: latestMentorStatus,
+      } as any);
+
+      if (latestRole === 'admin') {
+        navigate('/admin', { replace: true });
+        return;
+      }
+
+      if (latestRole === 'mentor' && latestMentorStatus === 'approved') {
+        navigate('/mentor-dashboard', { replace: true });
+        return;
+      }
+
+      if (latestRole === 'mentee' && latestMenteeStatus === 'approved') {
+        navigate('/dashboard', { replace: true });
+      }
+    };
+
+    void checkLatestStatus();
+  }, [navigate, updateProfile, user?.id]);
 
   return (
     <PublicLayout>

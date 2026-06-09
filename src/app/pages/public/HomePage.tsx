@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   Heart,
   Target,
@@ -21,12 +21,30 @@ import {
 import { ImageWithFallback } from "@/app/components/figma/ImageWithFallback";
 import { PublicLayout } from "@/app/components/PublicLayout";
 import TestimonialGallery from "@/app/components/TestimonialGallery";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import collaborationImg from "@/assets/c51121fbbb034e85eff9c23b3f0ca64cd17d5d07.png";
 import heroImage from "@/assets/afa9854488f4c5b7cd0b56736c0e772747a12e3d.png";
 
 export default function HomePage() {
   const [showMore, setShowMore] = useState(false);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const hash = window.location.hash.startsWith('#')
+      ? window.location.hash.slice(1)
+      : window.location.hash;
+    const hashParams = new URLSearchParams(hash);
+    const hasAuthTokensInHash = Boolean(
+      hashParams.get('access_token') && hashParams.get('refresh_token')
+    );
+
+    const search = new URLSearchParams(window.location.search);
+    const hasConfirmQuery = Boolean(search.get('code') || search.get('token_hash'));
+
+    if (hasAuthTokensInHash || hasConfirmQuery) {
+      navigate(`/auth/confirm${window.location.search}${window.location.hash}`, { replace: true });
+    }
+  }, [navigate]);
 
   return (
     <PublicLayout>

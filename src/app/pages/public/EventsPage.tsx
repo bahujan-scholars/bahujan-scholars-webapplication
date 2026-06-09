@@ -17,6 +17,80 @@ import {
   AlertDialogAction,
 } from '@/app/components/ui/alert-dialog';
 
+function DrivePosterImage({
+  fileId,
+  alt,
+  className,
+  onError,
+  onLoad,
+}: {
+  fileId: string;
+  alt: string;
+  className?: string;
+  onError?: React.ReactEventHandler<HTMLImageElement>;
+  onLoad?: React.ReactEventHandler<HTMLImageElement>;
+}) {
+  const [imageSrc, setImageSrc] = useState<string | null>(null);
+
+  useEffect(() => {
+    let isActive = true;
+    let objectUrl: string | null = null;
+
+    const loadImage = async () => {
+      try {
+        const response = await fetch(
+          `https://${projectId}.supabase.co/functions/v1/make-server-929e102c/image-proxy/${fileId}`,
+          {
+            headers: {
+              Authorization: `Bearer ${publicAnonKey}`,
+            },
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error(`Failed to load image: ${response.status}`);
+        }
+
+        const blob = await response.blob();
+        objectUrl = URL.createObjectURL(blob);
+        if (isActive) {
+          setImageSrc(objectUrl);
+        }
+      } catch (error) {
+        console.error('Failed to fetch poster image:', fileId, error);
+        if (isActive) {
+          setImageSrc(null);
+        }
+      }
+    };
+
+    setImageSrc(null);
+    loadImage();
+
+    return () => {
+      isActive = false;
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
+  }, [fileId]);
+
+  if (!imageSrc) {
+    return <div className={`${className ?? ''} bg-gray-100`} />;
+  }
+
+  return (
+    <img
+      src={imageSrc}
+      alt={alt}
+      className={className}
+      loading="lazy"
+      onError={onError}
+      onLoad={onLoad}
+    />
+  );
+}
+
 interface Event {
   id: string;
   title: string;
@@ -63,6 +137,7 @@ export default function EventsPage() {
   const [activeTab, setActiveTab] = useState<'upcoming' | 'past'>('past');
   const [selectedYear, setSelectedYear] = useState<string>(availableYears[0] || '2024');
   const [fullScreenImage, setFullScreenImage] = useState<string | null>(null);
+  const [fullScreenPosterId, setFullScreenPosterId] = useState<string | null>(null);
   const [eventPosters, setEventPosters] = useState<PostersByYear>({});
   const [loadingPosters, setLoadingPosters] = useState(false);
   const [postersError, setPostersError] = useState<string | null>(null);
@@ -544,14 +619,16 @@ export default function EventsPage() {
                             <div
                               key={poster.id}
                               className="group bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg hover:border-emerald-500 transition-all duration-300 cursor-pointer"
-                              onClick={() => setFullScreenImage(`https://drive.google.com/thumbnail?id=${poster.id}&sz=w2000`)}
+                              onClick={() => {
+                                setFullScreenImage(null);
+                                setFullScreenPosterId(poster.id);
+                              }}
                             >
                               <div className="relative h-48 bg-gray-100 overflow-hidden">
-                                <img
-                                  src={poster.thumbnailUrl}
+                                <DrivePosterImage
+                                  fileId={poster.id}
                                   alt={`Event poster from ${poster.month} ${year}`}
                                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                                  loading="lazy"
                                   onError={(e) => {
                                     console.error('Failed to load image:', poster.name, poster.thumbnailUrl);
                                     const target = e.target as HTMLImageElement;
@@ -720,13 +797,19 @@ export default function EventsPage() {
       </AlertDialog>
 
       {/* Full Screen Image Overlay */}
-      {fullScreenImage && (
+      {(fullScreenImage || fullScreenPosterId) && (
         <div 
           className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4"
-          onClick={() => setFullScreenImage(null)}
+          onClick={() => {
+            setFullScreenImage(null);
+            setFullScreenPosterId(null);
+          }}
         >
           <button
-            onClick={() => setFullScreenImage(null)}
+            onClick={() => {
+              setFullScreenImage(null);
+              setFullScreenPosterId(null);
+            }}
             className="absolute top-4 right-4 w-10 h-10 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center transition-colors"
             aria-label="Close"
           >
@@ -744,15 +827,26 @@ export default function EventsPage() {
               />
             </svg>
           </button>
-          <img
-            src={fullScreenImage}
-            alt="Event Poster"
-            className="max-w-full max-h-[90vh] w-auto h-auto object-contain"
-            onClick={(e) => e.stopPropagation()}
-            onError={(e) => {
-              console.error('Failed to load fullscreen image:', fullScreenImage);
-            }}
-          />
+          {fullScreenPosterId ? (
+            <DrivePosterImage
+              fileId={fullScreenPosterId}
+              alt="Event Poster"
+              className="max-w-full max-h-[90vh] w-auto h-auto object-contain"
+              onError={() => {
+                console.error('Failed to load fullscreen image:', fullScreenPosterId);
+              }}
+            />
+          ) : (
+            <img
+              src={fullScreenImage || ''}
+              alt="Event Poster"
+              className="max-w-full max-h-[90vh] w-auto h-auto object-contain"
+              onClick={(e) => e.stopPropagation()}
+              onError={() => {
+                console.error('Failed to load fullscreen image:', fullScreenImage);
+              }}
+            />
+          )}
         </div>
       )}
     </PublicLayout>
