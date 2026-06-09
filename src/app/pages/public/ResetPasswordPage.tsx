@@ -1,14 +1,13 @@
 import { PublicLayout } from '@/app/components/PublicLayout';
 import { useState, useEffect } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Lock, Eye, EyeOff, CheckCircle2, AlertCircle } from 'lucide-react';
-import { projectId, publicAnonKey } from '/utils/supabase/info';
+import { supabase } from '@/lib/supabase';
 
 export default function ResetPasswordPage() {
-  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   
-  const [token, setToken] = useState('');
+  const [canReset, setCanReset] = useState(false);
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -18,13 +17,33 @@ export default function ResetPasswordPage() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    const tokenFromUrl = searchParams.get('token');
-    if (tokenFromUrl) {
-      setToken(tokenFromUrl);
-    } else {
-      setError('Invalid reset link. Please request a new password reset.');
-    }
-  }, [searchParams]);
+    const initRecovery = async () => {
+      const { data } = await supabase.auth.getSession();
+      const recoverySession = data.session;
+
+      if (recoverySession) {
+        setCanReset(true);
+        setError('');
+      } else {
+        setError('Invalid or expired reset link. Please request a new password reset.');
+      }
+    };
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY' || event === 'SIGNED_IN') {
+        setCanReset(true);
+        setError('');
+      }
+    });
+
+    void initRecovery();
+
+    return () => {
+      subscription.unsubscribe();
+    };
+  }, []);
 
   const validatePassword = () => {
     if (!newPassword) {
@@ -56,33 +75,13 @@ export default function ResetPasswordPage() {
     setIsSubmitting(true);
 
     try {
-      console.log('🔑 Resetting password with token');
+      console.log('🔑 Resetting password with Supabase recovery session');
 
-      const response = await fetch(
-        `https://${projectId}.supabase.co/functions/v1/make-server-929e102c/reset-password`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${publicAnonKey}`
-          },
-          body: JSON.stringify({
-            token,
-            newPassword
-          })
-        }
-      );
+      const { error: updateError } = await supabase.auth.updateUser({
+        password: newPassword,
+      });
 
-      const text = await response.text();
-      let data: { success?: boolean; error?: string; message?: string } = {};
-
-      try {
-        data = text ? JSON.parse(text) : {};
-      } catch {
-        data = {};
-      }
-
-      if (response.ok && data.success) {
+      if (!updateError) {
         console.log('✅ Password reset successful');
         setIsSuccess(true);
         
@@ -91,8 +90,8 @@ export default function ResetPasswordPage() {
           navigate('/login');
         }, 3000);
       } else {
-        console.error('❌ Password reset failed:', data.error || data.message || text);
-        setError(data.error || data.message || text || 'Failed to reset password. Please try again.');
+        console.error('❌ Password reset failed:', updateError.message);
+        setError(updateError.message || 'Failed to reset password. Please try again.');
       }
     } catch (error) {
       console.error('❌ Password reset error:', error);
@@ -191,7 +190,7 @@ export default function ResetPasswordPage() {
                     onChange={(e) => setNewPassword(e.target.value)}
                     placeholder="Enter new password"
                     className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-transparent pr-12"
-                    disabled={isSubmitting || !token}
+                    disabled={isSubmitting || !canReset}
                   />
                   <button
                     type="button"
@@ -223,7 +222,7 @@ export default function ResetPasswordPage() {
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Confirm new password"
                     className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-transparent pr-12"
-                    disabled={isSubmitting || !token}
+                    disabled={isSubmitting || !canReset}
                   />
                   <button
                     type="button"
@@ -254,7 +253,7 @@ export default function ResetPasswordPage() {
 
               <button
                 type="submit"
-                disabled={isSubmitting || !token}
+                disabled={isSubmitting || !canReset}
                 className="w-full px-6 py-3 bg-teal-600 text-white font-semibold rounded-xl hover:bg-teal-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isSubmitting ? 'Resetting Password...' : 'Reset Password'}

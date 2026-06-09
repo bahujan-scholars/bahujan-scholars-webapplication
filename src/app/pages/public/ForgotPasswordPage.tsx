@@ -2,7 +2,7 @@ import { PublicLayout } from '@/app/components/PublicLayout';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Mail, ArrowLeft, CheckCircle2, AlertCircle } from 'lucide-react';
-import { projectId, publicAnonKey } from '/utils/supabase/info';
+import { supabase } from '@/lib/supabase';
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
@@ -29,33 +29,16 @@ export default function ForgotPasswordPage() {
     try {
       console.log('🔑 Requesting password reset for:', email);
 
-      const response = await fetch(
-        `https://${projectId}.supabase.co/functions/v1/make-server-929e102c/forgot-password`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${publicAnonKey}`
-          },
-          body: JSON.stringify({ email })
-        }
-      );
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/reset-password`,
+      });
 
-      const text = await response.text();
-      let data: { success?: boolean; error?: string; message?: string } = {};
-
-      try {
-        data = text ? JSON.parse(text) : {};
-      } catch {
-        data = {};
-      }
-
-      if (response.ok && data.success) {
+      if (!resetError) {
         console.log('✅ Password reset email sent');
         setIsSubmitted(true);
       } else {
-        console.error('❌ Password reset failed:', data.error || data.message || text);
-        setError(data.error || data.message || text || 'Failed to send password reset email. Please try again.');
+        console.error('❌ Password reset failed:', resetError.message);
+        setError(resetError.message || 'Failed to send password reset email. Please try again.');
       }
     } catch (error) {
       console.error('❌ Password reset error:', error);
