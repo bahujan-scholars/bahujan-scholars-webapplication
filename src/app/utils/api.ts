@@ -493,6 +493,15 @@ export const directoryAPI = {
     }
   },
 
+  // Get full profile (directory + users + mentor/mentee profile)
+  getMemberFullProfile: async (directoryMemberId: string) => {
+    try {
+      return await apiRequest(`/admin/member-profile/${directoryMemberId}`);
+    } catch (error) {
+      return { success: false, error: 'Failed to load full profile', directoryMember: null, userData: null, profileData: null };
+    }
+  },
+
   // Update member (admin only)
   updateMember: async (memberId: string, data: any) => {
     try {

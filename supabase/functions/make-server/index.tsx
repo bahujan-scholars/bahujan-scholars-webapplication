@@ -1077,6 +1077,56 @@ app.on("GET", routes("/directory/:id"), async (c) => {
   }
 });
 
+// Get full profile: directory_members + users + mentor/mentee profile tables
+app.on("GET", routes("/admin/member-profile/:id"), async (c) => {
+  try {
+    const directoryId = c.req.param('id');
+    const authHeader = c.req.header('Authorization');
+    if (!authHeader) return c.json({ success: false, error: 'Unauthorized' }, 401);
+
+    const { data: dir, error: dirError } = await supabase
+      .from('directory_members')
+      .select('*')
+      .eq('id', directoryId)
+      .single();
+
+    if (dirError || !dir) return c.json({ success: false, error: 'Member not found' }, 404);
+
+    let userData = null;
+    let profileData = null;
+
+    if (dir.user_id) {
+      const { data: u } = await supabase
+        .from('users')
+        .select('id, email, name, first_name, last_name, role, created_at, mentee_application_status, mentor_application_status, mentor_assigned, is_active, email_verified')
+        .eq('id', dir.user_id)
+        .single();
+      userData = u;
+
+      if (dir.member_role === 'mentor') {
+        const { data: p } = await supabase
+          .from('mentor_profiles')
+          .select('*')
+          .eq('user_id', dir.user_id)
+          .single();
+        profileData = p;
+      } else if (dir.member_role === 'mentee') {
+        const { data: p } = await supabase
+          .from('mentee_profiles')
+          .select('*')
+          .eq('user_id', dir.user_id)
+          .single();
+        profileData = p;
+      }
+    }
+
+    return c.json({ success: true, directoryMember: dir, userData, profileData });
+  } catch (error) {
+    console.error('❌ Error fetching full member profile:', error);
+    return c.json({ success: false, error: 'Failed to fetch member profile' }, 500);
+  }
+});
+
 // Update directory member
 app.on("PUT", routes("/admin/directory/:id"), async (c) => {
   try {

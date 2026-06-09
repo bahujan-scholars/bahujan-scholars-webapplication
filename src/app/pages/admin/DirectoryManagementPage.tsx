@@ -12,9 +12,10 @@ import {
   XCircle,
   Download,
   Search,
-  Filter,
   FileSpreadsheet,
-  AlertCircle
+  AlertCircle,
+  Eye,
+  UserCircle2
 } from 'lucide-react';
 import { directoryAPI, adminAPI } from '@/app/utils/api';
 import { toast } from 'sonner';
@@ -354,6 +355,8 @@ export default function AdminDirectoryManagementPage() {
               <select
                 value={filterRole}
                 onChange={(e) => setFilterRole(e.target.value)}
+                title="Filter by role"
+                aria-label="Filter by role"
                 className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
               >
                 <option value="all">All Roles</option>
@@ -365,87 +368,97 @@ export default function AdminDirectoryManagementPage() {
           </div>
         </div>
 
-        {/* Members Table */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-gray-50 border-b border-gray-200">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                    Member
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                    Role
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                    Organization
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                    Status
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200">
-                {filteredMembers.map((member) => (
-                  <tr key={member.id} className="hover:bg-gray-50">
-                    <td className="px-6 py-4">
-                      <div>
-                        <div className="font-semibold text-gray-900">
-                          {member.first_name} {member.last_name}
-                        </div>
-                        <div className="text-sm text-gray-600">{member.email}</div>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${
-                        member.member_role === 'mentor' 
-                          ? 'bg-blue-100 text-blue-800'
-                          : member.member_role === 'mentee'
-                          ? 'bg-purple-100 text-purple-800'
-                          : 'bg-emerald-100 text-emerald-800'
-                      }`}>
-                        {member.member_role === 'mentor' ? 'Mentor' : member.member_role === 'mentee' ? 'Mentee' : 'Community'}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 text-sm text-gray-700">
-                      {member.organization}
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${
-                        member.is_visible 
-                          ? 'bg-green-100 text-green-800'
-                          : 'bg-amber-100 text-amber-800'
-                      }`}>
-                        {member.is_visible ? 'Active' : 'Pending'}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-2">
-                        <button
-                          onClick={() => navigate(`/admin/directory/edit/${member.id}`)}
-                          className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                          title="Edit"
-                        >
-                          <Edit className="w-4 h-4" />
-                        </button>
-                        <button
-                          onClick={() => handleDeleteMember(member.id)}
-                          className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                          title="Delete"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+        {/* Members Grid */}
+        {loading ? (
+          <div className="bg-white rounded-xl border border-gray-200 p-10 text-center text-gray-600">Loading directory...</div>
+        ) : filteredMembers.length === 0 ? (
+          <div className="bg-white rounded-xl border border-gray-200 p-10 text-center">
+            <Users className="w-12 h-12 text-gray-400 mx-auto mb-3" />
+            <p className="text-gray-700 font-semibold">No members found</p>
+            <p className="text-sm text-gray-500">Try changing filters or search keywords.</p>
           </div>
-        </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+            {filteredMembers.map((member) => {
+              const fullName = `${member.first_name || ''} ${member.last_name || ''}`.trim() || 'Unnamed Member';
+              const initials = `${member.first_name?.[0] ?? ''}${member.last_name?.[0] ?? ''}`.toUpperCase() || 'BS';
+              const roleLabel = member.member_role === 'mentor' ? 'Mentor' : member.member_role === 'mentee' ? 'Mentee' : 'Community Member';
+              const roleClass = member.member_role === 'mentor'
+                ? 'bg-blue-100 text-blue-700 border-blue-200'
+                : member.member_role === 'mentee'
+                ? 'bg-purple-100 text-purple-700 border-purple-200'
+                : 'bg-emerald-100 text-emerald-700 border-emerald-200';
+
+              return (
+                <article key={member.id} className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm hover:shadow-md transition-shadow">
+                  <div className="flex items-start justify-between gap-3 mb-4">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-12 h-12 rounded-full bg-gradient-to-br from-teal-500 to-cyan-600 text-white flex items-center justify-center font-bold text-sm flex-shrink-0">
+                        {initials}
+                      </div>
+                      <div className="min-w-0">
+                        <h3 className="font-bold text-gray-900 truncate">{fullName}</h3>
+                        <p className="text-sm text-gray-500 truncate">{member.email}</p>
+                      </div>
+                    </div>
+                    <div className="flex flex-col items-end gap-1 flex-shrink-0">
+                      <span className={`px-2.5 py-1 rounded-full text-xs font-semibold border ${roleClass}`}>
+                        {roleLabel}
+                      </span>
+                      <span className={`px-2.5 py-1 rounded-full text-xs font-semibold border ${
+                        member.is_visible ? 'bg-green-100 text-green-700 border-green-200' : 'bg-amber-100 text-amber-700 border-amber-200'
+                      }`}>
+                        {member.is_visible ? 'Active' : 'Hidden'}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="space-y-1 mb-3">
+                    {member.area_of_work && member.area_of_work !== 'Community Member' && (
+                      <p className="text-sm text-gray-700 flex items-center gap-1.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-teal-400 flex-shrink-0" />
+                        {member.area_of_work}
+                      </p>
+                    )}
+                    {member.organization && member.organization !== 'Bahujan Scholars' && (
+                      <p className="text-sm text-gray-500 truncate">{member.organization}</p>
+                    )}
+                  </div>
+
+                  <div className="bg-gray-50 rounded-xl px-3 py-2.5 mb-4 min-h-[56px]">
+                    <p className="text-sm text-gray-600 line-clamp-2 leading-relaxed">
+                      {member.comment?.trim() || <span className="italic text-gray-400">No description yet.</span>}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => navigate(`/admin/profile/${member.id}`)}
+                      className="flex-1 px-3 py-2.5 bg-white border border-gray-300 text-gray-800 rounded-lg hover:bg-gray-50 font-semibold text-sm flex items-center justify-center gap-2"
+                    >
+                      <Eye className="w-4 h-4" />
+                      View
+                    </button>
+                    <button
+                      onClick={() => navigate(`/admin/profile/${member.id}?mode=edit`)}
+                      className="flex-1 px-3 py-2.5 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 font-semibold text-sm flex items-center justify-center gap-2"
+                    >
+                      <Edit className="w-4 h-4" />
+                      Edit
+                    </button>
+                    <button
+                      onClick={() => handleDeleteMember(member.id)}
+                      className="px-3 py-2.5 border border-red-200 text-red-600 rounded-lg hover:bg-red-50 transition-colors"
+                      title="Delete member"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
 
         {/* Upload Modal */}
         {showUploadModal && (
@@ -475,6 +488,8 @@ export default function AdminDirectoryManagementPage() {
                 <input
                   type="file"
                   accept=".csv,.xlsx,.xls"
+                  title="Choose CSV or Excel file"
+                  aria-label="Choose CSV or Excel file"
                   onChange={handleFileChange}
                   className="w-full px-4 py-3 border-2 border-dashed border-gray-300 rounded-lg hover:border-emerald-500 transition-colors cursor-pointer"
                 />
