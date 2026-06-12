@@ -26,6 +26,8 @@ export function MentorLayout({ children }: { children: React.ReactNode }) {
   const location = useLocation();
 
   const handleLogout = () => {
+    const ok = window.confirm('Are you sure you want to logout?');
+    if (!ok) return;
     logout();
     navigate('/');
   };
@@ -72,6 +74,10 @@ export function MentorLayout({ children }: { children: React.ReactNode }) {
 
             {/* User Menu */}
             <div className="flex items-center gap-4">
+              {/* Home / Main Website */}
+              <Link to="/" title="Go to website" className="hidden sm:inline-flex items-center text-blue-600 hover:text-blue-900 hover:bg-blue-100 p-2 rounded">
+                <Home className="w-5 h-5" />
+              </Link>
               {/* Notifications */}
               <button className="relative p-2 text-blue-600 hover:text-blue-900 hover:bg-blue-100 rounded-lg">
                 <Bell className="w-5 h-5" />

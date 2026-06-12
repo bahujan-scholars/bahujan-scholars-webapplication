@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useEffect, useMemo, useState } from 'react';
 import { adminAPI } from '@/app/utils/api';
 import { toast } from 'sonner';
+import { useAuth } from '@/app/contexts/AuthContext';
 import {
   Users,
   Search,
@@ -30,6 +31,7 @@ interface User {
   status: UserStatus;
   location?: string;
   organization?: string;
+  phone?: string;
   joinedDate: string;
   lastActive?: string;
 }
@@ -65,6 +67,7 @@ function mapUser(rawUser: any): User {
     status: getUserStatus(rawUser),
     location: rawUser.location || rawUser.mentor_profiles?.[0]?.location || rawUser.mentee_profiles?.[0]?.location || '',
     organization: rawUser.institution || rawUser.mentor_profiles?.[0]?.institution || rawUser.mentee_profiles?.[0]?.institution || '',
+    phone: rawUser.phone || rawUser.mentor_profiles?.[0]?.phone || rawUser.mentee_profiles?.[0]?.phone || '',
     joinedDate: rawUser.created_at,
     lastActive: rawUser.last_login ? new Date(rawUser.last_login).toLocaleString() : undefined
   };
@@ -80,8 +83,20 @@ export default function UserManagementPage() {
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [rejectionReason, setRejectionReason] = useState('');
   const [loading, setLoading] = useState(true);
+  const [importing, setImporting] = useState(false);
+  const [importResults, setImportResults] = useState<any | null>(null);
+  const [previewColumns, setPreviewColumns] = useState<string[]>([]);
+  const [previewRows, setPreviewRows] = useState<any[]>([]);
+  const [parsedFullRows, setParsedFullRows] = useState<any[]>([]);
+  const [showPreviewModal, setShowPreviewModal] = useState(false);
+  const [mappingTarget, setMappingTarget] = useState<'users' | 'directory' | null>(null);
+  const { user: currentUser } = useAuth();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [showViewModal, setShowViewModal] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [editPayload, setEditPayload] = useState<any>(null);
 
   const fetchUsers = async () => {
     setLoading(true);
@@ -96,6 +111,189 @@ export default function UserManagementPage() {
     }
 
     setLoading(false);
+  };
+
+  // Robust CSV parser (handles quoted fields and commas inside quotes)
+  const parseCSV = (text: string) => {
+    const lines = text.split(/\r?\n/);
+    if (lines.length === 0) return { header: [], rows: [] };
+
+    // Helper to split a CSV line respecting quoted fields
+    const splitLine = (line: string) => {
+      const result: string[] = [];
+      let cur = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+          else inQuotes = !inQuotes;
+        } else if (ch === ',' && !inQuotes) {
+          result.push(cur);
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      result.push(cur);
+      return result.map(s => s.trim().replace(/^"|"$/g, ''));
+    };
+
+    // Find header: first non-empty line
+    let headerLineIndex = 0;
+    while (headerLineIndex < lines.length && lines[headerLineIndex].trim() === '') headerLineIndex++;
+    if (headerLineIndex >= lines.length) return { header: [], rows: [] };
+    const header = splitLine(lines[headerLineIndex]).map(h => h.trim()).filter(Boolean);
+
+    const rows: any[] = [];
+    for (let i = headerLineIndex + 1; i < lines.length; i++) {
+      const raw = lines[i];
+      if (raw.trim() === '') continue;
+      const cols = splitLine(raw);
+      const obj: Record<string, string> = {};
+      header.forEach((h, idx) => obj[h] = cols[idx] ?? '');
+      rows.push(obj);
+    }
+
+    return { header, rows };
+  };
+
+  const handleUsersFile = async (file?: File) => {
+    if (!file) return;
+    setImporting(true);
+    setImportResults(null);
+    try {
+      const text = await file.text();
+      const { header, rows } = parseCSV(text);
+      setPreviewColumns(header);
+      setPreviewRows(rows.slice(0, 10));
+      setParsedFullRows(rows);
+      setMappingTarget('users');
+      setShowPreviewModal(true);
+    } catch (error: any) {
+      console.error('Import users failed', error);
+      toast.error(error?.message || 'Import failed');
+      setImporting(false);
+    }
+  };
+
+  const handleDirectoryFile = async (file?: File) => {
+    if (!file) return;
+    setImporting(true);
+    setImportResults(null);
+    try {
+      const text = await file.text();
+      const { header, rows } = parseCSV(text);
+      setPreviewColumns(header);
+      setPreviewRows(rows.slice(0, 10));
+      setParsedFullRows(rows);
+      setMappingTarget('directory');
+      setShowPreviewModal(true);
+    } catch (error: any) {
+      console.error('Import directory failed', error);
+      toast.error(error?.message || 'Import failed');
+      setImporting(false);
+    }
+  };
+
+  // Expected fields
+  const EXPECTED_USER_FIELDS = ['email','first_name','last_name','name','role','password'];
+  const EXPECTED_DIRECTORY_FIELDS = ['name','email','institution','degree','field','country','city','year','linkedIn','member_role','is_visible'];
+
+  // Create missing fields on the server if user approves
+  const createMissingFields = async (missing: string[], target: 'users' | 'directory') => {
+    if (!missing.length) return { success: true };
+    // Limit creation to admin users
+    if (!currentUser || currentUser.role !== 'admin') {
+      return { success: false, error: 'Admin privileges required to create fields' };
+    }
+
+    const results = [] as any[];
+    for (const fld of missing) {
+      const normalized = fld.replace(/\s+/g, '_').toLowerCase();
+      const payload = { name: normalized, label: fld, type: 'text' };
+      if (target === 'users') {
+        const res = await adminAPI.createUserField(payload);
+        results.push(res);
+      } else {
+        const res = await adminAPI.createDirectoryField(payload);
+        results.push(res);
+      }
+    }
+    return { success: true, results };
+  };
+
+  // After preview approval, perform import with mapping
+  const confirmImport = async (fullRows: any[], selectedCreateFields?: string[]) => {
+    if (!mappingTarget) return;
+    setImporting(true);
+    try {
+      const detected = previewColumns;
+      // Determine which fields to create: use user selection if provided, else auto-detect missing
+      let missing: string[] = [];
+      if (selectedCreateFields && selectedCreateFields.length) {
+        missing = selectedCreateFields;
+      } else {
+        missing = detected.filter(c => {
+          const key = c.replace(/\s+/g,'_').toLowerCase();
+          if (mappingTarget === 'users') return !EXPECTED_USER_FIELDS.includes(key);
+          return !EXPECTED_DIRECTORY_FIELDS.includes(key);
+        });
+      }
+
+      if (missing.length) {
+        const createRes = await createMissingFields(missing, mappingTarget);
+        if (!createRes.success) {
+          toast.error(createRes.error || 'Failed to create fields');
+          setImporting(false);
+          return;
+        }
+      }
+
+      if (mappingTarget === 'users') {
+        const usersPayload = fullRows.map(r => ({
+          email: (r.email || r.Email || '').toLowerCase(),
+          first_name: r.first_name || r['First Name'] || r.firstName || '',
+          last_name: r.last_name || r['Last Name'] || r.lastName || '',
+          name: r.name || `${r.first_name || ''} ${r.last_name || ''}`.trim(),
+          role: (r.role || 'member').toLowerCase(),
+          password: r.password || ''
+        }));
+        const res = await adminAPI.importUsers(usersPayload);
+        setImportResults(res.results || res);
+        if (res.success) {
+          toast.success('Users import completed');
+          await fetchUsers();
+        } else toast.error(res.error || 'Import failed');
+      } else {
+        const membersPayload = fullRows.map(r => ({
+          first_name: r.first_name || r['First Name'] || '',
+          last_name: r.last_name || r['Last Name'] || '',
+          name: r.name || `${r.first_name || ''} ${r.last_name || ''}`.trim(),
+          email: (r.email || r.Email || '').toLowerCase(),
+          institution: r.institution || '',
+          degree: r.degree || '',
+          field: r.field || '',
+          country: r.country || '',
+          city: r.city || '',
+          year: r.year || '',
+          linkedIn: r.linkedIn || r.LinkedIn || '',
+          member_role: (r.member_role || r.role || 'member').toLowerCase(),
+          is_visible: (r.is_visible || 'true').toLowerCase() !== 'false'
+        }));
+        const res = await adminAPI.importDirectory(membersPayload);
+        setImportResults(res.results || res);
+        if (res.success) toast.success('Directory import completed'); else toast.error(res.error || 'Import failed');
+      }
+
+    } catch (error: any) {
+      console.error('Confirm import failed', error);
+      toast.error(error?.message || 'Import error');
+    } finally {
+      setImporting(false);
+      setShowPreviewModal(false);
+      setMappingTarget(null);
+    }
   };
 
   useEffect(() => {
@@ -153,12 +351,38 @@ export default function UserManagementPage() {
     const response = selectedUser.role === 'mentor'
       ? await adminAPI.rejectMentor(selectedUser.id, rejectionReason)
       : await adminAPI.rejectMentee(selectedUser.id, rejectionReason);
-
     if (response.success) {
       toast.success(`${selectedUser.name} rejected`);
       await fetchUsers();
     } else {
-      toast.error(response.error || 'Rejection failed');
+      // Log full response for debugging (inspect browser console)
+      console.error('Reject API response error:', response);
+      // Defensive: re-check server state in case the DB update succeeded but the response failed (e.g., email send error)
+      try {
+        const usersResp = await adminAPI.getAllUsers();
+        if (usersResp.success && Array.isArray(usersResp.users)) {
+          const raw = usersResp.users.find((u: any) => u.id === selectedUser.id);
+          if (raw) {
+            const mapped = mapUser(raw);
+            if (mapped.status === 'rejected') {
+              // Server-side update succeeded despite the prior error
+              toast.success(`${selectedUser.name} rejected`);
+              await fetchUsers();
+              setSaving(false);
+              setShowRejectionModal(false);
+              setSelectedUser(null);
+              setRejectionReason('');
+              return;
+            }
+          }
+        }
+      } catch (err) {
+        console.error('Error re-checking users after failed reject:', err);
+      }
+
+      // Show a more informative toast when possible
+      const msg = response?.error || (response?.message ? JSON.stringify(response.message) : 'Rejection failed');
+      toast.error(msg);
     }
 
     setSaving(false);
@@ -357,6 +581,122 @@ export default function UserManagementPage() {
           </div>
         )}
 
+        <div className="bg-white rounded-xl border border-gray-200 p-6 mb-6">
+          <h3 className="text-lg font-semibold text-gray-900 mb-2">Bulk Import</h3>
+          <p className="text-sm text-gray-600 mb-4">Import users or directory members from a CSV file. CSV should include a header row with column names (e.g., email, first_name, last_name, role).</p>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="p-4 border border-dashed rounded-lg">
+              <div className="text-sm font-medium text-gray-900 mb-2">Import Users (create accounts)</div>
+              <input
+                type="file"
+                accept=".csv,text/csv"
+                onChange={(e) => handleUsersFile(e.target.files?.[0])}
+                className="w-full"
+              />
+              <div className="text-xs text-gray-500 mt-2">Optional: include `password` column to set initial password. Missing passwords will generate invites.</div>
+            </div>
+
+            <div className="p-4 border border-dashed rounded-lg">
+              <div className="text-sm font-medium text-gray-900 mb-2">Import Directory Members</div>
+              <input
+                type="file"
+                accept=".csv,text/csv"
+                onChange={(e) => handleDirectoryFile(e.target.files?.[0])}
+                className="w-full"
+              />
+              <div className="text-xs text-gray-500 mt-2">Expected columns: name, email, institution, degree, field, country, city, year, linkedIn, member_role</div>
+            </div>
+          </div>
+
+          {importing && (
+            <div className="mt-3 text-sm text-gray-600">Importing... please wait.</div>
+          )}
+
+          {importResults && (
+            <div className="mt-3 text-sm">
+              <pre className="overflow-auto text-xs bg-gray-50 p-3 rounded border">{JSON.stringify(importResults, null, 2)}</pre>
+            </div>
+          )}
+        </div>
+
+        {showPreviewModal && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+            <div className="bg-white rounded-xl max-w-4xl w-full p-6 overflow-auto">
+              <h3 className="text-lg font-bold mb-2">Preview Import ({mappingTarget})</h3>
+              <p className="text-sm text-gray-600 mb-4">Detected columns and first few rows. Review mapping and choose whether to create any missing fields.</p>
+
+              <div className="mb-4">
+                <div className="text-sm font-medium mb-2">Detected Columns</div>
+                <div className="flex flex-wrap gap-2">
+                  {previewColumns.map(c => (
+                    <span key={c} className="px-2 py-1 bg-gray-100 rounded text-xs">{c}</span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mb-4">
+                <div className="text-sm font-medium mb-2">Sample Rows</div>
+                <div className="overflow-auto border rounded">
+                  <table className="min-w-full text-xs">
+                    <thead className="bg-gray-50 text-left">
+                      <tr>
+                        {previewColumns.map(c => <th key={c} className="px-2 py-1 border">{c}</th>)}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {previewRows.map((r, idx) => (
+                        <tr key={idx} className="odd:bg-white even:bg-gray-50">
+                          {previewColumns.map(c => <td key={c} className="px-2 py-1 border">{r[c]}</td>)}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div className="mb-4">
+                <div className="text-sm font-medium mb-2">Missing Fields</div>
+                <div className="space-y-2">
+                  {previewColumns.filter(c => {
+                    const key = c.replace(/\s+/g,'_').toLowerCase();
+                    return mappingTarget === 'users'
+                      ? !EXPECTED_USER_FIELDS.includes(key)
+                      : !EXPECTED_DIRECTORY_FIELDS.includes(key);
+                  }).map(c => (
+                    <div key={c} className="flex items-center gap-3">
+                      <input type="checkbox" defaultChecked className="w-4 h-4" id={`create-${c}`} />
+                      <label htmlFor={`create-${c}`} className="text-sm">Create field "{c}"</label>
+                    </div>
+                  ))}
+                  {previewColumns.filter(c => {
+                    const key = c.replace(/\s+/g,'_').toLowerCase();
+                    return mappingTarget === 'users'
+                      ? !EXPECTED_USER_FIELDS.includes(key)
+                      : !EXPECTED_DIRECTORY_FIELDS.includes(key);
+                  }).length === 0 && (
+                    <div className="text-sm text-gray-600">No missing fields detected.</div>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex gap-3 justify-end">
+                <button onClick={() => { setShowPreviewModal(false); setImporting(false); }} className="px-4 py-2 border rounded">Cancel</button>
+                <button
+                  onClick={async () => {
+                    // collect selected new fields
+                    const checkboxes = Array.from(document.querySelectorAll('[id^="create-"]')) as HTMLInputElement[];
+                    const toCreate = checkboxes.filter(cb => cb.checked).map(cb => cb.id.replace(/^create-/, ''));
+                    // Use full parsed rows for import
+                    await confirmImport(parsedFullRows.length ? parsedFullRows : previewRows, toCreate);
+                  }}
+                  className="px-4 py-2 bg-emerald-600 text-white rounded"
+                >Import</button>
+              </div>
+            </div>
+          </div>
+        )}
+
         <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
           <div className="px-6 py-4 border-b border-gray-200">
             <h2 className="text-lg font-bold text-gray-900">All Users</h2>
@@ -383,7 +723,10 @@ export default function UserManagementPage() {
                     <td className="px-6 py-4">
                       <div>
                         <div className="font-semibold text-gray-900">{user.name}</div>
-                        <div className="text-sm text-gray-600">{user.email}</div>
+                          <div className="text-sm text-gray-600">{user.email}</div>
+                          {user.phone && (
+                            <div className="text-xs text-gray-500">{user.phone}</div>
+                          )}
                       </div>
                     </td>
                     <td className="px-6 py-4">{getRoleBadge(user.role)}</td>
@@ -402,13 +745,36 @@ export default function UserManagementPage() {
                     </td>
                     <td className="px-6 py-4 text-right">
                       <div className="flex items-center justify-end gap-2">
-                        <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors" title="View Details">
+                        <button onClick={async () => {
+                          setSelectedUser(user);
+                          // fetch fresh details
+                          try {
+                            const res = await adminAPI.getUser(user.id);
+                            if (res.user) {
+                              setSelectedUser(mapUser(res.user));
+                              setShowViewModal(true);
+                            } else {
+                              setSelectedUser(user);
+                              setShowViewModal(true);
+                            }
+                          } catch (err) {
+                            console.error('View user failed', err);
+                            setShowViewModal(true);
+                          }
+                        }} className="p-2 hover:bg-gray-100 rounded-lg transition-colors" title="View Details">
                           <Eye className="w-4 h-4 text-gray-600" />
                         </button>
-                        <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors" title="Edit User">
+
+                        <button onClick={async () => {
+                          setSelectedUser(user);
+                          // prepare edit payload
+                          setEditPayload({ name: user.name, email: user.email, role: user.role });
+                          setShowEditModal(true);
+                        }} className="p-2 hover:bg-gray-100 rounded-lg transition-colors" title="Edit User">
                           <Edit className="w-4 h-4 text-gray-600" />
                         </button>
-                        <button className="p-2 hover:bg-red-50 rounded-lg transition-colors" title="Remove User">
+
+                        <button onClick={() => { setSelectedUser(user); setShowDeleteModal(true); }} className="p-2 hover:bg-red-50 rounded-lg transition-colors" title="Remove User">
                           <Trash2 className="w-4 h-4 text-red-600" />
                         </button>
                       </div>
@@ -454,6 +820,139 @@ export default function UserManagementPage() {
                 >
                   {saving ? 'Approving...' : 'Confirm Approval'}
                 </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {showViewModal && selectedUser && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+            <div className="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-lg">
+              <div className="flex items-start gap-4">
+                <div className="flex-shrink-0">
+                  <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-emerald-400 to-blue-500 flex items-center justify-center text-white text-2xl font-semibold">
+                    {((selectedUser.name || '').split(' ').map(n=>n[0]).slice(0,2).join('') || selectedUser.email?.[0] || 'U').toUpperCase()}
+                  </div>
+                </div>
+
+                <div className="flex-1">
+                  <div className="flex items-center justify-between gap-4">
+                    <div>
+                      <h3 className="text-2xl font-bold text-gray-900">{selectedUser.name}</h3>
+                      <div className="text-sm text-gray-500 mt-1">{selectedUser.email}</div>
+                      <div className="mt-3 flex items-center gap-2">
+                        <span className="px-2 py-1 rounded-full text-xs font-semibold border bg-gray-50">Role: {selectedUser.role}</span>
+                        <span className="px-2 py-1 rounded-full text-xs font-semibold border bg-gray-50">Status: {selectedUser.status}</span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button onClick={() => { setShowViewModal(false); setShowEditModal(true); setEditPayload({ name: selectedUser.name, email: selectedUser.email, role: selectedUser.role }); }} className="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-md">Edit</button>
+                      <button onClick={() => { setShowViewModal(false); setShowDeleteModal(true); }} className="px-3 py-2 bg-red-50 hover:bg-red-100 text-red-600 border rounded-md">Delete</button>
+                    </div>
+                  </div>
+
+                  <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-gray-700">
+                    <div className="space-y-2">
+                      <div className="text-xs text-gray-500">Location</div>
+                      <div className="text-gray-900">{selectedUser.location || '-'}</div>
+
+                      <div className="text-xs text-gray-500 mt-3">Organization</div>
+                      <div className="text-gray-900">{selectedUser.organization || '-'}</div>
+
+                      <div className="text-xs text-gray-500 mt-3">Joined</div>
+                      <div className="text-gray-900">{selectedUser.joinedDate ? new Date(selectedUser.joinedDate).toLocaleString() : '-'}</div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <div className="text-xs text-gray-500">Last Active</div>
+                      <div className="text-gray-900">{selectedUser.lastActive || '-'}</div>
+
+                      <div className="text-xs text-gray-500 mt-3">Application Status</div>
+                      <div className="text-gray-900">{selectedUser.status}</div>
+
+                      <div className="text-xs text-gray-500 mt-3">Phone</div>
+                      <div className="text-gray-900">{selectedUser.phone || '-'}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-6 border-t pt-4 flex items-center justify-end gap-3">
+                <button onClick={() => setShowViewModal(false)} className="px-4 py-2 border rounded-md">Close</button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {showEditModal && selectedUser && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+            <div className="bg-white rounded-xl max-w-lg w-full p-6">
+              <h3 className="text-xl font-bold mb-2">Edit User</h3>
+              <div className="space-y-3 mb-4">
+                <label className="text-sm">Name</label>
+                <input value={editPayload?.name || ''} onChange={(e) => setEditPayload((p: any) => ({ ...p, name: e.target.value }))} className="w-full px-3 py-2 border rounded" />
+                <label className="text-sm">Email</label>
+                <input value={editPayload?.email || ''} onChange={(e) => setEditPayload((p: any) => ({ ...p, email: e.target.value }))} className="w-full px-3 py-2 border rounded" />
+                <label className="text-sm">Role</label>
+                <select value={editPayload?.role || 'member'} onChange={(e) => setEditPayload((p: any) => ({ ...p, role: e.target.value }))} className="w-full px-3 py-2 border rounded">
+                  <option value="admin">Admin</option>
+                  <option value="mentor">Mentor</option>
+                  <option value="mentee">Mentee</option>
+                  <option value="member">Member</option>
+                </select>
+              </div>
+              <div className="flex gap-3 justify-end">
+                <button onClick={() => setShowEditModal(false)} className="px-4 py-2 border rounded">Cancel</button>
+                <button onClick={async () => {
+                  if (!selectedUser) return;
+                  setSaving(true);
+                  try {
+                    const resp = await adminAPI.updateUser(selectedUser.id, editPayload);
+                    if (resp.user) {
+                      toast.success('User updated');
+                      await fetchUsers();
+                      setShowEditModal(false);
+                    } else {
+                      toast.error(resp.error || 'Update failed');
+                    }
+                  } catch (err) {
+                    console.error('Update user error', err);
+                    toast.error('Update failed');
+                  } finally { setSaving(false); }
+                }} className="px-4 py-2 bg-emerald-600 text-white rounded">Save</button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {showDeleteModal && selectedUser && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+            <div className="bg-white rounded-xl max-w-md w-full p-6">
+              <h3 className="text-xl font-bold mb-2">Confirm Remove User</h3>
+              <p className="text-sm text-gray-600 mb-4">Are you sure you want to permanently delete <strong>{selectedUser.name}</strong>? This action is irreversible.</p>
+              <div className="flex gap-3 justify-end">
+                <button onClick={() => { setShowDeleteModal(false); setSelectedUser(null); }} className="px-4 py-2 border rounded">Cancel</button>
+                <button onClick={async () => {
+                  if (!selectedUser) return;
+                  setSaving(true);
+                  try {
+                    // Perform permanent delete via server DELETE /users/:id
+                    const resp = await adminAPI.deleteUserById(selectedUser.id);
+                    if (resp && resp.success) {
+                      toast.success('User deleted');
+                      await fetchUsers();
+                      setShowDeleteModal(false);
+                      setSelectedUser(null);
+                    } else {
+                      console.error('Delete failed', resp);
+                      toast.error(resp?.error || 'Remove failed');
+                    }
+                  } catch (err) {
+                    console.error('Remove user error', err);
+                    toast.error('Remove failed');
+                  } finally { setSaving(false); }
+                }} className="px-4 py-2 bg-red-600 text-white rounded">Remove</button>
               </div>
             </div>
           </div>

@@ -158,29 +158,40 @@ async function apiRequest(endpoint: string, options: RequestInit = {}) {
     const responseText = await response.text();
     
     // Try to parse as JSON
-    let data;
+    let data: any = null;
     try {
       data = responseText ? JSON.parse(responseText) : {};
     } catch (parseError) {
-      console.error('❌ JSON Parse Error:', {
+      // Instead of throwing, log parse error and continue with raw text
+      console.warn('❗ JSON Parse Warning:', {
         endpoint,
         statusCode: response.status,
         statusText: response.statusText,
-        responseText: responseText.substring(0, 500), // Log first 500 chars
+        responseText: responseText.substring(0, 500),
         error: parseError
       });
-      throw new Error(`Invalid JSON response from server: ${responseText.substring(0, 100)}`);
+      data = null;
     }
 
     if (!response.ok) {
-      throw new Error(data.error || `Server error: ${response.statusText}`);
+      // Return a structured error object instead of throwing so callers can handle it
+      return {
+        success: false,
+        statusCode: response.status,
+        statusText: response.statusText,
+        responseText,
+        error: data?.error || `Server error: ${response.statusText || response.status}`
+      };
     }
 
-    return data;
+    // If we parsed JSON, return it; otherwise return the raw text under `raw` key
+    if (data !== null) return data;
+    return { success: true, raw: responseText };
   } catch (error) {
     // If backend is not available, throw error for fallback handling
     // Silent fallback - backend unavailable, using local mock data
-    throw error;
+    console.error('❌ API request failed:', error);
+    return { success: false, error: error instanceof Error ? error.message : 'Network error' };
   }
 }
 
@@ -394,6 +405,45 @@ export const adminAPI = {
     }
   },
 
+  // Get single user by id
+  getUser: async (userId: string) => {
+    try {
+      return await apiRequest(`/users/${userId}`);
+    } catch (error) {
+      return { success: false, error: error instanceof Error ? error.message : 'Failed to fetch user' };
+    }
+  },
+
+  // Update user by id
+  updateUser: async (userId: string, payload: any) => {
+    try {
+      return await apiRequest(`/users/${userId}`, {
+        method: 'PATCH',
+        body: JSON.stringify(payload),
+      });
+    } catch (error) {
+      return { success: false, error: error instanceof Error ? error.message : 'Failed to update user' };
+    }
+  },
+
+  // Delete user by email (cleanup endpoint)
+  deleteUserByEmail: async (email: string) => {
+    try {
+      return await apiRequest(`/delete-user/${encodeURIComponent(email)}`, { method: 'DELETE' });
+    } catch (error) {
+      return { success: false, error: error instanceof Error ? error.message : 'Failed to delete user' };
+    }
+  },
+
+  // Delete user by id (permanent)
+  deleteUserById: async (userId: string) => {
+    try {
+      return await apiRequest(`/users/${userId}`, { method: 'DELETE' });
+    } catch (error) {
+      return { success: false, error: error instanceof Error ? error.message : 'Failed to delete user' };
+    }
+  },
+
   // Import directory from CSV
   importDirectory: async (members: any[]) => {
     try {
@@ -407,6 +457,46 @@ export const adminAPI = {
         error: error instanceof Error ? error.message : 'Failed to import directory',
         results: { imported: 0, skipped: 0, errors: [] }
       };
+    }
+  },
+
+  // Import users (create accounts) from CSV / bulk data
+  importUsers: async (users: any[]) => {
+    try {
+      return await apiRequest('/admin/import-users', {
+        method: 'POST',
+        body: JSON.stringify({ users }),
+      });
+    } catch (error) {
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Failed to import users',
+        results: { created: 0, skipped: 0, errors: [] }
+      };
+    }
+  },
+
+  // Create a new custom field for users table (admin)
+  createUserField: async (field: { name: string; type?: string; label?: string }) => {
+    try {
+      return await apiRequest('/admin/create-user-field', {
+        method: 'POST',
+        body: JSON.stringify({ field }),
+      });
+    } catch (error) {
+      return { success: false, error: error instanceof Error ? error.message : 'Failed to create user field' };
+    }
+  },
+
+  // Create a new custom field for directory members (admin)
+  createDirectoryField: async (field: { name: string; type?: string; label?: string }) => {
+    try {
+      return await apiRequest('/admin/create-directory-field', {
+        method: 'POST',
+        body: JSON.stringify({ field }),
+      });
+    } catch (error) {
+      return { success: false, error: error instanceof Error ? error.message : 'Failed to create directory field' };
     }
   },
 

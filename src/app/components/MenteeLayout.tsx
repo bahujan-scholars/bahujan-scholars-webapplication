@@ -1,6 +1,6 @@
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { 
-  LayoutDashboard, User, Calendar, TrendingUp, Users, Video,
+  LayoutDashboard, Home, User, Calendar, TrendingUp, Users, Video,
   BookOpen, Bookmark, Briefcase, Sparkles, MessageSquare,
   UserCircle, Settings, LogOut, ChevronDown, ChevronRight,
   GraduationCap, Menu, X, Bell, PlayCircle
@@ -21,6 +21,8 @@ export function MenteeLayout({ children }: { children: React.ReactNode }) {
   const location = useLocation();
 
   const handleLogout = () => {
+    const ok = window.confirm('Are you sure you want to logout?');
+    if (!ok) return;
     logout();
     navigate('/');
   };
@@ -53,6 +55,10 @@ export function MenteeLayout({ children }: { children: React.ReactNode }) {
           >
             <X className="w-5 h-5" />
           </button>
+          {/* Home / Main Website */}
+          <Link to="/" title="Go to website" className="absolute right-16 top-6 text-blue-200 hover:text-white hidden md:inline-flex items-center p-1 rounded">
+            <Home className="w-5 h-5" />
+          </Link>
         </div>
 
         {/* Navigation - Scrollable Content */}

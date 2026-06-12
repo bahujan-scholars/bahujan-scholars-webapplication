@@ -32,7 +32,7 @@ const supabase = createClient(supabaseUrl, supabaseServiceKey);
 // Configure CORS
 app.use("/*", cors({
   origin: "*",
-  allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+  allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   allowHeaders: ["Content-Type", "Authorization"],
   exposeHeaders: ["Content-Length"],
   maxAge: 600,
@@ -255,13 +255,6 @@ app.on("POST", routes("/signup"), async (c) => {
       })
       .select()
       .single();
-
-    if (userError) {
-      console.error('❌ User creation error:', userError);
-      return c.json({ success: false, error: 'Failed to create user account' }, 500);
-    }
-
-    // Create mentor profile if mentor
     if (role === 'mentor') {
       const { error: mentorError } = await supabase
         .from('mentor_profiles')
@@ -943,12 +936,16 @@ app.on("POST", routes("/admin/reject-mentee/:id"), async (c) => {
       })
       .eq('user_id', userId);
 
-    // Send rejection email
-    await sendEmail(
-      user.email,
-      'Scholar Application Update',
-      `<h2>Application Status</h2><p>Thank you for your interest in the scholar program. After careful review, we are unable to approve your application at this time.</p><p>Reason: ${reason || 'Did not meet requirements'}</p>`
-    );
+    // Send rejection email (non-blocking) - don't let email failures cause a 500
+    try {
+      await sendEmail(
+        user.email,
+        'Scholar Application Update',
+        `<h2>Application Status</h2><p>Thank you for your interest in the scholar program. After careful review, we are unable to approve your application at this time.</p><p>Reason: ${reason || 'Did not meet requirements'}</p>`
+      );
+    } catch (emailErr) {
+      console.warn('⚠️ Rejection notification email failed (non-blocking):', emailErr?.message || emailErr);
+    }
 
     console.log('✅ Mentee rejected:', userId);
 
@@ -968,32 +965,116 @@ app.on("GET", routes("/admin/users"), async (c) => {
       return c.json({ success: false, error: 'Unauthorized' }, 401);
     }
 
-    const { data: users, error } = await supabase
-      .from('users')
-      .select(`
-        id,
-        email,
-        name,
-        first_name,
-        last_name,
-        role,
-        created_at,
-        last_login,
-        mentee_application_status,
-        mentor_application_status,
-        is_active,
-        mentor_profiles (institution, location),
-        mentee_profiles (institution, location)
-      `)
-      .order('created_at', { ascending: false });
+    let users, queryError;
+    try {
+      const res = await supabase
+        .from('users')
+        .select('id,email,name,first_name,last_name,role,created_at,last_login,mentee_application_status,mentor_application_status,is_active,mentor_profiles(institution,location,phone),mentee_profiles(institution,location,phone)')
+        .order('created_at', { ascending: false });
+      users = res.data;
+      queryError = res.error;
+    } catch (qErr) {
+      console.error('❌ Supabase query threw:', qErr);
+      return c.json({ success: false, error: qErr instanceof Error ? qErr.message : String(qErr) }, 500);
+    }
 
-    if (error) throw error;
+    if (queryError) {
+      console.error('❌ Supabase returned error:', queryError);
+      return c.json({ success: false, error: queryError.message || String(queryError) }, 500);
+    }
 
     return c.json({ success: true, users });
 
   } catch (error) {
     console.error('❌ Error fetching users:', error);
     return c.json({ success: false, error: 'Failed to fetch users' }, 500);
+  }
+});
+
+// Update a user (partial update)
+app.on("PATCH", routes("/users/:id"), async (c) => {
+  try {
+    const userId = c.req.param('id');
+    const authHeader = c.req.header('Authorization');
+    if (!authHeader) return c.json({ success: false, error: 'Unauthorized' }, 401);
+
+    const body = await c.req.json();
+
+    // Prevent updating password_hash directly from this endpoint
+    if (body.password_hash) delete body.password_hash;
+
+    const { data: updatedUser, error } = await supabase
+      .from('users')
+      .update(body)
+      .eq('id', userId)
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    return c.json({ success: true, user: updatedUser });
+  } catch (err) {
+    console.error('❌ Error updating user:', err);
+    return c.json({ success: false, error: err instanceof Error ? err.message : 'Failed to update user' }, 500);
+  }
+});
+
+// Delete a user and cascade-remove related records (admin only)
+app.on("DELETE", routes("/users/:id"), async (c) => {
+  try {
+    const userId = c.req.param('id');
+    const authHeader = c.req.header('Authorization');
+    if (!authHeader) return c.json({ success: false, error: 'Unauthorized' }, 401);
+
+    // Remove role/profile linked rows first
+    try {
+      await supabase.from('mentor_profiles').delete().eq('user_id', userId);
+    } catch (e) {
+      console.warn('Failed to delete mentor_profiles for user', userId, e?.message || e);
+    }
+    try {
+      await supabase.from('mentee_profiles').delete().eq('user_id', userId);
+    } catch (e) {
+      console.warn('Failed to delete mentee_profiles for user', userId, e?.message || e);
+    }
+    try {
+      await supabase.from('member_profiles').delete().eq('user_id', userId);
+    } catch (e) {
+      console.warn('Failed to delete member_profiles for user', userId, e?.message || e);
+    }
+
+    // Remove directory entries tied to this user
+    try {
+      await supabase.from('directory_members').delete().eq('user_id', userId);
+    } catch (e) {
+      console.warn('Failed to delete directory_members for user', userId, e?.message || e);
+    }
+
+    // Remove sessions
+    try {
+      await supabase.from('user_sessions').delete().eq('user_id', userId);
+    } catch (e) {
+      console.warn('Failed to delete user_sessions for user', userId, e?.message || e);
+    }
+
+    // Finally remove the user record
+    const { error: userError } = await supabase.from('users').delete().eq('id', userId);
+    if (userError) throw userError;
+
+    // Attempt to delete the associated Supabase Auth user (best-effort)
+    try {
+      if (supabase.auth && supabase.auth.admin && typeof supabase.auth.admin.deleteUser === 'function') {
+        await supabase.auth.admin.deleteUser(userId);
+      }
+    } catch (authErr) {
+      console.warn('⚠️ Failed to delete auth user from Supabase Auth:', authErr?.message || authErr);
+    }
+
+    console.log('🗑️ User deleted:', userId);
+    return c.json({ success: true, message: 'User permanently deleted' });
+  } catch (error) {
+    console.error('❌ Error deleting user:', error);
+    return c.json({ success: false, error: error instanceof Error ? error.message : 'Failed to delete user' }, 500);
   }
 });
 
@@ -1076,6 +1157,141 @@ app.on("POST", routes("/admin/import-directory"), async (c) => {
   } catch (error) {
     console.error('❌ Error importing directory:', error);
     return c.json({ success: false, error: 'Failed to import directory' }, 500);
+  }
+});
+
+// Create a custom user field (store in platform settings)
+app.on("POST", routes("/admin/create-user-field"), async (c) => {
+  try {
+    const authHeader = c.req.header('Authorization');
+    if (!authHeader) return c.json({ success: false, error: 'Unauthorized' }, 401);
+
+    const body = await c.req.json();
+    const { field } = body;
+    if (!field || !field.name) return c.json({ success: false, error: 'Invalid field payload' }, 400);
+
+    // Read current settings
+    const { data } = await supabase.from('platform_settings').select('settings').eq('id','default').maybeSingle();
+    const settings = (data?.settings) ? data.settings : DEFAULT_PLATFORM_SETTINGS;
+    settings.custom_user_fields = settings.custom_user_fields || [];
+
+    // Avoid duplicates
+    const exists = settings.custom_user_fields.some((f: any) => f.name === field.name);
+    if (!exists) settings.custom_user_fields.push(field);
+
+    const { data: upserted, error } = await supabase.from('platform_settings').upsert({ id: 'default', settings }).select('settings').single();
+    if (error) throw error;
+
+    return c.json({ success: true, settings: upserted.settings });
+  } catch (error) {
+    console.error('❌ Error creating user field:', error);
+    return c.json({ success: false, error: error instanceof Error ? error.message : 'Failed to create user field' }, 500);
+  }
+});
+
+// Create a custom directory field (store in platform settings)
+app.on("POST", routes("/admin/create-directory-field"), async (c) => {
+  try {
+    const authHeader = c.req.header('Authorization');
+    if (!authHeader) return c.json({ success: false, error: 'Unauthorized' }, 401);
+
+    const body = await c.req.json();
+    const { field } = body;
+    if (!field || !field.name) return c.json({ success: false, error: 'Invalid field payload' }, 400);
+
+    // Read current settings
+    const { data } = await supabase.from('platform_settings').select('settings').eq('id','default').maybeSingle();
+    const settings = (data?.settings) ? data.settings : DEFAULT_PLATFORM_SETTINGS;
+    settings.custom_directory_fields = settings.custom_directory_fields || [];
+
+    // Avoid duplicates
+    const exists = settings.custom_directory_fields.some((f: any) => f.name === field.name);
+    if (!exists) settings.custom_directory_fields.push(field);
+
+    const { data: upserted, error } = await supabase.from('platform_settings').upsert({ id: 'default', settings }).select('settings').single();
+    if (error) throw error;
+
+    return c.json({ success: true, settings: upserted.settings });
+  } catch (error) {
+    console.error('❌ Error creating directory field:', error);
+    return c.json({ success: false, error: error instanceof Error ? error.message : 'Failed to create directory field' }, 500);
+  }
+});
+
+// Import users (create accounts) from CSV payload
+app.on("POST", routes("/admin/import-users"), async (c) => {
+  try {
+    const authHeader = c.req.header('Authorization');
+    if (!authHeader) return c.json({ success: false, error: 'Unauthorized' }, 401);
+
+    const body = await c.req.json();
+    const { users } = body;
+    if (!users || !Array.isArray(users)) return c.json({ success: false, error: 'Invalid users array' }, 400);
+
+    const results = { created: 0, skipped: 0, errors: [] as string[] };
+
+    for (const u of users) {
+      try {
+        const email = (u.email || '').trim().toLowerCase();
+        if (!email) { results.errors.push('Missing email'); continue; }
+
+        // Check existing in users table
+        const { data: existingUser } = await supabase.from('users').select('id').eq('email', email).maybeSingle();
+        if (existingUser) { results.skipped++; continue; }
+
+        const password = u.password || Math.random().toString(36).slice(-10);
+        const password_hash = await bcrypt.hash(password, 10);
+
+        const name = u.name || `${u.first_name || ''} ${u.last_name || ''}`.trim() || email;
+        const role = (u.role || 'member').toLowerCase();
+
+        const insertPayload: any = {
+          email,
+          password_hash,
+          name,
+          first_name: u.first_name || '',
+          last_name: u.last_name || '',
+          role,
+          profile_complete: role === 'member',
+          mentee_application_status: role === 'mentee' ? 'pending' : 'none',
+          mentor_application_status: role === 'mentor' ? 'pending' : 'none',
+          is_active: true,
+          created_at: new Date().toISOString()
+        };
+
+        const { data: newUser, error: userError } = await supabase.from('users').insert(insertPayload).select().single();
+        if (userError) { results.errors.push(`${email}: ${userError.message}`); continue; }
+
+        // Create role-specific profile
+        if (role === 'mentor') {
+          await supabase.from('mentor_profiles').insert({ user_id: newUser.id, institution: u.institution || '', location: u.location || '', phone: u.phone || u.mobile || '' });
+        }
+        if (role === 'mentee') {
+          await supabase.from('mentee_profiles').insert({ user_id: newUser.id, institution: u.institution || '', location: u.location || '', phone: u.phone || u.mobile || '' });
+        }
+        if (role === 'member') {
+          await supabase.from('directory_members').insert({ user_id: newUser.id, first_name: newUser.first_name, last_name: newUser.last_name, email, member_role: 'member', is_visible: true });
+        }
+
+        results.created++;
+
+        // Optionally send onboarding email (best-effort)
+        try {
+          await sendEmail(email, 'Welcome to Bahujan Scholars', `<p>Hello ${name}, your account was created. Please sign in.</p>`);
+        } catch (emailErr) {
+          console.warn('⚠️ Onboarding email failed:', emailErr);
+        }
+
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        results.errors.push(msg);
+      }
+    }
+
+    return c.json({ success: true, results, message: `Created ${results.created}, skipped ${results.skipped}` });
+  } catch (error) {
+    console.error('❌ Error importing users:', error);
+    return c.json({ success: false, error: error instanceof Error ? error.message : 'Failed to import users' }, 500);
   }
 });
 

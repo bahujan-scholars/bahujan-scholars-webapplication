@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import { supabase } from '../../lib/supabase';
+import { adminAPI } from '@/app/utils/api';
 
 interface User {
   id: string;
@@ -24,6 +25,7 @@ interface AuthContextType {
   logout: () => Promise<void>;
   signup: (email: string, password: string, role: string, profileData?: Partial<User>) => Promise<void>;
   updateProfile: (data: Partial<User>) => void;
+  importUsers: (users: any[]) => Promise<any>;
   accessToken: string | null;
   isLoading: boolean;
 }
@@ -139,6 +141,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setUser(normalizeUser(profile));
           setAccessToken(session.access_token);
         }
+      } else if (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || process.env.NODE_ENV !== 'production')) {
+        // Development helper: allow simulating an authenticated session via localStorage
+        try {
+          const stored = localStorage.getItem('user');
+          const token = localStorage.getItem('auth_token');
+          if (stored) {
+            const parsed = JSON.parse(stored);
+            setUser(normalizeUser(parsed));
+            if (token) setAccessToken(token);
+          }
+        } catch (e) {
+          // ignore parse errors
+        }
       }
 
       setIsLoading(false);
@@ -187,6 +202,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setAccessToken(data.session.access_token);
     } catch (error) {
       console.error('❌ Login error:', error);
+      throw error;
+    }
+  };
+
+  const importUsers = async (users: any[]) => {
+    if (!user || user.role !== 'admin') {
+      throw new Error('Unauthorized: admin access required');
+    }
+
+    try {
+      const response = await adminAPI.importUsers(users);
+      return response;
+    } catch (error) {
+      console.error('❌ importUsers error:', error);
       throw error;
     }
   };
@@ -276,6 +305,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         logout,
         signup,
         updateProfile,
+        importUsers,
         accessToken,
         isLoading,
       }}
@@ -310,6 +340,7 @@ export function useAuth() {
         logout: () => {},
         signup: async () => {},
         updateProfile: () => {},
+        importUsers: async () => ({ success: false }),
         accessToken: null,
         isLoading: false
       };

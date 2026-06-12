@@ -1,6 +1,5 @@
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { 
-  Home,
   MessageSquare,
   Users,
   Calendar,
@@ -22,6 +21,7 @@ import {
   Lightbulb,
   UserPlus
 } from 'lucide-react';
+import { Home as HomeIcon } from 'lucide-react';
 import { useState } from 'react';
 import { useAuth } from '@/app/contexts/AuthContext';
 import logo from '@/assets/7d4bd76afeba1276bb229b6ed42e5a390819013e.png';
@@ -36,6 +36,8 @@ export function MemberLayout({ children }: { children: React.ReactNode }) {
   const location = useLocation();
 
   const handleLogout = () => {
+    const ok = window.confirm('Are you sure you want to logout?');
+    if (!ok) return;
     logout();
     navigate('/');
   };
@@ -71,6 +73,10 @@ export function MemberLayout({ children }: { children: React.ReactNode }) {
 
             {/* User Menu */}
             <div className="flex items-center gap-4">
+              {/* Home / Main Website */}
+              <Link to="/" title="Go to website" className="hidden sm:inline-flex items-center text-blue-600 hover:text-gray-900 hover:bg-blue-100 p-2 rounded">
+                <HomeIcon className="w-5 h-5" />
+              </Link>
               {/* Notifications */}
               <button className="relative p-2 text-blue-600 hover:text-gray-900 hover:bg-blue-100 rounded-lg">
                 <Bell className="w-5 h-5" />
@@ -113,7 +119,7 @@ export function MemberLayout({ children }: { children: React.ReactNode }) {
                   : 'hover:bg-blue-800/50 text-blue-50 hover:text-white'
               }`}
             >
-              <Home className="w-5 h-5 flex-shrink-0" />
+              <HomeIcon className="w-5 h-5 flex-shrink-0" />
               <span className="text-sm font-medium">Dashboard</span>
             </Link>
           </div>

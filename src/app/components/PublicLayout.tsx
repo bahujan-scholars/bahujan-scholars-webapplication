@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   Menu,
   X,
@@ -8,6 +8,8 @@ import {
   Monitor,
 } from "lucide-react";
 import { useState } from "react";
+import { useAuth } from '@/app/contexts/AuthContext';
+import { User as UserIcon, ChevronDown as ChevronDownIcon } from 'lucide-react';
 import logo from "@/assets/7d4bd76afeba1276bb229b6ed42e5a390819013e.png";
 import youtubeLogo from "@/assets/8e65746d901d3cada6dd6a1b7aaaa4294e669072.png";
 
@@ -24,6 +26,16 @@ export function PublicLayout({
   const [connectDropdownOpen, setConnectDropdownOpen] =
     useState(false);
   const [mobileViewMode, setMobileViewMode] = useState(false);
+  const { user, isAuthenticated, logout } = useAuth();
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const navigate = useNavigate();
+  const handleConfirmLogout = async (opts?: { close?: () => void }) => {
+    const ok = window.confirm('Are you sure you want to logout?');
+    if (!ok) return;
+    await logout();
+    if (opts?.close) opts.close();
+    navigate('/');
+  };
 
   // When mobile view is toggled, we need to reload in iframe
   const currentPath =
@@ -229,19 +241,43 @@ export function PublicLayout({
                   </Link>
                 </div>
 
-                <div className="hidden md:flex items-center gap-3">
-                  <Link
-                    to="/login"
-                    className="px-6 py-2.5 border border-emerald-700 text-emerald-800 hover:bg-emerald-50 font-semibold rounded-lg transition-all text-[15px]"
-                  >
-                    Sign In
-                  </Link>
-                  <Link
-                    to="/signup"
-                    className="px-6 py-2.5 bg-gradient-to-r from-emerald-700 to-emerald-800 hover:from-emerald-800 hover:to-emerald-900 text-white font-semibold rounded-lg shadow-md hover:shadow-lg transition-all text-[15px]"
-                  >
-                    Join Now
-                  </Link>
+                <div className="hidden md:flex items-center gap-3 relative">
+                  {!isAuthenticated ? (
+                    <>
+                      <Link
+                        to="/login"
+                        className="px-6 py-2.5 border border-emerald-700 text-emerald-800 hover:bg-emerald-50 font-semibold rounded-lg transition-all text-[15px]"
+                      >
+                        Sign In
+                      </Link>
+                      <Link
+                        to="/signup"
+                        className="px-6 py-2.5 bg-gradient-to-r from-emerald-700 to-emerald-800 hover:from-emerald-800 hover:to-emerald-900 text-white font-semibold rounded-lg shadow-md hover:shadow-lg transition-all text-[15px]"
+                      >
+                        Join Now
+                      </Link>
+                    </>
+                  ) : (
+                    <div className="relative">
+                      <button
+                        onClick={() => setProfileMenuOpen(!profileMenuOpen)}
+                        className="flex items-center gap-2 px-3 py-1 rounded hover:bg-gray-50"
+                        aria-haspopup="menu"
+                        aria-expanded={profileMenuOpen}
+                      >
+                        <div className="w-8 h-8 bg-emerald-700 rounded-full flex items-center justify-center text-white text-sm font-semibold">
+                          {user?.name?.charAt(0) || user?.email?.charAt(0) || 'U'}
+                        </div>
+                        <ChevronDownIcon className="w-4 h-4 text-gray-600" />
+                      </button>
+                      {profileMenuOpen && (
+                        <div className="absolute right-0 mt-2 w-44 bg-white border rounded shadow-lg py-1 z-50">
+                          <Link to={user?.role === 'mentor' ? '/mentor' : user?.role === 'mentee' ? '/mentee' : user?.role === 'admin' ? '/admin' : '/member'} onClick={() => setProfileMenuOpen(false)} className="block px-3 py-2 hover:bg-gray-50">Dashboard</Link>
+                          <button onClick={() => handleConfirmLogout({ close: () => setProfileMenuOpen(false) })} className="w-full text-left px-3 py-2 text-red-600 hover:bg-red-50">Logout</button>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 {/* Mobile Menu Button */}
@@ -311,20 +347,29 @@ export function PublicLayout({
                       YouTube
                     </Link>
                     <div className="pt-4 border-t border-gray-200">
-                      <Link
-                        to="/login"
-                        className="px-6 py-2.5 border border-emerald-700 text-emerald-800 font-semibold rounded-lg text-center block mb-2"
-                        onClick={() => setMobileMenuOpen(false)}
-                      >
-                        Sign In
-                      </Link>
-                      <Link
-                        to="/signup"
-                        className="px-6 py-2.5 bg-gradient-to-r from-emerald-700 to-emerald-800 hover:from-emerald-800 hover:to-emerald-900 text-white font-semibold rounded-lg text-center shadow-md block"
-                        onClick={() => setMobileMenuOpen(false)}
-                      >
-                        Join Now
-                      </Link>
+                      {!isAuthenticated ? (
+                        <>
+                          <Link
+                            to="/login"
+                            className="px-6 py-2.5 border border-emerald-700 text-emerald-800 font-semibold rounded-lg text-center block mb-2"
+                            onClick={() => setMobileMenuOpen(false)}
+                          >
+                            Sign In
+                          </Link>
+                          <Link
+                            to="/signup"
+                            className="px-6 py-2.5 bg-gradient-to-r from-emerald-700 to-emerald-800 hover:from-emerald-800 hover:to-emerald-900 text-white font-semibold rounded-lg text-center shadow-md block"
+                            onClick={() => setMobileMenuOpen(false)}
+                          >
+                            Join Now
+                          </Link>
+                        </>
+                      ) : (
+                        <>
+                          <Link to={user?.role === 'mentor' ? '/mentor' : user?.role === 'mentee' ? '/mentee' : user?.role === 'admin' ? '/admin' : '/member'} onClick={() => setMobileMenuOpen(false)} className="px-6 py-2.5 text-gray-700 text-center block mb-2">Dashboard</Link>
+                          <button onClick={() => handleConfirmLogout({ close: () => setMobileMenuOpen(false) })} className="px-6 py-2.5 text-left text-red-600 block">Logout</button>
+                        </>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -636,19 +681,43 @@ export function PublicLayout({
                   </Link>
                 </div>
 
-                <div className="hidden md:flex items-center gap-3">
-                  <Link
-                    to="/login"
-                    className="px-6 py-2.5 border border-emerald-700 text-emerald-800 hover:bg-emerald-50 font-semibold rounded-lg transition-all text-[15px]"
-                  >
-                    Sign In
-                  </Link>
-                  <Link
-                    to="/signup"
-                    className="px-6 py-2.5 bg-gradient-to-r from-emerald-700 to-emerald-800 hover:from-emerald-800 hover:to-emerald-900 text-white font-semibold rounded-lg shadow-md hover:shadow-lg transition-all text-[15px]"
-                  >
-                    Join Now
-                  </Link>
+                <div className="hidden md:flex items-center gap-3 relative">
+                  {!isAuthenticated ? (
+                    <>
+                      <Link
+                        to="/login"
+                        className="px-6 py-2.5 border border-emerald-700 text-emerald-800 hover:bg-emerald-50 font-semibold rounded-lg transition-all text-[15px]"
+                      >
+                        Sign In
+                      </Link>
+                      <Link
+                        to="/signup"
+                        className="px-6 py-2.5 bg-gradient-to-r from-emerald-700 to-emerald-800 hover:from-emerald-800 hover:to-emerald-900 text-white font-semibold rounded-lg shadow-md hover:shadow-lg transition-all text-[15px]"
+                      >
+                        Join Now
+                      </Link>
+                    </>
+                  ) : (
+                    <div className="relative">
+                      <button
+                        onClick={() => setProfileMenuOpen(!profileMenuOpen)}
+                        className="flex items-center gap-2 px-3 py-1 rounded hover:bg-gray-50"
+                        aria-haspopup="menu"
+                        aria-expanded={profileMenuOpen}
+                      >
+                        <div className="w-8 h-8 bg-emerald-700 rounded-full flex items-center justify-center text-white text-sm font-semibold">
+                          {user?.name?.charAt(0) || user?.email?.charAt(0) || 'U'}
+                        </div>
+                        <ChevronDownIcon className="w-4 h-4 text-gray-600" />
+                      </button>
+                      {profileMenuOpen && (
+                        <div className="absolute right-0 mt-2 w-44 bg-white border rounded shadow-lg py-1 z-50">
+                          <Link to={user?.role === 'mentor' ? '/mentor' : user?.role === 'mentee' ? '/mentee' : user?.role === 'admin' ? '/admin' : '/member'} onClick={() => setProfileMenuOpen(false)} className="block px-3 py-2 hover:bg-gray-50">Dashboard</Link>
+                          <button onClick={() => handleConfirmLogout({ close: () => setProfileMenuOpen(false) })} className="w-full text-left px-3 py-2 text-red-600 hover:bg-red-50">Logout</button>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 {/* Mobile Menu Button */}
@@ -718,20 +787,29 @@ export function PublicLayout({
                       YouTube
                     </Link>
                     <div className="pt-4 border-t border-gray-200">
-                      <Link
-                        to="/login"
-                        className="px-6 py-2.5 border border-emerald-700 text-emerald-800 font-semibold rounded-lg text-center block mb-2"
-                        onClick={() => setMobileMenuOpen(false)}
-                      >
-                        Sign In
-                      </Link>
-                      <Link
-                        to="/signup"
-                        className="px-6 py-2.5 bg-gradient-to-r from-emerald-700 to-emerald-800 hover:from-emerald-800 hover:to-emerald-900 text-white font-semibold rounded-lg text-center shadow-md block"
-                        onClick={() => setMobileMenuOpen(false)}
-                      >
-                        Join Now
-                      </Link>
+                      {!isAuthenticated ? (
+                        <>
+                          <Link
+                            to="/login"
+                            className="px-6 py-2.5 border border-emerald-700 text-emerald-800 font-semibold rounded-lg text-center block mb-2"
+                            onClick={() => setMobileMenuOpen(false)}
+                          >
+                            Sign In
+                          </Link>
+                          <Link
+                            to="/signup"
+                            className="px-6 py-2.5 bg-gradient-to-r from-emerald-700 to-emerald-800 hover:from-emerald-800 hover:to-emerald-900 text-white font-semibold rounded-lg text-center shadow-md block"
+                            onClick={() => setMobileMenuOpen(false)}
+                          >
+                            Join Now
+                          </Link>
+                        </>
+                      ) : (
+                        <>
+                          <Link to={user?.role === 'mentor' ? '/mentor' : user?.role === 'mentee' ? '/mentee' : user?.role === 'admin' ? '/admin' : '/member'} onClick={() => setMobileMenuOpen(false)} className="px-6 py-2.5 text-gray-700 text-center block mb-2">Dashboard</Link>
+                          <button onClick={() => handleConfirmLogout({ close: () => setMobileMenuOpen(false) })} className="px-6 py-2.5 text-left text-red-600 block">Logout</button>
+                        </>
+                      )}
                     </div>
                   </div>
                 </div>

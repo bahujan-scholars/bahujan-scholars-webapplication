@@ -50,6 +50,12 @@ export default function AdminDirectoryManagementPage() {
     skipped: number;
     errors: string[];
   } | null>(null);
+  const [showMappingModal, setShowMappingModal] = useState(false);
+  const [csvHeaders, setCsvHeaders] = useState<string[]>([]);
+  const [rawCsvRows, setRawCsvRows] = useState<any[]>([]);
+  const [columnMapping, setColumnMapping] = useState<{[key:string]: string}>({});
+  const [defaultValues, setDefaultValues] = useState<{[key:string]: string}>({});
+  const [createdFields, setCreatedFields] = useState<{[header:string]: string}>({});
   const [seeding, setSeeding] = useState(false);
 
   // Redirect if not admin
@@ -116,29 +122,65 @@ export default function AdminDirectoryManagementPage() {
         skipEmptyLines: true,
         complete: async (results) => {
           try {
-            // Transform CSV data to expected format
-            const membersToImport = results.data.map((row: any) => ({
-              firstName: row['First Name'] || row['firstName'] || row['first_name'] || '',
-              lastName: row['Last Name'] || row['lastName'] || row['last_name'] || '',
-              email: row['Email'] || row['email'] || '',
-              areaOfWork: row['Area of Work'] || row['areaOfWork'] || row['area_of_work'] || '',
-              currentRole: row['Current Role'] || row['currentRole'] || row['current_role'] || '',
-              organization: row['Organization'] || row['organization'] || '',
-              comment: row['Comment'] || row['comment'] || '',
-              role: (row['Role'] || row['role'] || 'member').toLowerCase()
-            })).filter((member: any) => 
-              // Filter out rows with missing required fields
-              member.firstName && member.lastName && member.email
-            );
+            // Prepare headers and raw rows for possible interactive mapping
+            const headers = results.meta.fields || (results.data.length ? Object.keys(results.data[0]) : []);
+            setCsvHeaders(headers || []);
+            setRawCsvRows(results.data || []);
 
-            if (membersToImport.length === 0) {
-              toast.error('No valid members found in CSV file');
+            // Transform CSV data to expected format
+            const membersToImport = results.data.map((row: any) => {
+              // Try multiple header variants for name parts
+              let firstName = row['First Name'] || row['firstName'] || row['first_name'] || '';
+              let lastName = row['Last Name'] || row['lastName'] || row['last_name'] || '';
+
+              // If file provides full `name`, split into first/last
+              const fullName = row['Name'] || row['name'] || row['full_name'] || '';
+              if ((!firstName || !lastName) && fullName) {
+                const parts = String(fullName).trim().split(/\s+/);
+                if (parts.length === 1) {
+                  firstName = parts[0];
+                } else if (parts.length > 1) {
+                  firstName = parts.slice(0, -1).join(' ');
+                  lastName = parts.slice(-1).join(' ');
+                }
+              }
+
+              return {
+                firstName: firstName || '',
+                lastName: lastName || '',
+                email: row['Email'] || row['email'] || row['e-mail'] || row['E-mail'] || '',
+                areaOfWork: row['Area of Work'] || row['areaOfWork'] || row['area_of_work'] || '',
+                currentRole: row['Current Role'] || row['currentRole'] || row['current_role'] || '',
+                organization: row['Organization'] || row['organization'] || '',
+                comment: row['Comment'] || row['comment'] || '',
+                role: (row['Role'] || row['role'] || 'member').toLowerCase()
+              };
+            }).filter((member: any) => member.firstName && member.email);
+
+            // If lastName is missing for some rows, fill with placeholder to satisfy DB constraints
+            const withPlaceholders = membersToImport.map((m: any) => ({ ...m, lastName: m.lastName || '(none)' }));
+
+            // If some rows were missing required fields, open mapping modal
+            const rowsMissing = results.data.filter((r: any) => {
+              const fn = r['First Name'] || r['firstName'] || r['first_name'] || '';
+              const ln = r['Last Name'] || r['lastName'] || r['last_name'] || '';
+              const email = r['Email'] || r['email'] || r['e-mail'] || r['E-mail'] || '';
+              const name = r['Name'] || r['name'] || r['full_name'] || '';
+              // consider missing if neither firstName nor name and no email
+              return !( (fn || name) && email );
+            });
+
+            if (rowsMissing.length > 0) {
+              // Show interactive modal to let admin map columns or provide defaults
+              setColumnMapping({ firstName: 'First Name', lastName: 'Last Name', email: 'Email' });
+              setDefaultValues({ lastName: '(none)' });
+              setShowMappingModal(true);
               setUploading(false);
               return;
             }
 
             // Import to backend
-            const response = await adminAPI.importDirectory(membersToImport);
+            const response = await adminAPI.importDirectory(withPlaceholders.length ? withPlaceholders : membersToImport);
             
             if (response.success) {
               setUploadResults(response.results);
@@ -185,6 +227,70 @@ export default function AdminDirectoryManagementPage() {
       console.error('Upload error:', error);
       toast.error('Failed to upload file');
       setUploading(false);
+    }
+  };
+
+  const applyMappingAndImport = async () => {
+    // Build members from rawCsvRows using columnMapping and defaultValues
+    setUploading(true);
+    try {
+      const sanitize = (s: string) => String(s || '').toLowerCase().replace(/[^a-z0-9_]/g, '_').replace(/__+/g, '_').replace(/^_|_$/g, '');
+      const built = rawCsvRows.map((row: any) => {
+        const firstName = row[columnMapping.firstName] || row['First Name'] || row['name'] || row['Name'] || '';
+        const lastName = row[columnMapping.lastName] || row['Last Name'] || '';
+        const email = row[columnMapping.email] || row['Email'] || row['email'] || '';
+
+        const member: any = {
+          firstName: firstName || defaultValues.lastName ? firstName : '',
+          lastName: lastName || defaultValues.lastName || '(none)',
+          email: email || '' ,
+          areaOfWork: row['Area of Work'] || row['areaOfWork'] || '',
+          currentRole: row['Current Role'] || row['currentRole'] || '',
+          organization: row['Organization'] || row['organization'] || '',
+          comment: row['Comment'] || row['comment'] || '',
+          role: (row['Role'] || row['role'] || 'member').toLowerCase()
+        };
+
+        // Include any extra CSV columns as directory fields. If admin created a directory field,
+        // use that name; otherwise sanitize the header and include it.
+        csvHeaders.forEach((h) => {
+          if (!h) return;
+          // skip mapped columns we've already included
+          const mapped = [columnMapping.firstName, columnMapping.lastName, columnMapping.email];
+          if (mapped.includes(h)) return;
+          const value = row[h];
+          if (value === undefined || value === null || value === '') return;
+          const targetKey = createdFields[h] || sanitize(h);
+          member[targetKey] = value;
+        });
+
+        return member;
+      }).filter((m: any) => m.firstName && m.email).map((m: any) => ({ ...m, lastName: m.lastName || '(none)' }));
+
+      if (built.length === 0) {
+        toast.error('No valid members after mapping. Please adjust mappings or provide defaults.');
+        setUploading(false);
+        setShowMappingModal(false);
+        return;
+      }
+
+      const response = await adminAPI.importDirectory(built);
+      if (response.success) {
+        setUploadResults(response.results);
+        const refreshResponse = await directoryAPI.getMembers({ includeHidden: true, allowMockFallback: false });
+        if (refreshResponse.success) setMembers(refreshResponse.members);
+        if (response.results.imported > 0) toast.success(`Successfully imported ${response.results.imported} members!`);
+        else if (response.results.skipped > 0) toast.warning(`All ${response.results.skipped} members were duplicates and skipped.`);
+      } else {
+        toast.error('Failed to import directory');
+      }
+
+    } catch (err) {
+      console.error('Mapping import error:', err);
+      toast.error('Failed to import after mapping');
+    } finally {
+      setUploading(false);
+      setShowMappingModal(false);
     }
   };
 
@@ -260,6 +366,12 @@ export default function AdminDirectoryManagementPage() {
     active: members.filter(m => m?.is_visible).length,
     pending: members.filter(m => !m?.is_visible).length,
   };
+
+  const unmappedHeaders = csvHeaders.filter(h => {
+    if (!h) return false;
+    const mapped = [columnMapping.firstName, columnMapping.lastName, columnMapping.email];
+    return !mapped.includes(h);
+  });
 
   return (
     <AdminLayout>
@@ -546,6 +658,106 @@ export default function AdminDirectoryManagementPage() {
                   </div>
                 </div>
               )}
+            </div>
+          </div>
+        )}
+        {showMappingModal && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+            <div className="bg-white rounded-xl max-w-3xl w-full p-6 overflow-auto">
+              <h3 className="text-lg font-bold mb-3">CSV Mapping & Missing Data</h3>
+              <p className="text-sm text-gray-600 mb-4">Some rows are missing required fields. Map CSV columns to the required fields or provide default values below.</p>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                <div>
+                  <label className="block text-xs text-gray-600 mb-1">First Name</label>
+                  <select className="w-full border rounded px-2 py-1" value={columnMapping.firstName || ''} onChange={(e) => setColumnMapping({...columnMapping, firstName: e.target.value})}>
+                    <option value="">-- select column --</option>
+                    {csvHeaders.map(h => <option key={h} value={h}>{h}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs text-gray-600 mb-1">Last Name</label>
+                  <select className="w-full border rounded px-2 py-1" value={columnMapping.lastName || ''} onChange={(e) => setColumnMapping({...columnMapping, lastName: e.target.value})}>
+                    <option value="">-- select column --</option>
+                    {csvHeaders.map(h => <option key={h} value={h}>{h}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs text-gray-600 mb-1">Email</label>
+                  <select className="w-full border rounded px-2 py-1" value={columnMapping.email || ''} onChange={(e) => setColumnMapping({...columnMapping, email: e.target.value})}>
+                    <option value="">-- select column --</option>
+                    {csvHeaders.map(h => <option key={h} value={h}>{h}</option>)}
+                  </select>
+                </div>
+              </div>
+
+              <div className="mb-4">
+                <label className="block text-xs text-gray-600 mb-1">Default Last Name (optional)</label>
+                <input className="w-full border rounded px-2 py-1" value={defaultValues.lastName || ''} onChange={(e) => setDefaultValues({...defaultValues, lastName: e.target.value})} placeholder="(none)" />
+              </div>
+
+              <div className="mb-4">
+                <div className="text-sm font-medium mb-2">Sample Rows (first 5)</div>
+                <div className="overflow-auto border rounded">
+                  <table className="min-w-full text-xs">
+                    <thead className="bg-gray-50 text-left">
+                      <tr>{csvHeaders.map(h => <th key={h} className="px-2 py-1 border">{h}</th>)}</tr>
+                    </thead>
+                    <tbody>
+                      {rawCsvRows.slice(0,5).map((r, idx) => (
+                        <tr key={idx} className="odd:bg-white even:bg-gray-50">
+                          {csvHeaders.map(c => <td key={c} className="px-2 py-1 border">{r[c]}</td>)}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {unmappedHeaders.length > 0 && (
+                <div className="mb-4 border-t pt-4">
+                  <div className="text-sm font-medium mb-2">Unmapped CSV Columns</div>
+                  <p className="text-xs text-gray-500 mb-3">You can create new directory fields for these columns so their data is saved.</p>
+                  <div className="space-y-3">
+                    {unmappedHeaders.map((h) => (
+                      <div key={h} className="flex items-center gap-3">
+                        <div className="flex-1 text-sm text-gray-700">{h}</div>
+                        <input defaultValue={h.replace(/[^a-z0-9]/ig, '_').toLowerCase()} placeholder="field_name" id={`field_${h}`} className="px-2 py-1 border rounded w-48" />
+                        <button
+                          onClick={async (e) => {
+                            const input = document.getElementById(`field_${h}`) as HTMLInputElement | null;
+                            const name = input?.value?.trim();
+                            if (!name) {
+                              toast.error('Provide a field name');
+                              return;
+                            }
+                            try {
+                              const res = await adminAPI.createDirectoryField({ name, label: h });
+                              if (res.success) {
+                                setCreatedFields(prev => ({ ...prev, [h]: name }));
+                                toast.success(`Created field ${name}`);
+                              } else {
+                                toast.error(res.error || 'Failed to create field');
+                              }
+                            } catch (err) {
+                              console.error('Create field error', err);
+                              toast.error('Failed to create field');
+                            }
+                          }}
+                          className="px-3 py-1 bg-emerald-600 text-white rounded text-sm"
+                        >
+                          Create Field
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="flex gap-3 justify-end">
+                <button onClick={() => { setShowMappingModal(false); }} className="px-4 py-2 border rounded">Cancel</button>
+                <button onClick={applyMappingAndImport} className="px-4 py-2 bg-emerald-600 text-white rounded">Apply Mapping & Import</button>
+              </div>
             </div>
           </div>
         )}

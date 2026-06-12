@@ -1,6 +1,6 @@
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { 
-  LayoutDashboard, Users, Upload, Settings, LogOut, Menu, X, Shield
+  LayoutDashboard, Users, Upload, Settings, LogOut, Menu, X, Shield, Home
 } from 'lucide-react';
 import { useState } from 'react';
 import { useAuth } from '@/app/contexts/AuthContext';
@@ -13,6 +13,8 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
   const location = useLocation();
 
   const handleLogout = () => {
+    const ok = window.confirm('Are you sure you want to logout?');
+    if (!ok) return;
     logout();
     navigate('/');
   };
@@ -45,6 +47,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
           >
             <X className="w-5 h-5" />
           </button>
+
         </div>
 
         {/* Navigation - Scrollable Content */}
@@ -139,13 +142,25 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top bar - Mobile Menu Toggle */}
-        <header className="bg-white border-b border-gray-200 px-6 py-4 md:hidden">
-          <button 
-            onClick={() => setSidebarOpen(true)} 
-            className="hover:bg-gray-100 p-2 rounded-lg transition-colors"
-          >
-            <Menu className="w-6 h-6" />
-          </button>
+        <header className="bg-white border-b border-gray-200 px-6 py-4 md:hidden flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <button 
+              onClick={() => setSidebarOpen(true)} 
+              className="hover:bg-gray-100 p-2 rounded-lg transition-colors"
+            >
+              <Menu className="w-6 h-6" />
+            </button>
+            <Link to="/" title="Go to website" className="inline-flex items-center text-blue-600 hover:text-gray-900 p-2 rounded">
+              <Home className="w-5 h-5" />
+            </Link>
+          </div>
+        </header>
+
+        {/* Desktop header with Home link */}
+        <header className="hidden md:flex items-center justify-end bg-white border-b border-gray-200 px-6 py-3">
+          <Link to="/" title="Go to website" className="inline-flex items-center text-blue-600 hover:text-gray-900 p-2 rounded">
+            <Home className="w-5 h-5" />
+          </Link>
         </header>
 
         {/* Page Content */}
