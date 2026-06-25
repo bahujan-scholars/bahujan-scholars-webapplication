@@ -159,14 +159,9 @@ export default function AboutPage() {
                     Privacy Policy
                   </Link>.
                 </p>
-                <Link 
-                  to="/login"
-                  className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-700 hover:from-blue-700 hover:to-indigo-800 text-white font-semibold rounded-lg transition-all shadow-lg hover:shadow-xl"
-                >
-                  <Users className="w-5 h-5" />
-                  Join Here
-                  <ArrowRight className="w-5 h-5" />
-                </Link>
+                <span className="inline-flex items-center gap-2 px-6 py-3 bg-gray-300 text-gray-500 font-semibold rounded-lg cursor-not-allowed select-none">
+                  🚀 Coming Soon
+                </span>
               </div>
             </div>
           </div>

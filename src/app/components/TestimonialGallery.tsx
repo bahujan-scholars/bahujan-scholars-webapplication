@@ -90,7 +90,7 @@ export default function TestimonialGallery({ mode = "full" }: TestimonialGallery
                             <span className="ml-3 text-gray-600">Loading testimonial videos...</span>
                         </div>
                     ) : testimonialVideos.length > 0 ? (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div className="flex flex-wrap justify-center gap-6">
                             {testimonialVideos.map((video) => {
                                 const fileNameWithoutExt = video.name.replace(/\.[^/.]+$/, "");
                                 const cleanedName = fileNameWithoutExt
@@ -133,7 +133,7 @@ export default function TestimonialGallery({ mode = "full" }: TestimonialGallery
                                 }
 
                                 return (
-                                    <div key={video.id} className="rounded-2xl shadow-sm border p-5 transition-all hover:shadow-md bg-white border-gray-100">
+                                    <div key={video.id} className="rounded-2xl shadow-sm border p-5 transition-all hover:shadow-md bg-white border-gray-100 w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] max-w-sm">
                                         <div className="relative rounded-xl overflow-hidden bg-gray-900 mb-3 cursor-pointer group" style={{ aspectRatio: "16/9" }} onClick={() => setPlayingVideo(video.id)}>
                                             {playingVideo === video.id ? (
                                                 <iframe src={video.embedUrl} className="w-full h-full" allow="autoplay" allowFullScreen></iframe>
@@ -347,7 +347,7 @@ export default function TestimonialGallery({ mode = "full" }: TestimonialGallery
                             <div className="text-center mb-6"><h3 className="font-bold text-gray-900 mb-2 text-[22px]">Testimonials for Webinars</h3></div>
 
                             {/* Always visible - first 3 */}
-                            <div className="grid md:grid-cols-2 gap-6 mb-6">
+                            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
                                 <div className="bg-white rounded-2xl shadow-sm border border-emerald-100 p-5 sm:p-6 hover:shadow-md transition-all">
                                     <div className="flex items-start gap-4 mb-4"><div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-lg flex-shrink-0 border-2 border-emerald-200">SS</div><Quote className="w-8 h-8 text-emerald-600 opacity-60 ml-auto" /></div>
                                     <p className={`text-gray-700 leading-relaxed ${!expandedTestimonials.has("webinar-1") ? "line-clamp-3" : ""}`}>"Lock up your libraries if you like; but there is no gate, no lock, no bolt that you can set upon the freedom of my mind" (Virginia Woolf, A Room of One's Own).</p>
@@ -371,7 +371,20 @@ export default function TestimonialGallery({ mode = "full" }: TestimonialGallery
                                     )}
                                     <div className="mt-4 pt-4 border-t border-gray-100 font-semibold text-gray-900">Dr. Mahesh Admankar (Faculty, Woxsen University)</div>
                                 </div>
-                              
+
+                                {/* Move webinar-3 into the always-visible three */}
+                                <div className="bg-white rounded-2xl shadow-sm border border-emerald-100 p-5 sm:p-6 hover:shadow-md transition-all">
+                                    <div className="flex items-start gap-4 mb-4"><div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-rose-100 text-rose-800 flex items-center justify-center font-bold text-lg flex-shrink-0 border-2 border-rose-200">NB</div><Quote className="w-8 h-8 text-rose-600 opacity-60 ml-auto" /></div>
+                                    <p className={`text-gray-700 leading-relaxed ${!expandedTestimonials.has("webinar-3") ? "line-clamp-3" : ""}`}>I have personally witnessed this collective grow from scratch into what it is today. Its founder, Bharat Rathod, along with the entire team,</p>
+                                    <button onClick={() => toggleTestimonial("webinar-3")} className="inline-flex items-center gap-1 text-emerald-700 hover:text-emerald-800 font-semibold text-[13px] transition-colors mt-2">{expandedTestimonials.has("webinar-3") ? <><ChevronUp className="w-3.5 h-3.5" />Read Less</> : <><ChevronDown className="w-3.5 h-3.5" />Read More</>}</button>
+                                    {expandedTestimonials.has("webinar-3") && (
+                                        <div className="mt-4 pt-4 border-t border-gray-100">
+                                            <p className="text-gray-700 text-[14px] leading-relaxed">is doing work that truly embodies Babasaheb Ambedkar's principle of "pay back to society." What makes this initiative especially meaningful is its focus on students from Bahujan and marginalized communities, particularly those from the Hindi belt, who often lack access to quality academic guidance in an accessible language. From the very beginning of the application process to the final stages, the webinars provide step-by-step mentorship, making the journey less intimidating and far more inclusive. Receiving guidance from experts who themselves have travelled from villages to international academic spaces is deeply inspiring. Most importantly, this high-quality mentorship is being offered free of cost and in a language that students can truly connect with.</p>
+                                        </div>
+                                    )}
+                                    <div className="mt-4 pt-4 border-t border-gray-100 font-semibold text-gray-900">Dr. Neeraj Bunkar (Faculty, Woxsen University)</div>
+                                </div>
+
                             </div>
 
                             {/* Remaining 6 - shown on click */}
@@ -388,17 +401,7 @@ export default function TestimonialGallery({ mode = "full" }: TestimonialGallery
                                         )}
                                         <div className="mt-4 pt-4 border-t border-gray-100 font-semibold text-gray-900">Vinod Arya, Faculty, Department of Sociology, Central University of Punjab</div>
                                     </div>
-  <div className="bg-white rounded-2xl shadow-sm border border-emerald-100 p-5 sm:p-6 hover:shadow-md transition-all">
-                                    <div className="flex items-start gap-4 mb-4"><div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-rose-100 text-rose-800 flex items-center justify-center font-bold text-lg flex-shrink-0 border-2 border-rose-200">NB</div><Quote className="w-8 h-8 text-rose-600 opacity-60 ml-auto" /></div>
-                                    <p className={`text-gray-700 leading-relaxed ${!expandedTestimonials.has("webinar-3") ? "line-clamp-3" : ""}`}>I have personally witnessed this collective grow from scratch into what it is today. Its founder, Bharat Rathod, along with the entire team,</p>
-                                    <button onClick={() => toggleTestimonial("webinar-3")} className="inline-flex items-center gap-1 text-emerald-700 hover:text-emerald-800 font-semibold text-[13px] transition-colors mt-2">{expandedTestimonials.has("webinar-3") ? <><ChevronUp className="w-3.5 h-3.5" />Read Less</> : <><ChevronDown className="w-3.5 h-3.5" />Read More</>}</button>
-                                    {expandedTestimonials.has("webinar-3") && (
-                                        <div className="mt-4 pt-4 border-t border-gray-100">
-                                            <p className="text-gray-700 text-[14px] leading-relaxed">is doing work that truly embodies Babasaheb Ambedkar's principle of "pay back to society." What makes this initiative especially meaningful is its focus on students from Bahujan and marginalized communities, particularly those from the Hindi belt, who often lack access to quality academic guidance in an accessible language. From the very beginning of the application process to the final stages, the webinars provide step-by-step mentorship, making the journey less intimidating and far more inclusive. Receiving guidance from experts who themselves have travelled from villages to international academic spaces is deeply inspiring. Most importantly, this high-quality mentorship is being offered free of cost and in a language that students can truly connect with.</p>
-                                        </div>
-                                    )}
-                                    <div className="mt-4 pt-4 border-t border-gray-100 font-semibold text-gray-900">Dr. Neeraj Bunkar (Faculty, Woxsen University)</div>
-                                </div>
+                                
                                     <div className="bg-white rounded-2xl shadow-sm border border-emerald-100 p-5 sm:p-6 hover:shadow-md transition-all">
                                         <div className="flex items-start gap-4 mb-4"><div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-lg flex-shrink-0 border-2 border-emerald-200">CK</div><Quote className="w-8 h-8 text-emerald-600 opacity-60 ml-auto" /></div>
                                         <p className={`text-gray-700 leading-relaxed ${!expandedTestimonials.has("webinar-5") ? "line-clamp-3" : ""}`}>At Bahujan Scholars, I had an incredible experience with my assigned mentor. They assisted me in framing research questions pertinent to my field of inquiry.</p>
