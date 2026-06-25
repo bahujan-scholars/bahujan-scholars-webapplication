@@ -5,7 +5,7 @@ import {
     Play,
     Quote,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { projectId, publicAnonKey } from "/utils/supabase/info";
 import akanshaPhoto from "@/assets/d0f1df8b999339271cc149276c625b3a3b5382f0.png";
 import pradyumnaPhoto from "@/assets/4fc537a135fb2f9e9dcbecf50447aa07119af3aa.png";
@@ -27,14 +27,45 @@ interface TestimonialGalleryProps {
 }
 
 export default function TestimonialGallery({ mode = "full" }: TestimonialGalleryProps) {
+    const sectionRef = useRef<HTMLElement>(null);
     const [expandedTestimonials, setExpandedTestimonials] = useState<Set<string>>(new Set());
     const [testimonialVideos, setTestimonialVideos] = useState<TestimonialVideo[]>([]);
     const [loadingVideos, setLoadingVideos] = useState(false);
     const [showAllTestimonials, setShowAllTestimonials] = useState(false);
     const [showAllWebinars, setShowAllWebinars] = useState(false);
     const [playingVideo, setPlayingVideo] = useState<string | null>(null);
+    const [shouldFetch, setShouldFetch] = useState(false);
 
+    // 🚀 PERFORMANCE: Only fetch when section becomes visible (Intersection Observer)
     useEffect(() => {
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                if (entry.isIntersecting) {
+                    setShouldFetch(true);
+                    // Stop observing after we've triggered the fetch
+                    if (sectionRef.current) {
+                        observer.unobserve(sectionRef.current);
+                    }
+                }
+            },
+            { threshold: 0.1 } // Trigger when 10% of section is visible
+        );
+
+        if (sectionRef.current) {
+            observer.observe(sectionRef.current);
+        }
+
+        return () => {
+            if (sectionRef.current) {
+                observer.unobserve(sectionRef.current);
+            }
+        };
+    }, []);
+
+    // ✅ Only fetch when shouldFetch is true (section is visible)
+    useEffect(() => {
+        if (!shouldFetch) return;
+
         const fetchVideos = async () => {
             setLoadingVideos(true);
             try {
@@ -64,7 +95,7 @@ export default function TestimonialGallery({ mode = "full" }: TestimonialGallery
         };
 
         fetchVideos();
-    }, []);
+    }, [shouldFetch]);
 
     const toggleTestimonial = (id: string) => {
         const newExpanded = new Set(expandedTestimonials);
@@ -77,7 +108,7 @@ export default function TestimonialGallery({ mode = "full" }: TestimonialGallery
     };
 
     return (
-        <section id="testimonials" className="py-10 lg:py-12 from-slate-50 to-white">
+        <section ref={sectionRef} id="testimonials" className="py-10 lg:py-12 from-slate-50 to-white">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="text-center mb-8">
                     

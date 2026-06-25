@@ -5,127 +5,137 @@ import { Toaster } from '@/app/components/ui/sonner';
 import { EmailTest } from '@/app/components/EmailTest';
 import { ScrollToHash } from '@/app/components/ScrollToHash';
 import { AuthStatusBanner } from '@/app/components/AuthStatusBanner';
+import { lazy, Suspense } from 'react';
 
-// Public Pages
-import HomePage from '@/app/pages/public/HomePage';
-import TestimonialsPage from '@/app/pages/public/TestimonialsPage';
-import AboutPage from '@/app/pages/public/AboutPage';
-import BackgroundPage from '@/app/pages/public/BackgroundPage';
-import PublicEventsPage from '@/app/pages/public/EventsPage';
-import YouTubePage from '@/app/pages/public/YouTubePage';
-import YouTubeDebugPage from '@/app/pages/public/YouTubeDebugPage';
-import CoursesPreviewPage from '@/app/pages/public/CoursesPreviewPage';
-import GetInvolvedPage from '@/app/pages/public/GetInvolvedPage';
-import ContactPage from '@/app/pages/public/ContactPage';
-import FAQPage from '@/app/pages/public/FAQPage';
-import LoginPage from '@/app/pages/public/LoginPage';
-import SignUpPage from '@/app/pages/public/SignUpPage';
-import OnboardingPage from '@/app/pages/public/OnboardingPage';
-import MentorRegistrationPage from '@/app/pages/public/MentorRegistrationPage';
-import BecomeAMentorPage from '@/app/pages/public/BecomeAMentorPage';
-import CommunityMemberSignUpPage from '@/app/pages/public/CommunityMemberSignUpPage';
-import MenteeInterestFormPage from '@/app/pages/public/MenteeInterestFormPage';
-import InterestSubmittedPage from '@/app/pages/public/InterestSubmittedPage';
-import PrivacyPolicyPage from '@/app/pages/public/PrivacyPolicyPage';
-import ForgotPasswordPage from '@/app/pages/public/ForgotPasswordPage';
-import ResetPasswordPage from '@/app/pages/public/ResetPasswordPage';
-import CreateNeelaveniPage from '@/app/pages/public/CreateNeelaveniPage';
-import DebugAuthPage from '@/app/pages/public/DebugAuthPage';
-import ApplicationPendingPage from '@/app/pages/public/ApplicationPendingPage';
-import ConfirmEmailSentPage from '@/app/pages/public/ConfirmEmailSentPage';
-import AuthConfirmPage from '@/app/pages/public/AuthConfirmPage';
+// ── Lazy-loaded pages (code-split into separate chunks) ──────────────────────
+const HomePage                   = lazy(() => import('@/app/pages/public/HomePage'));
+const TestimonialsPage           = lazy(() => import('@/app/pages/public/TestimonialsPage'));
+const AboutPage                  = lazy(() => import('@/app/pages/public/AboutPage'));
+const BackgroundPage             = lazy(() => import('@/app/pages/public/BackgroundPage'));
+const PublicEventsPage           = lazy(() => import('@/app/pages/public/EventsPage'));
+const YouTubePage                = lazy(() => import('@/app/pages/public/YouTubePage'));
+const YouTubeDebugPage           = lazy(() => import('@/app/pages/public/YouTubeDebugPage'));
+const CoursesPreviewPage         = lazy(() => import('@/app/pages/public/CoursesPreviewPage'));
+const GetInvolvedPage            = lazy(() => import('@/app/pages/public/GetInvolvedPage'));
+const ContactPage                = lazy(() => import('@/app/pages/public/ContactPage'));
+const FAQPage                    = lazy(() => import('@/app/pages/public/FAQPage'));
+const LoginPage                  = lazy(() => import('@/app/pages/public/LoginPage'));
+const SignUpPage                 = lazy(() => import('@/app/pages/public/SignUpPage'));
+const OnboardingPage             = lazy(() => import('@/app/pages/public/OnboardingPage'));
+const MentorRegistrationPage     = lazy(() => import('@/app/pages/public/MentorRegistrationPage'));
+const BecomeAMentorPage          = lazy(() => import('@/app/pages/public/BecomeAMentorPage'));
+const CommunityMemberSignUpPage  = lazy(() => import('@/app/pages/public/CommunityMemberSignUpPage'));
+const MenteeInterestFormPage     = lazy(() => import('@/app/pages/public/MenteeInterestFormPage'));
+const InterestSubmittedPage      = lazy(() => import('@/app/pages/public/InterestSubmittedPage'));
+const PrivacyPolicyPage          = lazy(() => import('@/app/pages/public/PrivacyPolicyPage'));
+const ForgotPasswordPage         = lazy(() => import('@/app/pages/public/ForgotPasswordPage'));
+const ResetPasswordPage          = lazy(() => import('@/app/pages/public/ResetPasswordPage'));
+const CreateNeelaveniPage        = lazy(() => import('@/app/pages/public/CreateNeelaveniPage'));
+const DebugAuthPage              = lazy(() => import('@/app/pages/public/DebugAuthPage'));
+const ApplicationPendingPage     = lazy(() => import('@/app/pages/public/ApplicationPendingPage'));
+const ConfirmEmailSentPage       = lazy(() => import('@/app/pages/public/ConfirmEmailSentPage'));
+const AuthConfirmPage            = lazy(() => import('@/app/pages/public/AuthConfirmPage'));
 
-// Dashboard Pages
-import MenteeDashboardPage from '@/app/pages/dashboard/MenteeDashboardPage';
-import MentorDashboardPage from '@/app/pages/dashboard/MentorDashboardPage';
-import MemberHomePage from '@/app/pages/dashboard/MemberHomePage';
-import MenteeApplicationStatusPage from '@/app/pages/dashboard/MenteeApplicationStatusPage';
-import ProfilePage from '@/app/pages/dashboard/ProfilePage';
+// Dashboard
+const MenteeDashboardPage         = lazy(() => import('@/app/pages/dashboard/MenteeDashboardPage'));
+const MentorDashboardPage         = lazy(() => import('@/app/pages/dashboard/MentorDashboardPage'));
+const MemberHomePage              = lazy(() => import('@/app/pages/dashboard/MemberHomePage'));
+const MenteeApplicationStatusPage = lazy(() => import('@/app/pages/dashboard/MenteeApplicationStatusPage'));
+const ProfilePage                 = lazy(() => import('@/app/pages/dashboard/ProfilePage'));
 
-// Mentee Pages
-import MyMentorPage from '@/app/pages/mentee/MyMentorPage';
-import UpcomingSessionsPage from '@/app/pages/mentee/UpcomingSessionsPage';
-import PastSessionsPage from '@/app/pages/mentee/PastSessionsPage';
-import UpcomingWebinarsPage from '@/app/pages/mentee/UpcomingWebinarsPage';
-import RecordingsPage from '@/app/pages/mentee/RecordingsPage';
-import MenteeProgressTrackerPage from '@/app/pages/mentee/ProgressTrackerPage';
-import MenteeResourcesPage from '@/app/pages/mentee/ResourcesPage';
-import MenteeOpportunitiesPage from '@/app/pages/mentee/OpportunitiesPage';
-import MenteeScholarDirectoryPage from '@/app/pages/mentee/ScholarDirectoryPage';
-import MenteeMentorMessagesPage from '@/app/pages/mentee/MentorMessagesPage';
-import MenteeAnnouncementsPage from '@/app/pages/mentee/AnnouncementsPage';
+// Mentee
+const MyMentorPage                = lazy(() => import('@/app/pages/mentee/MyMentorPage'));
+const UpcomingSessionsPage        = lazy(() => import('@/app/pages/mentee/UpcomingSessionsPage'));
+const PastSessionsPage            = lazy(() => import('@/app/pages/mentee/PastSessionsPage'));
+const UpcomingWebinarsPage        = lazy(() => import('@/app/pages/mentee/UpcomingWebinarsPage'));
+const RecordingsPage              = lazy(() => import('@/app/pages/mentee/RecordingsPage'));
+const MenteeProgressTrackerPage   = lazy(() => import('@/app/pages/mentee/ProgressTrackerPage'));
+const MenteeResourcesPage         = lazy(() => import('@/app/pages/mentee/ResourcesPage'));
+const MenteeOpportunitiesPage     = lazy(() => import('@/app/pages/mentee/OpportunitiesPage'));
+const MenteeScholarDirectoryPage  = lazy(() => import('@/app/pages/mentee/ScholarDirectoryPage'));
+const MenteeMentorMessagesPage    = lazy(() => import('@/app/pages/mentee/MentorMessagesPage'));
+const MenteeAnnouncementsPage     = lazy(() => import('@/app/pages/mentee/AnnouncementsPage'));
 
-// Mentorship Pages
-import MentorshipApplicationPage from '@/app/pages/mentorship/MentorshipApplicationPage';
-import MentorMatchingPage from '@/app/pages/mentorship/MentorMatchingPage';
-import MentorshipDashboardPage from '@/app/pages/mentorship/MentorshipDashboardPage';
-import ProgressTrackerPage from '@/app/pages/mentorship/ProgressTrackerPage';
-import GroupSessionsPage from '@/app/pages/mentorship/GroupSessionsPage';
-import GroupRecordingsPage from '@/app/pages/mentorship/GroupRecordingsPage';
+// Mentorship
+const MentorshipApplicationPage  = lazy(() => import('@/app/pages/mentorship/MentorshipApplicationPage'));
+const MentorMatchingPage         = lazy(() => import('@/app/pages/mentorship/MentorMatchingPage'));
+const MentorshipDashboardPage    = lazy(() => import('@/app/pages/mentorship/MentorshipDashboardPage'));
+const ProgressTrackerPage        = lazy(() => import('@/app/pages/mentorship/ProgressTrackerPage'));
+const GroupSessionsPage          = lazy(() => import('@/app/pages/mentorship/GroupSessionsPage'));
+const GroupRecordingsPage        = lazy(() => import('@/app/pages/mentorship/GroupRecordingsPage'));
 
-// Meeting Pages
-import ZoomMeetingPage from '@/app/pages/meeting/ZoomMeetingPage';
+// Meeting
+const ZoomMeetingPage = lazy(() => import('@/app/pages/meeting/ZoomMeetingPage'));
 
-// Admin Pages
-import AdminDashboardPage from '@/app/pages/admin/AdminDashboardPage';
-import NewAdminDashboard from '@/app/pages/admin/NewAdminDashboard';
-import CreateUserPage from '@/app/pages/admin/CreateUserPage';
-import UserManagementPage from '@/app/pages/admin/UserManagementPage';
-import AdminSettingsPage from '@/app/pages/admin/AdminSettingsPage';
-import MentorshipMonitoringPage from '@/app/pages/admin/MentorshipMonitoringPage';
-import ContentManagementPage from '@/app/pages/admin/ContentManagementPage';
-import PendingMentorsPage from '@/app/pages/admin/PendingMentorsPage';
-import PendingMenteesPage from '@/app/pages/admin/PendingMenteesPage';
-import MatchingSystemPage from '@/app/pages/admin/MatchingSystemPage';
-import ActiveMentorshipsPage from '@/app/pages/admin/ActiveMentorshipsPage';
-import CommunityMembersPage from '@/app/pages/admin/CommunityMembersPage';
-import ProgressTrackingPage from '@/app/pages/admin/ProgressTrackingPage';
-import MentorsManagementPage from '@/app/pages/admin/MentorsManagementPage';
-import MenteesManagementPage from '@/app/pages/admin/MenteesManagementPage';
-import GroupMentoringAdminPage from '@/app/pages/admin/GroupMentoringAdminPage';
-import CreateGroupMentoringPage from '@/app/pages/admin/CreateGroupMentoringPage';
-import GroupMentoringViewPage from '@/app/pages/admin/GroupMentoringViewPage';
-import OneToOneMentoringPage from '@/app/pages/admin/OneToOneMentoringPage';
-import MentorshipDetailsPage from '@/app/pages/admin/MentorshipDetailsPage';
-import RepositoryManagementPage from '@/app/pages/admin/RepositoryManagementPage';
-import EventsResourcesPage from '@/app/pages/admin/EventsResourcesPage';
-import CoursesManagementPage from '@/app/pages/admin/CoursesManagementPage';
-import CourseProposalsPage from '@/app/pages/admin/CourseProposalsPage';
-import CommunityOpportunitiesPage from '@/app/pages/admin/CommunityOpportunitiesPage';
-import AdminScholarDirectoryPage from '@/app/pages/admin/ScholarDirectoryPage';
-import ScholarProfilePage from '@/app/pages/admin/ScholarProfilePage';
-import AdminMessagesPage from '@/app/pages/admin/MessagesPage';
-import ReportsAnalyticsPage from '@/app/pages/admin/ReportsAnalyticsPage';
-import SettingsPage from '@/app/pages/admin/SettingsPage';
-import BusinessSettingsPage from '@/app/pages/admin/BusinessSettingsPage';
+// Admin
+const AdminDashboardPage         = lazy(() => import('@/app/pages/admin/AdminDashboardPage'));
+const NewAdminDashboard          = lazy(() => import('@/app/pages/admin/NewAdminDashboard'));
+const CreateUserPage             = lazy(() => import('@/app/pages/admin/CreateUserPage'));
+const UserManagementPage         = lazy(() => import('@/app/pages/admin/UserManagementPage'));
+const AdminSettingsPage          = lazy(() => import('@/app/pages/admin/AdminSettingsPage'));
+const MentorshipMonitoringPage   = lazy(() => import('@/app/pages/admin/MentorshipMonitoringPage'));
+const ContentManagementPage      = lazy(() => import('@/app/pages/admin/ContentManagementPage'));
+const PendingMentorsPage         = lazy(() => import('@/app/pages/admin/PendingMentorsPage'));
+const PendingMenteesPage         = lazy(() => import('@/app/pages/admin/PendingMenteesPage'));
+const MatchingSystemPage         = lazy(() => import('@/app/pages/admin/MatchingSystemPage'));
+const ActiveMentorshipsPage      = lazy(() => import('@/app/pages/admin/ActiveMentorshipsPage'));
+const CommunityMembersPage       = lazy(() => import('@/app/pages/admin/CommunityMembersPage'));
+const ProgressTrackingPage       = lazy(() => import('@/app/pages/admin/ProgressTrackingPage'));
+const MentorsManagementPage      = lazy(() => import('@/app/pages/admin/MentorsManagementPage'));
+const MenteesManagementPage      = lazy(() => import('@/app/pages/admin/MenteesManagementPage'));
+const GroupMentoringAdminPage    = lazy(() => import('@/app/pages/admin/GroupMentoringAdminPage'));
+const CreateGroupMentoringPage   = lazy(() => import('@/app/pages/admin/CreateGroupMentoringPage'));
+const GroupMentoringViewPage     = lazy(() => import('@/app/pages/admin/GroupMentoringViewPage'));
+const OneToOneMentoringPage      = lazy(() => import('@/app/pages/admin/OneToOneMentoringPage'));
+const MentorshipDetailsPage      = lazy(() => import('@/app/pages/admin/MentorshipDetailsPage'));
+const RepositoryManagementPage   = lazy(() => import('@/app/pages/admin/RepositoryManagementPage'));
+const EventsResourcesPage        = lazy(() => import('@/app/pages/admin/EventsResourcesPage'));
+const CoursesManagementPage      = lazy(() => import('@/app/pages/admin/CoursesManagementPage'));
+const CourseProposalsPage        = lazy(() => import('@/app/pages/admin/CourseProposalsPage'));
+const CommunityOpportunitiesPage = lazy(() => import('@/app/pages/admin/CommunityOpportunitiesPage'));
+const AdminScholarDirectoryPage  = lazy(() => import('@/app/pages/admin/ScholarDirectoryPage'));
+const ScholarProfilePage         = lazy(() => import('@/app/pages/admin/ScholarProfilePage'));
+const AdminMessagesPage          = lazy(() => import('@/app/pages/admin/MessagesPage'));
+const ReportsAnalyticsPage       = lazy(() => import('@/app/pages/admin/ReportsAnalyticsPage'));
+const SettingsPage               = lazy(() => import('@/app/pages/admin/SettingsPage'));
+const BusinessSettingsPage       = lazy(() => import('@/app/pages/admin/BusinessSettingsPage'));
 
-// Member Pages
-import MemberEventsPage from '@/app/pages/member/EventsPage';
-import MemberGroupMentoringUpcomingPage from '@/app/pages/member/GroupMentoringUpcomingPage';
-import MemberSessionRecordingsPage from '@/app/pages/member/SessionRecordingsPage';
-import MemberResourcesPage from '@/app/pages/member/MemberResourcesPage';
-import MemberOpportunitiesPage from '@/app/pages/member/OpportunitiesPage';
-import MemberScholarDirectoryPage from '@/app/pages/member/ScholarDirectoryPage';
-import ApplyForMentorshipPage from '@/app/pages/member/ApplyForMentorshipPage';
-import MemberProfilePage from '@/app/pages/member/MemberProfilePage';
-import VideoViewerPage from '@/app/pages/member/VideoViewerPage';
+// Member
+const MemberEventsPage                    = lazy(() => import('@/app/pages/member/EventsPage'));
+const MemberGroupMentoringUpcomingPage    = lazy(() => import('@/app/pages/member/GroupMentoringUpcomingPage'));
+const MemberSessionRecordingsPage         = lazy(() => import('@/app/pages/member/SessionRecordingsPage'));
+const MemberResourcesPage                 = lazy(() => import('@/app/pages/member/MemberResourcesPage'));
+const MemberOpportunitiesPage             = lazy(() => import('@/app/pages/member/OpportunitiesPage'));
+const MemberScholarDirectoryPage          = lazy(() => import('@/app/pages/member/ScholarDirectoryPage'));
+const ApplyForMentorshipPage              = lazy(() => import('@/app/pages/member/ApplyForMentorshipPage'));
+const MemberProfilePage                   = lazy(() => import('@/app/pages/member/MemberProfilePage'));
+const VideoViewerPage                     = lazy(() => import('@/app/pages/member/VideoViewerPage'));
 
-// Mentor Pages
-import MentorHomePage from '@/app/pages/mentor/MentorHomePage';
-import MentorDirectoryPage from '@/app/pages/mentor/DirectoryPage';
-import MentorOpportunitiesPage from '@/app/pages/mentor/OpportunitiesPage';
-import MentorConsultationPage from '@/app/pages/mentor/ConsultationPage';
-import MentorEventResourcesPage from '@/app/pages/mentor/EventResourcesPage';
-import MentorRepositoryPage from '@/app/pages/mentor/RepositoryPage';
-import MentorCoursesPage from '@/app/pages/mentor/CoursesPage';
-import MentorProfilePage from '@/app/pages/mentor/ProfilePage';
-import ProposeCoursePage from '@/app/pages/mentor/ProposeCoursePage';
+// Mentor
+const MentorHomePage         = lazy(() => import('@/app/pages/mentor/MentorHomePage'));
+const MentorDirectoryPage    = lazy(() => import('@/app/pages/mentor/DirectoryPage'));
+const MentorOpportunitiesPage = lazy(() => import('@/app/pages/mentor/OpportunitiesPage'));
+const MentorConsultationPage = lazy(() => import('@/app/pages/mentor/ConsultationPage'));
+const MentorEventResourcesPage = lazy(() => import('@/app/pages/mentor/EventResourcesPage'));
+const MentorRepositoryPage   = lazy(() => import('@/app/pages/mentor/RepositoryPage'));
+const MentorCoursesPage      = lazy(() => import('@/app/pages/mentor/CoursesPage'));
+const MentorProfilePage      = lazy(() => import('@/app/pages/mentor/ProfilePage'));
+const ProposeCoursePage      = lazy(() => import('@/app/pages/mentor/ProposeCoursePage'));
 
-// Directory Pages
-import DirectoryWelcomePage from '@/app/pages/directory/DirectoryWelcomePage';
-import MembersDirectoryPage from '@/app/pages/directory/MembersDirectoryPage';
-import MemberProfileDetailPage from '@/app/pages/directory/MemberProfilePage';
-import AdminDirectoryManagementPage from '@/app/pages/admin/DirectoryManagementPage';
+// Directory
+const DirectoryWelcomePage       = lazy(() => import('@/app/pages/directory/DirectoryWelcomePage'));
+const MembersDirectoryPage       = lazy(() => import('@/app/pages/directory/MembersDirectoryPage'));
+const MemberProfileDetailPage    = lazy(() => import('@/app/pages/directory/MemberProfilePage'));
+const AdminDirectoryManagementPage = lazy(() => import('@/app/pages/admin/DirectoryManagementPage'));
+
+// Shared fallback shown while lazy chunks load
+function PageLoader() {
+  return (
+    <div className="min-h-screen flex items-center justify-center">
+      <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-emerald-600" />
+    </div>
+  );
+}
 
 export default function App() {
   return (
@@ -134,7 +144,8 @@ export default function App() {
         <ScrollToHash />
         <Toaster />
         <AuthStatusBanner />
-        <Routes>
+        <Suspense fallback={<PageLoader />}>
+          <Routes>
           {/* Public Routes */}
           <Route path="/" element={<HomePage />} />
           <Route path="/testimonials" element={<TestimonialsPage />} />
@@ -276,7 +287,8 @@ export default function App() {
           
           {/* Catch-all route */}
           <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+          </Routes>
+        </Suspense>
       </AuthProvider>
     </BrowserRouter>
   );

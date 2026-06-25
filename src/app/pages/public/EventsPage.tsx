@@ -2,7 +2,7 @@ import { PublicLayout } from '@/app/components/PublicLayout';
 import { Calendar, Users, Clock, Video, Play, MapPin, Bell, Filter, User, ChevronDown, ChevronUp } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/app/contexts/AuthContext';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { ImageWithFallback } from '@/app/components/figma/ImageWithFallback';
 import { allPastEvents as pastEvents, upcomingEvents, availableYears, eventsByYear, type MonthlyEvent } from '@/app/data/pastEvents';
 import { projectId, publicAnonKey } from '/utils/supabase/info';
@@ -429,12 +429,12 @@ export default function EventsPage() {
                 <p className="text-gray-700 mb-6">
                   Community members and scholars can propose events, workshops, or panel discussions. Share your expertise with the community!
                 </p>
-                <button
-                  onClick={() => navigate('/contact')}
-                  className="px-8 py-3 bg-gradient-to-r from-blue-900 to-blue-800 hover:from-blue-800 hover:to-blue-700 text-white font-semibold rounded-xl shadow-md transition-all"
+                <Link
+                  to="/contact"
+                  className="px-8 py-3 bg-gradient-to-r from-blue-900 to-blue-800 hover:from-blue-800 hover:to-blue-700 text-white font-semibold rounded-xl shadow-md transition-all inline-block"
                 >
                   Propose an Event
-                </button>
+                </Link>
               </div>
             </div>
           </section>
@@ -668,12 +668,12 @@ export default function EventsPage() {
                 <p className="text-gray-700 mb-6">
                   Community members and scholars can propose events, workshops, or panel discussions. Share your expertise with the community!
                 </p>
-                <button
-                  onClick={() => navigate('/contact')}
-                  className="px-8 py-3 bg-gradient-to-r from-blue-900 to-blue-800 hover:from-blue-800 hover:to-blue-700 text-white font-semibold rounded-xl shadow-md transition-all"
+                <Link
+                  to="/contact"
+                  className="px-8 py-3 bg-gradient-to-r from-blue-900 to-blue-800 hover:from-blue-800 hover:to-blue-700 text-white font-semibold rounded-xl shadow-md transition-all inline-block"
                 >
                   Propose an Event
-                </button>
+                </Link>
               </div>
             </div>
           </section>

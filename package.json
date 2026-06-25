@@ -4,7 +4,8 @@
   "version": "0.0.1",
   "type": "module",
   "scripts": {
-    "build": "node fix-imports.cjs && node ./node_modules/vite/bin/vite.js build",
+    "build": "node fix-imports.cjs && node ./node_modules/vite/bin/vite.js build && node scripts/convert-to-webp.mjs",
+    "build:nowebp": "node fix-imports.cjs && node ./node_modules/vite/bin/vite.js build",
     "dev": "vite"
   },
   "dependencies": {
@@ -72,8 +73,11 @@
   "devDependencies": {
     "@tailwindcss/vite": "4.1.12",
     "@vitejs/plugin-react": "4.7.0",
+    "rollup-plugin-visualizer": "^6.0.11",
+    "sharp": "^0.35.2",
     "tailwindcss": "4.1.12",
-    "vite": "6.3.5"
+    "vite": "6.3.5",
+    "vite-plugin-image-optimizer": "^2.0.3"
   },
   "peerDependencies": {
     "react": "18.3.1",

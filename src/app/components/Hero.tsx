@@ -28,11 +28,26 @@ export function Hero() {
           {/* Right Image */}
           <div className="relative">
             <div className="rounded-2xl overflow-hidden shadow-2xl">
-              <ImageWithFallback
-                src="https://images.unsplash.com/photo-1603418242909-2eaeeea04c40?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxvbmxpbmUlMjBtZW50b3JpbmclMjBjb2xsYWJvcmF0aW9ufGVufDF8fHx8MTc2ODU2NTUxOHww&ixlib=rb-4.1.0&q=80&w=1080"
-                alt="Mentors and students collaborating online"
-                className="w-full h-auto"
-              />
+              {/* LCP-optimised hero image: WebP/AVIF, eager, high-priority */}
+              <picture>
+                <source
+                  type="image/avif"
+                  srcSet="https://images.unsplash.com/photo-1603418242909-2eaeeea04c40?crop=entropy&cs=tinysrgb&fit=max&fm=avif&q=60&w=1080"
+                />
+                <source
+                  type="image/webp"
+                  srcSet="https://images.unsplash.com/photo-1603418242909-2eaeeea04c40?crop=entropy&cs=tinysrgb&fit=max&fm=webp&q=60&w=1080"
+                />
+                <ImageWithFallback
+                  src="https://images.unsplash.com/photo-1603418242909-2eaeeea04c40?crop=entropy&cs=tinysrgb&fit=max&fm=webp&q=60&w=1080"
+                  alt="Bahujan Scholars – mentors and students collaborating online"
+                  className="w-full h-auto"
+                  width={1080}
+                  height={720}
+                  loading="eager"
+                  fetchPriority="high"
+                />
+              </picture>
             </div>
             {/* Decorative elements */}
             <div className="absolute -top-4 -left-4 w-24 h-24 bg-amber-400 rounded-full opacity-20 blur-2xl"></div>

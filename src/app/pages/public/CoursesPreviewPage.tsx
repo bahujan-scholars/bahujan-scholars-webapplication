@@ -2,7 +2,7 @@ import { PublicLayout } from '@/app/components/PublicLayout';
 import { BookOpen, Clock, Layers, CheckCircle } from 'lucide-react';
 import { useState } from 'react';
 import { useAuth } from '@/app/contexts/AuthContext';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import {
   AlertDialog,
   AlertDialogContent,
@@ -154,18 +154,18 @@ export default function CoursesPreviewPage() {
             Browsing courses is open to everyone.
           </p>
           <div className="flex flex-col sm:flex-row gap-3">
-            <button
-              onClick={() => navigate('/signup')}
-              className="px-6 py-3 bg-blue-900 text-white rounded-lg hover:bg-blue-800 transition-colors"
+            <Link
+              to="/signup"
+              className="px-6 py-3 bg-blue-900 text-white rounded-lg hover:bg-blue-800 transition-colors inline-block text-center"
             >
               Create Free Account
-            </button>
-            <button
-              onClick={() => navigate('/login')}
-              className="px-6 py-3 border border-blue-900 text-blue-900 rounded-lg hover:bg-blue-50 transition-colors"
+            </Link>
+            <Link
+              to="/login"
+              className="px-6 py-3 border border-blue-900 text-blue-900 rounded-lg hover:bg-blue-50 transition-colors inline-block text-center"
             >
               Log In
-            </button>
+            </Link>
           </div>
         </div>
 

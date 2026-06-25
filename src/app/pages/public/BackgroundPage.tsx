@@ -1,7 +1,7 @@
 import { PublicLayout } from "@/app/components/PublicLayout";
 import { ChevronDown, ChevronUp, Users, GraduationCap, Globe, Award, Linkedin, Mail } from "lucide-react";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import bharatPhoto from "@/assets/f646d88909e7e8970da72532ea654a15398886dc.png";
 import poojaPhoto from "@/assets/9d54f596a945c213fea4e3e2e58767df23422d9b.png";
 import neelaveniPhoto from "@/assets/a7a678e2585261cc40a84a97d5dafc02304f218a.png";
@@ -240,24 +240,24 @@ export default function BackgroundPage() {
             Join a global community dedicated to empowering marginalized scholars through mentorship and support
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <button
-              onClick={() => navigate('/signup?role=mentee')}
+            <Link
+              to="/signup?role=mentee"
               className="inline-flex items-center justify-center px-7 py-3 bg-gradient-to-r from-emerald-700 to-emerald-800 hover:from-emerald-800 hover:to-emerald-900 text-white font-semibold rounded-xl shadow-lg transition-all hover:shadow-xl text-[14px]"
             >
               Apply as Mentee
-            </button>
-            <button
-              onClick={() => navigate('/signup?role=mentor')}
+            </Link>
+            <Link
+              to="/signup?role=mentor"
               className="inline-flex items-center justify-center px-7 py-3 bg-gradient-to-r from-red-800 to-red-900 hover:from-red-900 hover:to-red-950 text-white font-semibold rounded-xl shadow-lg transition-all hover:shadow-xl text-[14px]"
             >
               Become a Mentor
-            </button>
-            <button
-              onClick={() => navigate('/contact')}
+            </Link>
+            <Link
+              to="/contact"
               className="inline-flex items-center justify-center px-7 py-3 bg-white/10 hover:bg-white/20 text-white font-semibold rounded-xl border-2 border-white/30 backdrop-blur-sm transition-all text-[14px]"
             >
               Contact Us
-            </button>
+            </Link>
           </div>
         </div>
       </section>
