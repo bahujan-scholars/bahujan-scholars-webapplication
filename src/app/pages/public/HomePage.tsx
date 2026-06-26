@@ -366,7 +366,7 @@ export default function HomePage() {
                 state={{ expandProgram: "group" }}
                 className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-red-800 to-red-900 text-white rounded-lg hover:from-red-900 hover:to-red-950 font-semibold shadow-lg hover:shadow-xl transition-all duration-300 text-sm"
               >
-                Learn More
+                Learn More About Group Mentoring Program
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
@@ -420,7 +420,7 @@ export default function HomePage() {
                 state={{ expandProgram: "oneToOne" }}
                 className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-emerald-700 to-emerald-800 text-white rounded-lg hover:from-emerald-800 hover:to-emerald-900 font-semibold shadow-lg hover:shadow-xl transition-all duration-300 text-sm"
               >
-                Learn More
+                Learn More About One-to-One Mentoring
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
