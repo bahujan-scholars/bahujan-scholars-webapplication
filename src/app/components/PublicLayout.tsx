@@ -10,7 +10,7 @@ import {
 import { useState } from "react";
 import { useAuth } from '@/app/contexts/AuthContext';
 import { User as UserIcon, ChevronDown as ChevronDownIcon } from 'lucide-react';
-import logo from "@/assets/7d4bd76afeba1276bb229b6ed42e5a390819013e.png";
+import logo from "@/assets/logo-optimized.webp";
 import youtubeLogo from "@/assets/8e65746d901d3cada6dd6a1b7aaaa4294e669072.png";
 
 export function PublicLayout({

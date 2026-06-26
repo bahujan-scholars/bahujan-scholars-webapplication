@@ -7,12 +7,12 @@ import {
 } from "lucide-react";
 import { useEffect, useState, useRef } from "react";
 import { projectId, publicAnonKey } from "/utils/supabase/info";
-import akanshaPhoto from "@/assets/d0f1df8b999339271cc149276c625b3a3b5382f0.png";
-import pradyumnaPhoto from "@/assets/4fc537a135fb2f9e9dcbecf50447aa07119af3aa.png";
-import shubhamPhoto from "@/assets/deebc7d15e716daf9a5e241c4733546d18fc3c5c.png";
-import umeshPhoto from "@/assets/e61cad354a0e531ba3b78cdf8eb30df99b3b7929.png";
-import tasnimPhoto from "@/assets/0d2acf17ffb7b24dc4b664813d282b965378575a.png";
-import surajPhoto from "@/assets/b0e6daa7dda4d0b97a5cf2d91cf90e7cd49327e6.png";
+import akanshaPhoto from "@/assets/avatar-akansha.webp";
+import pradyumnaPhoto from "@/assets/avatar-pradyumna.webp";
+import shubhamPhoto from "@/assets/avatar-shubham.webp";
+import umeshPhoto from "@/assets/avatar-umesh.webp";
+import tasnimPhoto from "@/assets/avatar-tasnim.webp";
+import surajPhoto from "@/assets/avatar-suraj.webp";
 
 interface TestimonialVideo {
     id: string;

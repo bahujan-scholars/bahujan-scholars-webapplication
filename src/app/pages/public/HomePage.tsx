@@ -22,8 +22,7 @@ import { ImageWithFallback } from "@/app/components/figma/ImageWithFallback";
 import { PublicLayout } from "@/app/components/PublicLayout";
 import TestimonialGallery from "@/app/components/TestimonialGallery";
 import { useEffect, useState } from "react";
-import collaborationImg from "@/assets/c51121fbbb034e85eff9c23b3f0ca64cd17d5d07.png";
-import heroImage from "@/assets/afa9854488f4c5b7cd0b56736c0e772747a12e3d.png";
+import heroImage from "@/assets/hero-optimized.webp";
 
 export default function HomePage() {
   const [showMore, setShowMore] = useState(false);

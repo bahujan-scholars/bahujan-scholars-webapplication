@@ -24,7 +24,7 @@ import {
 import { Home as HomeIcon } from 'lucide-react';
 import { useState } from 'react';
 import { useAuth } from '@/app/contexts/AuthContext';
-import logo from '@/assets/7d4bd76afeba1276bb229b6ed42e5a390819013e.png';
+import logo from '@/assets/logo-optimized.webp';
 
 export function MemberLayout({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
