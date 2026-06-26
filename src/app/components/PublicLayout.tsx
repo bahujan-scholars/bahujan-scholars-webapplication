@@ -78,11 +78,14 @@ export function PublicLayout({
                   to="/"
                   className="flex items-center gap-2"
                 >
-                  <img
-                    src={logo}
-                    alt="Bahujan Scholars Logo"
-                    className="w-24 h-24 object-contain"
-                  />
+                  <picture>
+                    <source type="image/webp" srcSet={logo.replace(/\.png$/, '.webp')} />
+                    <img
+                      src={logo}
+                      alt="Bahujan Scholars Logo"
+                      className="w-24 h-24 object-contain"
+                    />
+                  </picture>
                   <div className="flex flex-col">
                     <span className="text-xl font-semibold text-gray-900">
                       Bahujan Scholars
@@ -518,11 +521,14 @@ export function PublicLayout({
                   to="/"
                   className="flex items-center gap-2"
                 >
-                  <img
-                    src={logo}
-                    alt="Bahujan Scholars Logo"
-                    className="w-17 h-17 object-contain"
-                  />
+                  <picture>
+                    <source type="image/webp" srcSet={logo.replace(/\.png$/, '.webp')} />
+                    <img
+                      src={logo}
+                      alt="Bahujan Scholars Logo"
+                      className="w-17 h-17 object-contain"
+                    />
+                  </picture>
                   <div className="flex flex-col">
                     <span className="font-semibold text-gray-900 text-[21px]">
                       Bahujan Scholars

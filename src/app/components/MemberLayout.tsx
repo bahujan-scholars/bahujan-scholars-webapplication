@@ -62,7 +62,10 @@ export function MemberLayout({ children }: { children: React.ReactNode }) {
               </button>
               <Link to="/member" className="flex items-center gap-2">
                 <div className="w-12 h-12 bg-gradient-to-br from-blue-900 to-blue-700 rounded-lg flex items-center justify-center">
-                  <img src={logo} alt="Bahujan Scholars Logo" className="w-8 h-8 object-contain" />
+                  <picture>
+                    <source type="image/webp" srcSet={logo.replace(/\.png$/, '.webp')} />
+                    <img src={logo} alt="Bahujan Scholars Logo" className="w-8 h-8 object-contain" />
+                  </picture>
                 </div>
                 <div className="hidden sm:block">
                   <h1 className="text-xl font-bold text-gray-900">Bahujan Scholars</h1>

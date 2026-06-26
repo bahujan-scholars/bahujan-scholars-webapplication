@@ -139,11 +139,23 @@ export default function HomePage() {
             {/* Right: Image */}
             <div className="relative animate-slide-in-right">
               <div className="absolute inset-0 bg-gradient-to-br from-emerald-700/20 to-red-800/20 rounded-2xl blur-3xl"></div>
-              <img
-                src={heroImage}
-                alt="South Asian academics collaboration and learning"
-                className="relative w-full h-[360px] object-cover rounded-2xl shadow-2xl"
-              />
+              <picture>
+                {/* WebP format for modern browsers - save ~79% */}
+                <source 
+                  type="image/webp" 
+                  srcSet={heroImage.replace(/\.png$/, '.webp')} 
+                  sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 45vw"
+                />
+                {/* PNG fallback for older browsers */}
+                <img
+                  src={heroImage}
+                  alt="South Asian academics collaboration and learning"
+                  className="relative w-full h-[360px] object-cover rounded-2xl shadow-2xl"
+                  loading="eager"
+                  fetchPriority="high"
+                  sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 45vw"
+                />
+              </picture>
             </div>
           </div>
         </div>

@@ -109,7 +109,10 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-blue-800 flex-shrink-0">
           <Link to="/" className="flex items-center gap-2 group">
-            <img src={logo} alt="Bahujan Scholars Logo" className="w-10 h-10 object-contain group-hover:opacity-80 transition-opacity" />
+            <picture>
+              <source type="image/webp" srcSet={logo.replace(/\.png$/, '.webp')} />
+              <img src={logo} alt="Bahujan Scholars Logo" className="w-10 h-10 object-contain group-hover:opacity-80 transition-opacity" />
+            </picture>
             <span className="font-semibold group-hover:text-blue-200 transition-colors">Bahujan Scholars</span>
           </Link>
           <button 
