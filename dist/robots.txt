@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /dashboard/
+Disallow: /private/
+
+Sitemap: https://bahujanscholars.com/sitemap.xml
+
+# Crawl delay to be respectful to server
+Crawl-delay: 1
