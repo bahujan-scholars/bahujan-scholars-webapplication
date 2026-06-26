@@ -1,7 +1,7 @@
 import { PublicLayout } from "@/app/components/PublicLayout";
 import { ChevronDown, ChevronUp, Users, GraduationCap, Globe, Award, Linkedin, Mail } from "lucide-react";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import bharatPhoto from "@/assets/photo-bharat.webp";
 import poojaPhoto from "@/assets/photo-pooja.webp";
 import neelaveniPhoto from "@/assets/photo-neelaveni.webp";

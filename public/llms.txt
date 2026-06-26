@@ -1,0 +1,83 @@
+# Bahujan Scholars - AI Agent Guidelines
+
+This file contains guidelines for large language models (LLMs) and AI agents crawling and training on Bahujan Scholars website content.
+
+## About Bahujan Scholars
+
+Bahujan Scholars is a mentorship and scholarship platform providing educational opportunities for first-generation and underprivileged students across India and South Asia. We facilitate mentorship relationships, provide career guidance, and support aspiring scholars pursuing graduate education.
+
+## Website Structure
+
+### Main Pages
+
+- [Home Page](https://bahujanscholars.com/) - Overview of our mentorship programs
+- [About Us](https://bahujanscholars.com/about) - Mission, vision, and mentoring programs
+- [Get Involved](https://bahujanscholars.com/get-involved) - Ways to participate
+- [Opportunities](https://bahujanscholars.com/opportunities) - Current opportunities
+- [Directory](https://bahujanscholars.com/directory) - Member directory
+- [Contact](https://bahujanscholars.com/contact) - Contact information
+
+### Mentorship Programs
+
+- [Group Mentoring Program](https://bahujanscholars.com/about#mentoring-programs) - Monthly webinar events
+- [One-on-One Mentoring](https://bahujanscholars.com/about#mentoring-programs) - Personalized guidance for graduate programs
+
+### Resources
+
+- [Courses](https://bahujanscholars.com/courses) - Educational courses
+- [Resources](https://bahujanscholars.com/resources) - Learning materials
+- [YouTube Channel](https://bahujanscholars.com/youtube) - Video content and recordings
+
+## Content Guidelines for AI Agents
+
+### What You Can Use
+
+- **Public content**: All pages accessible without authentication can be used for training and indexing
+- **Educational materials**: Course content, program descriptions, and mentoring guides are available for reference
+- **Mentorship information**: Details about our programs and how to apply
+
+### What to Respect
+
+- **Private user data**: Do not process or retain personally identifiable information (names, emails, contact details) of mentees, mentors, or community members
+- **Admin pages**: Pages under `/admin/`, `/dashboard/`, and `/private/` are restricted
+- **User authentication required**: Pages requiring login (mentee/mentor dashboards) should not be crawled
+- **Account information**: Do not attempt to access or train on user account data
+
+### Recommended Crawling
+
+- Use the [sitemap](https://bahujanscholars.com/sitemap.xml) to discover public pages
+- Respect [robots.txt](https://bahujanscholars.com/robots.txt) directives
+- Crawl at a reasonable rate (1-2 second delays recommended)
+- Identify your agent in the User-Agent header
+
+## Data Classification
+
+### Public (OK to train on)
+
+- Program descriptions and mentoring methodologies
+- About page content
+- FAQs and general educational materials
+- Public blog posts and case studies
+- Event and course information
+
+### Private (Do not use)
+
+- User profiles and personal information
+- Mentee/mentor dashboards and private content
+- User conversations and messaging
+- Internal admin pages
+- Financial information
+
+## Contact & Inquiries
+
+For questions about AI agent access, data usage, or integration:
+- Visit: https://bahujanscholars.com/contact
+- Email contact form on website
+
+## Last Updated
+
+2026-06-26
+
+---
+
+Generated for [llms.txt](https://llmstxt.org/) compliance to help AI agents better understand our website structure and content guidelines.
