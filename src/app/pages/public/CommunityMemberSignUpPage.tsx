@@ -16,7 +16,6 @@ export default function CommunityMemberSignUpPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isCheckingEmail, setIsCheckingEmail] = useState(false);
   const [emailStatus, setEmailStatus] = useState<'idle' | 'checking' | 'available' | 'taken' | 'error'>('idle');
-  const [showComingSoon, setShowComingSoon] = useState(false);
   
   // Personal Information
   const [firstName, setFirstName] = useState('');
@@ -284,8 +283,20 @@ export default function CommunityMemberSignUpPage() {
         institutionName,
         subjectArea,
         currentStatus,
+        otherStatusText,
+        studentDegreeProgram,
+        studentCollege,
+        facultyPosition,
+        facultyDiscipline,
+        facultyCollege,
+        professionalPosition,
+        professionalArea,
+        associatedInstitution,
+        researchArea,
         city,
         country,
+        acceptedPrivacy,
+        countryCode,
         mobile: mobile ? `${countryCode} ${mobile}` : '',
         mentorInterest
       });
@@ -386,25 +397,6 @@ export default function CommunityMemberSignUpPage() {
       {/* Form Section */}
       <section className="py-16 bg-gradient-to-b from-gray-50 to-white">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-
-          {/* Coming Soon Banner - shows on steps 2 and 3 */}
-          {showComingSoon && currentStep > 1 && (
-            <div className="bg-amber-50 border-2 border-amber-200 rounded-xl p-6 mb-6 shadow-sm">
-              <div className="flex items-start gap-3">
-                <div className="flex-shrink-0 w-8 h-8 bg-amber-200 rounded-lg flex items-center justify-center">
-                  <span className="text-amber-800 text-xl">🚀</span>
-                </div>
-                <div>
-                  <h3 className="text-amber-900 font-semibold mb-1">
-                    Coming Soon
-                  </h3>
-                  <p className="text-sm text-amber-800">
-                    Account creation and dashboard access are currently under development. Feel free to explore the remaining steps, but note that signup functionality is not yet available.
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
 
           <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-8 lg:p-12">
 
@@ -1285,16 +1277,6 @@ export default function CommunityMemberSignUpPage() {
 
       {/* Privacy Policy Modal */}
       <PrivacyPolicyModal isOpen={showPrivacyModal} onClose={() => setShowPrivacyModal(false)} />
-
-      {/* Coming Soon Overlay */}
-      <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/70 backdrop-blur-sm pointer-events-auto">
-        <div className="bg-white rounded-2xl shadow-2xl p-10 max-w-sm w-full mx-4 text-center">
-          <div className="text-5xl mb-4">🚀</div>
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">Coming Soon</h2>
-          <p className="text-gray-600 text-sm mb-6">Community member signup is currently under development. Please check back soon!</p>
-          <a href="/" className="inline-flex items-center justify-center px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg transition-colors text-sm">Go to Home</a>
-        </div>
-      </div>
     </PublicLayout>
   );
 }

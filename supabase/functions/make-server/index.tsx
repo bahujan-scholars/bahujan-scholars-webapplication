@@ -69,6 +69,11 @@ async function verifyToken(token: string): Promise<string | null> {
 // Send email notification using Resend
 async function sendEmail(to: string, subject: string, html: string) {
   const resendApiKey = Deno.env.get('RESEND_API_KEY');
+  const configuredFromEmail = Deno.env.get('MAIL_FROM_EMAIL') || Deno.env.get('SMTP_FROM_EMAIL') || '';
+  const configuredFromName = Deno.env.get('MAIL_FROM_NAME') || Deno.env.get('SMTP_FROM_NAME') || 'Bahujan Scholars';
+  const fromAddress = configuredFromEmail
+    ? `${configuredFromName} <${configuredFromEmail}>`
+    : 'Bahujan Scholars <onboarding@resend.dev>';
 
   if (!resendApiKey) {
     console.log(`📧 Email to ${to}: ${subject}`);
@@ -85,7 +90,7 @@ async function sendEmail(to: string, subject: string, html: string) {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from: 'Bahujan Scholars <onboarding@resend.dev>',
+        from: fromAddress,
         to: [to],
         subject: subject,
         html: html,
@@ -560,7 +565,9 @@ app.on("POST", routes("/auth/sync-signup-profile"), async (c) => {
           suggested_mentors: profile.suggestedMentors || '',
           location: profile.country || profile.location || '',
           phone: profile.phone || '',
+          country_code: profile.countryCode || '',
           country: profile.country || '',
+          consent_accepted: Boolean(profile.acceptedPrivacy),
         }, { onConflict: 'user_id' });
     }
 
@@ -578,8 +585,14 @@ app.on("POST", routes("/auth/sync-signup-profile"), async (c) => {
           motivation: profile.motivation || profile.supportNeeded || '',
           location: profile.location || [profile.city, profile.country].filter(Boolean).join(', '),
           phone: profile.phone || '',
+          country_code: profile.countryCode || '',
           city: profile.city || '',
           country: profile.country || '',
+          current_position: profile.currentPosition || '',
+          professional_institution: profile.professionalInstitution || '',
+          area_of_expertise: profile.areaOfExpertise || '',
+          confirmation_name: profile.confirmationName || '',
+          consent_accepted: Boolean(profile.acceptedPrivacy),
           social_engagement: profile.socialEngagement || '',
           currently_pursuing: profile.currentlyPursuing || '',
           pursuing_degree_name: profile.pursuingDegreeName || '',
@@ -610,7 +623,9 @@ app.on("POST", routes("/auth/sync-signup-profile"), async (c) => {
           research_area: profile.researchArea || '',
           city: profile.city || '',
           country: profile.country || '',
+          country_code: profile.countryCode || '',
           mobile: profile.mobile || profile.phone || '',
+          consent_accepted: Boolean(profile.acceptedPrivacy),
           mentor_interest: profile.mentorInterest || '',
         }, { onConflict: 'user_id' });
     }
@@ -966,10 +981,16 @@ app.on("GET", routes("/admin/users"), async (c) => {
     }
 
     let users, queryError;
+
     try {
       const res = await supabase
         .from('users')
-        .select('id,email,name,first_name,last_name,role,created_at,last_login,mentee_application_status,mentor_application_status,is_active,mentor_profiles(institution,location,phone),mentee_profiles(institution,location,phone)')
+        .select(`
+          *,
+          mentor_profiles (*),
+          mentee_profiles (*),
+          member_profiles (*)
+        `)
         .order('created_at', { ascending: false });
       users = res.data;
       queryError = res.error;
@@ -988,6 +1009,478 @@ app.on("GET", routes("/admin/users"), async (c) => {
   } catch (error) {
     console.error('❌ Error fetching users:', error);
     return c.json({ success: false, error: 'Failed to fetch users' }, 500);
+  }
+});
+
+// Admin quick add user (name + email, optional password)
+app.on("POST", routes("/admin/users"), async (c) => {
+  try {
+    const authHeader = c.req.header('Authorization');
+    if (!authHeader) return c.json({ success: false, error: 'Unauthorized' }, 401);
+
+    const body = await c.req.json();
+    const name = String(body?.name || '').trim();
+    const email = String(body?.email || '').trim().toLowerCase();
+    const role = String(body?.role || 'member').trim().toLowerCase();
+    const providedPassword = String(body?.password || '').trim();
+    const allowedRoles = new Set(['admin', 'mentor', 'mentee', 'member']);
+
+    if (!name || !email) {
+      return c.json({ success: false, error: 'Name and email are required' }, 400);
+    }
+
+    if (!allowedRoles.has(role)) {
+      return c.json({ success: false, error: 'Invalid role' }, 400);
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return c.json({ success: false, error: 'Invalid email address' }, 400);
+    }
+
+    if (providedPassword && providedPassword.length < 8) {
+      return c.json({ success: false, error: 'Password must be at least 8 characters' }, 400);
+    }
+
+    const { data: existingUser } = await supabase
+      .from('users')
+      .select('id')
+      .eq('email', email)
+      .maybeSingle();
+
+    if (existingUser) {
+      return c.json({ success: false, error: 'User with this email already exists' }, 409);
+    }
+
+    const generatedPassword = `BS_${Math.random().toString(36).slice(-8)}!`;
+    const finalPassword = providedPassword || generatedPassword;
+    const passwordHash = await bcrypt.hash(finalPassword, 10);
+
+    const nameParts = name.split(/\s+/).filter(Boolean);
+    const firstName = nameParts[0] || name;
+    const lastName = nameParts.length > 1 ? nameParts.slice(1).join(' ') : '';
+
+    const { data: newUser, error: createError } = await supabase
+      .from('users')
+      .insert({
+        email,
+        password_hash: passwordHash,
+        name,
+        first_name: firstName,
+        last_name: lastName,
+        role,
+        profile_complete: false,
+        mentee_application_status: role === 'mentee' ? 'approved' : 'none',
+        mentor_application_status: role === 'mentor' ? 'approved' : 'none',
+        is_active: true,
+      })
+      .select('*')
+      .single();
+
+    if (createError) throw createError;
+
+    if (role === 'member') {
+      await supabase
+        .from('directory_members')
+        .insert({
+          user_id: newUser.id,
+          first_name: firstName,
+          last_name: lastName,
+          email,
+          area_of_work: 'Community Member',
+          current_role: 'Community Member',
+          organization: 'Bahujan Scholars',
+          comment: '',
+          member_role: 'member',
+          is_visible: true,
+        });
+    }
+
+    const appBaseUrl = (Deno.env.get('APP_BASE_URL') || 'https://bahujanscholars.org').replace(/\/$/, '');
+    const loginUrl = `${appBaseUrl}/login`;
+
+    const hasEmailProvider = Boolean(Deno.env.get('RESEND_API_KEY'));
+    let inviteEmailSent = false;
+    let inviteEmailError = '';
+
+    if (hasEmailProvider) {
+      try {
+        const passwordBlock = providedPassword
+          ? `<p>Your password was set by the admin. Please use the credentials provided to you.</p>`
+          : `<p>Use this temporary password to log in and complete your profile:</p>
+             <p style="font-size:16px;"><strong>${finalPassword}</strong></p>
+             <p>Please change your password after first login.</p>`;
+
+        await sendEmail(
+          email,
+          'You are invited to Bahujan Scholars',
+          `
+            <p>Hello ${name},</p>
+            <p>You have been invited to join Bahujan Scholars as a <strong>${role}</strong>.</p>
+            ${passwordBlock}
+            <p>Login here: <a href="${loginUrl}" target="_blank" rel="noopener noreferrer">${loginUrl}</a></p>
+          `
+        );
+        inviteEmailSent = true;
+      } catch (emailErr) {
+        inviteEmailError = emailErr instanceof Error ? emailErr.message : 'Failed to send invite email';
+        console.warn('⚠️ Invite email failed (non-blocking):', emailErr);
+      }
+    } else {
+      inviteEmailError = 'RESEND_API_KEY is not configured; invite email was not sent';
+      console.warn('⚠️ Invite email skipped (non-blocking):', inviteEmailError);
+    }
+
+    const { password_hash, ...userWithoutPassword } = newUser;
+    return c.json({
+      success: true,
+      user: userWithoutPassword,
+      invitedWithTemporaryPassword: !providedPassword,
+      inviteEmailSent,
+      inviteEmailError,
+      loginUrl,
+      temporaryPassword: !providedPassword && !inviteEmailSent ? finalPassword : undefined,
+      message: inviteEmailSent
+        ? (!providedPassword
+          ? 'User added and invitation email sent with temporary password'
+          : 'User added and invitation email sent')
+        : 'User added, but invitation email could not be sent',
+    });
+  } catch (error) {
+    console.error('❌ Error adding admin user:', error);
+    return c.json({ success: false, error: error instanceof Error ? error.message : 'Failed to add user' }, 500);
+  }
+});
+
+// Fill sample users with complete role profile details and mark profile_complete=true
+app.on("POST", routes("/admin/fill-sample-profiles"), async (c) => {
+  try {
+    const authHeader = c.req.header('Authorization');
+    if (!authHeader) return c.json({ success: false, error: 'Unauthorized' }, 401);
+
+    const body = await c.req.json().catch(() => ({}));
+    const emails = Array.isArray(body?.emails) ? body.emails : [];
+    const normalizedEmails = emails
+      .map((email: unknown) => String(email || '').trim().toLowerCase())
+      .filter((email: string) => email.length > 0);
+
+    if (!normalizedEmails.length) {
+      return c.json({ success: false, error: 'Provide at least one email' }, 400);
+    }
+
+    const { data: users, error: usersError } = await supabase
+      .from('users')
+      .select('id, email, role, first_name, last_name, name')
+      .in('email', normalizedEmails);
+
+    if (usersError) throw usersError;
+
+    const results: any[] = [];
+
+    for (const user of users || []) {
+      const firstName = user.first_name || (user.name || '').split(' ')[0] || 'Sample';
+      const lastName = user.last_name || (user.name || '').split(' ').slice(1).join(' ') || user.role;
+      const fullName = `${firstName} ${lastName}`.trim();
+
+      try {
+        if (user.role === 'mentor') {
+          const payload = {
+            user_id: user.id,
+            education_level: 'PhD',
+            subject_of_degree: 'Computer Science',
+            institution: 'IIT Bombay',
+            occupation: 'Senior Engineer',
+            has_international_experience: 'yes',
+            international_experience_details: 'Collaborated with UK and US research groups',
+            previous_mentoring: 'Mentored 8+ graduate students',
+            experience_years: '7',
+            motivation: `Support first-generation scholars through mentorship (${fullName})`,
+            suggested_mentors: 'Dr. Ambedkar Fellowship Mentors',
+            availability: 'Weekends and evenings',
+            location: 'Mumbai',
+            phone: '9876543210',
+            country: 'India',
+            country_code: '+91',
+            consent_accepted: true,
+          };
+
+          const { error: mentorErr } = await supabase
+            .from('mentor_profiles')
+            .upsert(payload, { onConflict: 'user_id' });
+
+          if (mentorErr) throw mentorErr;
+        } else if (user.role === 'mentee') {
+          const payload = {
+            user_id: user.id,
+            education_level: 'Masters',
+            discipline: 'Sociology',
+            area_of_study: 'Social Justice',
+            institution: 'TISS',
+            career_goals: 'Apply for PhD programs internationally',
+            mentorship_needs: 'Statement of purpose and application strategy',
+            motivation: `Build a strong research trajectory (${fullName})`,
+            location: 'Delhi',
+            phone: '9876500011',
+            country: 'India',
+            city: 'Delhi',
+            country_code: '+91',
+            social_engagement: 'Community teaching and policy workshops',
+            currently_pursuing: 'yes',
+            pursuing_degree_name: 'MA Sociology',
+            pursuing_institution: 'TISS Mumbai',
+            mentor_interest: 'Higher education guidance',
+            current_position: 'Graduate Student',
+            professional_institution: 'Student Collective',
+            area_of_expertise: 'Social inclusion',
+            confirmation_name: fullName,
+            consent_accepted: true,
+            documents: ['resume.pdf', 'sop-draft.pdf'],
+          };
+
+          const { error: menteeErr } = await supabase
+            .from('mentee_profiles')
+            .upsert(payload, { onConflict: 'user_id' });
+
+          if (menteeErr) throw menteeErr;
+        } else if (user.role === 'member') {
+          const payload = {
+            user_id: user.id,
+            education_level: 'Masters',
+            institution_name: 'Delhi University',
+            subject_area: 'Public Policy',
+            current_status: 'professional',
+            other_status_text: '',
+            student_degree_program: '',
+            student_college: '',
+            faculty_position: '',
+            faculty_discipline: '',
+            faculty_college: '',
+            professional_position: 'Program Associate',
+            professional_area: 'Education Equity',
+            associated_institution: 'Bahujan Scholars Network',
+            research_area: 'Higher education access',
+            city: 'Pune',
+            country: 'India',
+            mobile: '9988776655',
+            country_code: '+91',
+            mentor_interest: 'Community mentorship circle',
+            consent_accepted: true,
+          };
+
+          const { error: memberErr } = await supabase
+            .from('member_profiles')
+            .upsert(payload, { onConflict: 'user_id' });
+
+          if (memberErr) throw memberErr;
+        }
+
+        const { error: userUpdateErr } = await supabase
+          .from('users')
+          .update({ profile_complete: true })
+          .eq('id', user.id);
+
+        if (userUpdateErr) throw userUpdateErr;
+
+        results.push({ email: user.email, role: user.role, success: true });
+      } catch (profileErr) {
+        results.push({
+          email: user.email,
+          role: user.role,
+          success: false,
+          error: profileErr instanceof Error ? profileErr.message : String(profileErr),
+        });
+      }
+    }
+
+    const matched = new Set((users || []).map((u: any) => String(u.email || '').toLowerCase()));
+    for (const email of normalizedEmails) {
+      if (!matched.has(email)) {
+        results.push({ email, success: false, error: 'User not found' });
+      }
+    }
+
+    return c.json({
+      success: true,
+      requested: normalizedEmails.length,
+      processed: results.length,
+      results,
+    });
+  } catch (error) {
+    console.error('❌ Error filling sample profiles:', error);
+    return c.json({ success: false, error: error instanceof Error ? error.message : 'Failed to fill sample profiles' }, 500);
+  }
+});
+
+// Full update: core users fields + role-specific profile fields
+app.on("PATCH", routes("/admin/users/:id/full"), async (c) => {
+  try {
+    const userId = c.req.param('id');
+    const authHeader = c.req.header('Authorization');
+    if (!authHeader) return c.json({ success: false, error: 'Unauthorized' }, 401);
+
+    const body = await c.req.json();
+    const userPayload = (body?.user && typeof body.user === 'object') ? body.user : {};
+    const profilePayload = (body?.profile && typeof body.profile === 'object') ? body.profile : {};
+
+    const { data: currentUser, error: currentUserError } = await supabase
+      .from('users')
+      .select('id, role, is_active, mentor_application_status, mentee_application_status')
+      .eq('id', userId)
+      .single();
+
+    if (currentUserError || !currentUser) {
+      return c.json({ success: false, error: 'User not found' }, 404);
+    }
+
+    const role = String(currentUser.role || '').toLowerCase();
+    if (currentUser.is_active === false) {
+      return c.json({ success: false, error: 'User is inactive and cannot be edited' }, 403);
+    }
+
+    if (role === 'mentor' && String(currentUser.mentor_application_status || '').toLowerCase() !== 'approved') {
+      return c.json({ success: false, error: 'Only approved mentors can be edited' }, 403);
+    }
+
+    if (role === 'mentee' && String(currentUser.mentee_application_status || '').toLowerCase() !== 'approved') {
+      return c.json({ success: false, error: 'Only approved mentees can be edited' }, 403);
+    }
+
+    const allowedUserFields = new Set([
+      'name',
+      'email',
+      'role',
+      'first_name',
+      'last_name',
+      'is_active',
+      'profile_complete',
+      'mentee_application_status',
+      'mentor_application_status',
+      'mentor_assigned',
+    ]);
+
+    const userUpdate: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(userPayload)) {
+      if (!allowedUserFields.has(key) || value === undefined) continue;
+      if (key === 'email' && typeof value === 'string') {
+        userUpdate[key] = value.trim().toLowerCase();
+      } else {
+        userUpdate[key] = value;
+      }
+    }
+
+    if (Object.keys(userUpdate).length) {
+      const { error: userUpdateError } = await supabase
+        .from('users')
+        .update(userUpdate)
+        .eq('id', userId);
+      if (userUpdateError) throw userUpdateError;
+    }
+
+    const profileConfig: Record<string, { table: string; allowed: Set<string> }> = {
+      mentor: {
+        table: 'mentor_profiles',
+        allowed: new Set([
+          'education_level', 'subject_of_degree', 'institution', 'occupation',
+          'has_international_experience', 'international_experience_details',
+          'previous_mentoring', 'experience_years', 'motivation',
+          'suggested_mentors', 'availability', 'location', 'phone',
+          'country', 'country_code', 'consent_accepted', 'cv_url',
+        ])
+      },
+      mentee: {
+        table: 'mentee_profiles',
+        allowed: new Set([
+          'education_level', 'discipline', 'area_of_study', 'institution',
+          'career_goals', 'mentorship_needs', 'motivation', 'location',
+          'phone', 'country_code', 'city', 'country', 'current_position',
+          'professional_institution', 'area_of_expertise', 'confirmation_name',
+          'consent_accepted', 'social_engagement', 'currently_pursuing',
+          'pursuing_degree_name', 'pursuing_institution', 'mentor_interest',
+          'cv_url', 'documents',
+        ])
+      },
+      member: {
+        table: 'member_profiles',
+        allowed: new Set([
+          'education_level', 'institution_name', 'subject_area', 'current_status',
+          'other_status_text', 'student_degree_program', 'student_college',
+          'faculty_position', 'faculty_discipline', 'faculty_college',
+          'professional_position', 'professional_area', 'associated_institution',
+          'research_area', 'city', 'country', 'country_code', 'mobile',
+          'consent_accepted', 'mentor_interest',
+        ])
+      },
+    };
+
+    if (role in profileConfig && profilePayload && typeof profilePayload === 'object') {
+      const { table, allowed } = profileConfig[role];
+      const profileUpdate: Record<string, unknown> = {};
+
+      for (const [key, value] of Object.entries(profilePayload)) {
+        if (!allowed.has(key) || value === undefined) continue;
+        profileUpdate[key] = value;
+      }
+
+      if (Object.keys(profileUpdate).length > 0) {
+        const { data: existingProfile, error: existingProfileError } = await supabase
+          .from(table)
+          .select('id,user_id')
+          .eq('user_id', userId)
+          .maybeSingle();
+
+        if (existingProfileError) throw existingProfileError;
+
+        if (existingProfile) {
+          const { error: profileUpdateError } = await supabase
+            .from(table)
+            .update(profileUpdate)
+            .eq('user_id', userId);
+          if (profileUpdateError) throw profileUpdateError;
+        } else {
+          const insertPayload: Record<string, unknown> = { user_id: userId, ...profileUpdate };
+
+          if (role === 'mentor') {
+            insertPayload.education_level = insertPayload.education_level || '';
+            insertPayload.subject_of_degree = insertPayload.subject_of_degree || '';
+            insertPayload.institution = insertPayload.institution || '';
+            insertPayload.occupation = insertPayload.occupation || '';
+            insertPayload.motivation = insertPayload.motivation || '';
+          }
+
+          if (role === 'mentee') {
+            insertPayload.education_level = insertPayload.education_level || '';
+            insertPayload.discipline = insertPayload.discipline || '';
+            insertPayload.area_of_study = insertPayload.area_of_study || '';
+            insertPayload.institution = insertPayload.institution || '';
+            insertPayload.career_goals = insertPayload.career_goals || '';
+            insertPayload.mentorship_needs = insertPayload.mentorship_needs || '';
+            insertPayload.motivation = insertPayload.motivation || '';
+          }
+
+          const { error: profileInsertError } = await supabase
+            .from(table)
+            .insert(insertPayload);
+          if (profileInsertError) throw profileInsertError;
+        }
+      }
+    }
+
+    const { data: fullUser, error: fullUserError } = await supabase
+      .from('users')
+      .select(`
+        *,
+        mentor_profiles (*),
+        mentee_profiles (*),
+        member_profiles (*)
+      `)
+      .eq('id', userId)
+      .single();
+
+    if (fullUserError) throw fullUserError;
+
+    return c.json({ success: true, user: fullUser });
+  } catch (err) {
+    console.error('❌ Error in full user update:', err);
+    return c.json({ success: false, error: err instanceof Error ? err.message : 'Failed full user update' }, 500);
   }
 });
 

@@ -24,9 +24,9 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen bg-blue-50 flex">
+    <div className="h-svh overflow-hidden bg-blue-50 flex">
       {/* Fixed Left Sidebar */}
-      <aside className={`${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} md:translate-x-0 fixed md:static inset-y-0 left-0 z-50 w-72 bg-blue-900 text-white transition-transform duration-300 flex flex-col shadow-xl`}>
+      <aside className={`${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} md:translate-x-0 fixed md:static inset-y-0 left-0 z-50 h-svh w-72 overflow-hidden bg-blue-900 text-white transition-transform duration-300 flex flex-col shadow-xl`}>
         
         {/* Brand Area */}
         <div className="px-6 py-5 border-b border-blue-800">
@@ -43,6 +43,8 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
           </Link>
           <button 
             onClick={() => setSidebarOpen(false)} 
+            aria-label="Close sidebar"
+            title="Close sidebar"
             className="md:hidden absolute top-5 right-4 hover:bg-blue-800 p-1.5 rounded transition-colors"
           >
             <X className="w-5 h-5" />
@@ -140,12 +142,14 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex h-svh flex-col min-w-0 overflow-hidden">
         {/* Top bar - Mobile Menu Toggle */}
         <header className="bg-white border-b border-gray-200 px-6 py-4 md:hidden flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button 
               onClick={() => setSidebarOpen(true)} 
+              aria-label="Open sidebar"
+              title="Open sidebar"
               className="hover:bg-gray-100 p-2 rounded-lg transition-colors"
             >
               <Menu className="w-6 h-6" />
@@ -164,7 +168,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
         </header>
 
         {/* Page Content */}
-        <main className="flex-1 p-6 overflow-y-auto bg-blue-50">
+        <main className="min-h-0 flex-1 overflow-y-auto bg-blue-50 p-6">
           {children}
         </main>
       </div>

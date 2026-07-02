@@ -405,6 +405,21 @@ export const adminAPI = {
     }
   },
 
+  // Quick add user (auto-approved member) with optional password
+  addUser: async (payload: { name: string; email: string; role: 'admin' | 'mentor' | 'mentee' | 'member'; password?: string }) => {
+    try {
+      return await apiRequest('/admin/users', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+    } catch (error) {
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Failed to add user',
+      };
+    }
+  },
+
   // Get single user by id
   getUser: async (userId: string) => {
     try {
@@ -423,6 +438,18 @@ export const adminAPI = {
       });
     } catch (error) {
       return { success: false, error: error instanceof Error ? error.message : 'Failed to update user' };
+    }
+  },
+
+  // Full update user and role profile details
+  updateUserFull: async (userId: string, payload: any) => {
+    try {
+      return await apiRequest(`/admin/users/${userId}/full`, {
+        method: 'PATCH',
+        body: JSON.stringify(payload),
+      });
+    } catch (error) {
+      return { success: false, error: error instanceof Error ? error.message : 'Failed to update user profile' };
     }
   },
 
