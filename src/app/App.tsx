@@ -35,6 +35,7 @@ const DebugAuthPage              = lazy(() => import('@/app/pages/public/DebugAu
 const ApplicationPendingPage     = lazy(() => import('@/app/pages/public/ApplicationPendingPage'));
 const ConfirmEmailSentPage       = lazy(() => import('@/app/pages/public/ConfirmEmailSentPage'));
 const AuthConfirmPage            = lazy(() => import('@/app/pages/public/AuthConfirmPage'));
+const CompleteProfilePage        = lazy(() => import('@/app/pages/public/CompleteProfilePage'));
 
 // Dashboard
 const MenteeDashboardPage         = lazy(() => import('@/app/pages/dashboard/MenteeDashboardPage'));
@@ -174,6 +175,7 @@ export default function App() {
           <Route path="/application-pending" element={<ApplicationPendingPage />} />
           <Route path="/confirm-email-sent" element={<ConfirmEmailSentPage />} />
           <Route path="/auth/confirm" element={<AuthConfirmPage />} />
+          <Route path="/complete-profile" element={<ProtectedRoute><CompleteProfilePage /></ProtectedRoute>} />
           
           {/* Email Test Route - For Testing Email System */}
           <Route path="/test-email" element={<EmailTest />} />

@@ -18,7 +18,7 @@ export default function LoginPage() {
   useEffect(() => {
     if (user) {
       // Post-login routing logic based on role and approval status:
-      
+
       // Priority 1: Admin → Admin Dashboard
       if (user.role === 'admin') {
         navigate('/admin');
@@ -36,6 +36,12 @@ export default function LoginPage() {
         navigate('/application-pending');
         return;
       }
+
+      // Priority 3.5: Approved mentors with incomplete profile → Complete Profile
+      if (user.role === 'mentor' && user.mentorApplicationStatus === 'approved' && !user.profileComplete) {
+        navigate('/complete-profile');
+        return;
+      }
       
       // Priority 4: Mentees (Approved) → Mentee Dashboard
       if (user.role === 'mentee' && user.menteeApplicationStatus === 'approved') {
@@ -46,6 +52,18 @@ export default function LoginPage() {
       // Priority 5: Mentees (Pending) → Application Pending
       if (user.role === 'mentee' && user.menteeApplicationStatus === 'pending') {
         navigate('/application-pending');
+        return;
+      }
+
+      // Priority 5.5: Approved mentees with incomplete profile → Complete Profile
+      if (user.role === 'mentee' && user.menteeApplicationStatus === 'approved' && !user.profileComplete) {
+        navigate('/complete-profile');
+        return;
+      }
+
+      // Priority 5.75: Members with incomplete profile → Complete Profile
+      if (user.role === 'member' && !user.profileComplete) {
+        navigate('/complete-profile');
         return;
       }
       

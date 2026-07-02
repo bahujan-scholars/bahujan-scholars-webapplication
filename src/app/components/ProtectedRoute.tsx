@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/app/contexts/AuthContext';
 
 interface ProtectedRouteProps {
@@ -18,11 +18,27 @@ interface ProtectedRouteProps {
 export function ProtectedRoute({ children, requiresProgram = false }: ProtectedRouteProps) {
   const { user, isAuthenticated } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   useEffect(() => {
     if (!isAuthenticated) {
       // Not logged in, redirect to login
       navigate('/login');
+      return;
+    }
+
+    const needsCompletion = Boolean(
+      user &&
+      !user.profileComplete &&
+      (
+        user.role === 'member' ||
+        (user.role === 'mentor' && user.mentorApplicationStatus === 'approved') ||
+        (user.role === 'mentee' && user.menteeApplicationStatus === 'approved')
+      )
+    );
+
+    if (needsCompletion && location.pathname !== '/complete-profile') {
+      navigate('/complete-profile');
       return;
     }
 
@@ -39,7 +55,7 @@ export function ProtectedRoute({ children, requiresProgram = false }: ProtectedR
         navigate('/group-mentoring-hub');
       }
     }
-  }, [isAuthenticated, user, requiresProgram, navigate]);
+  }, [isAuthenticated, user, requiresProgram, navigate, location.pathname]);
 
   return <>{children}</>;
 }
