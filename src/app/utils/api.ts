@@ -448,6 +448,20 @@ export const adminAPI = {
     }
   },
 
+  // Rebuild directory from users + role profiles
+  resyncDirectory: async () => {
+    try {
+      return await apiRequest('/admin/directory/resync', {
+        method: 'POST',
+      });
+    } catch (error) {
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Failed to resync directory',
+      };
+    }
+  },
+
   // Create a new custom field for users table (admin)
   createUserField: async (field: { name: string; type?: string; label?: string }) => {
     try {

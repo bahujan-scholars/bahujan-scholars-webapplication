@@ -111,6 +111,146 @@ async function sendEmail(to: string, subject: string, html: string) {
   }
 }
 
+function profileRecord(value: any): Record<string, any> {
+  if (Array.isArray(value)) return value[0] || {};
+  if (value && typeof value === 'object') return value;
+  return {};
+}
+
+async function syncDirectoryForUser(userId: string): Promise<{ synced: boolean; action: 'upserted' | 'deleted' | 'skipped'; reason?: string }> {
+  const { data: userWithProfiles, error: userError } = await supabase
+    .from('users')
+    .select(`
+      id,
+      email,
+      name,
+      first_name,
+      last_name,
+      role,
+      is_active,
+      mentor_application_status,
+      mentee_application_status,
+      mentor_profiles (*),
+      mentee_profiles (*),
+      member_profiles (*)
+    `)
+    .eq('id', userId)
+    .maybeSingle();
+
+  if (userError) throw userError;
+
+  if (!userWithProfiles) {
+    // If user no longer exists, clear stale directory entry.
+    await supabase.from('directory_members').delete().eq('user_id', userId);
+    return { synced: true, action: 'deleted', reason: 'user_missing' };
+  }
+
+  const role = String(userWithProfiles.role || '').toLowerCase();
+  const isActive = userWithProfiles.is_active !== false;
+  const mentorApproved = String(userWithProfiles.mentor_application_status || '').toLowerCase() === 'approved';
+  const menteeApproved = String(userWithProfiles.mentee_application_status || '').toLowerCase() === 'approved';
+
+  const shouldInclude =
+    isActive &&
+    role !== 'admin' &&
+    (
+      role === 'member' ||
+      (role === 'mentor' && mentorApproved) ||
+      (role === 'mentee' && menteeApproved)
+    );
+
+  if (!shouldInclude) {
+    await supabase.from('directory_members').delete().eq('user_id', userId);
+    return { synced: true, action: 'deleted', reason: 'not_eligible' };
+  }
+
+  const mentor = profileRecord(userWithProfiles.mentor_profiles);
+  const mentee = profileRecord(userWithProfiles.mentee_profiles);
+  const member = profileRecord(userWithProfiles.member_profiles);
+
+  const firstName = String(userWithProfiles.first_name || '').trim() || String(userWithProfiles.name || '').trim().split(/\s+/)[0] || 'Member';
+  const lastName = String(userWithProfiles.last_name || '').trim() || String(userWithProfiles.name || '').trim().split(/\s+/).slice(1).join(' ') || role;
+
+  let areaOfWork = 'Community Member';
+  let currentRole = 'Community Member';
+  let organization = '';
+  let comment = '';
+
+  if (role === 'mentor') {
+    areaOfWork = String(mentor.occupation || mentor.subject_of_degree || mentor.education_level || 'Mentorship');
+    currentRole = String(mentor.occupation || 'Mentor');
+    organization = String(mentor.institution || '');
+    comment = String(mentor.motivation || 'Approved mentor');
+  } else if (role === 'mentee') {
+    areaOfWork = String(mentee.area_of_study || mentee.discipline || mentee.area_of_expertise || 'Graduate Studies');
+    currentRole = String(mentee.current_position || 'Scholar');
+    organization = String(mentee.institution || mentee.professional_institution || '');
+    comment = String(mentee.career_goals || mentee.mentorship_needs || 'Approved scholar');
+  } else if (role === 'member') {
+    areaOfWork = String(member.professional_area || member.subject_area || member.research_area || 'Community Member');
+    currentRole = String(member.professional_position || member.current_status || 'Community Member');
+    organization = String(member.associated_institution || member.institution_name || '');
+    comment = String(member.research_area || 'Community directory member');
+  }
+
+  const { data: existingDirectory } = await supabase
+    .from('directory_members')
+    .select('id,is_visible')
+    .eq('user_id', userId)
+    .maybeSingle();
+
+  const directoryPayload = {
+    user_id: userId,
+    first_name: firstName,
+    last_name: lastName,
+    email: String(userWithProfiles.email || '').toLowerCase(),
+    area_of_work: areaOfWork,
+    current_role: currentRole,
+    organization,
+    comment,
+    member_role: role,
+    is_visible: existingDirectory?.is_visible ?? true,
+  };
+
+  const { error: upsertError } = await supabase
+    .from('directory_members')
+    .upsert(directoryPayload, { onConflict: 'user_id' });
+
+  if (upsertError) throw upsertError;
+
+  return { synced: true, action: 'upserted' };
+}
+
+async function syncDirectoryForAllUsers() {
+  const { data: users, error } = await supabase
+    .from('users')
+    .select('id');
+
+  if (error) throw error;
+
+  const results = {
+    processed: 0,
+    upserted: 0,
+    deleted: 0,
+    skipped: 0,
+    errors: [] as string[],
+  };
+
+  for (const user of users || []) {
+    results.processed += 1;
+    try {
+      const outcome = await syncDirectoryForUser(user.id);
+      if (outcome.action === 'upserted') results.upserted += 1;
+      else if (outcome.action === 'deleted') results.deleted += 1;
+      else results.skipped += 1;
+    } catch (syncErr) {
+      results.errors.push(`${user.id}: ${syncErr instanceof Error ? syncErr.message : String(syncErr)}`);
+    }
+  }
+
+  return results;
+}
+
 // ============================================================================
 // AUTHENTICATION ENDPOINTS
 // ============================================================================
@@ -762,21 +902,7 @@ app.on("POST", routes("/admin/approve-mentor/:id"), async (c) => {
       .update({ approved_date: new Date().toISOString() })
       .eq('user_id', userId);
 
-    // Add to directory
-    await supabase
-      .from('directory_members')
-      .insert({
-        user_id: userId,
-        first_name: user.first_name,
-        last_name: user.last_name,
-        email: user.email,
-        area_of_work: 'Mentorship',
-        current_role: 'Mentor',
-        organization: 'Bahujan Scholars',
-        comment: 'Approved mentor in the Bahujan Scholars program',
-        member_role: 'mentor',
-        is_visible: true
-      });
+    await syncDirectoryForUser(userId);
 
     // Send approval email
     await sendEmail(
@@ -826,6 +952,8 @@ app.on("POST", routes("/admin/reject-mentor/:id"), async (c) => {
       })
       .eq('user_id', userId);
 
+    await syncDirectoryForUser(userId);
+
     // Send rejection email
     await sendEmail(
       user.email,
@@ -873,32 +1001,7 @@ app.on("POST", routes("/admin/approve-mentee/:id"), async (c) => {
       .update({ approved_date: new Date().toISOString() })
       .eq('user_id', userId);
 
-    const nameParts = (user.name || '').split(' ').filter(Boolean);
-    const firstName = user.first_name || nameParts[0] || 'Scholar';
-    const lastName = user.last_name || nameParts.slice(1).join(' ') || 'Member';
-
-    // Keep directory sync best-effort; do not block application approval.
-    const { error: directoryError } = await supabase
-      .from('directory_members')
-      .upsert(
-        {
-          user_id: userId,
-          first_name: firstName,
-          last_name: lastName,
-          email: user.email,
-          area_of_work: 'Graduate Studies',
-          current_role: 'Scholar',
-          organization: 'Bahujan Scholars',
-          comment: 'Approved scholar in the Bahujan Scholars program',
-          member_role: 'mentee',
-          is_visible: true
-        },
-        { onConflict: 'user_id' }
-      );
-
-    if (directoryError) {
-      console.warn('⚠️ Directory sync failed during mentee approval:', directoryError.message);
-    }
+    await syncDirectoryForUser(userId);
 
     try {
       await sendEmail(
@@ -950,6 +1053,8 @@ app.on("POST", routes("/admin/reject-mentee/:id"), async (c) => {
         rejection_reason: reason || 'Application did not meet requirements'
       })
       .eq('user_id', userId);
+
+    await syncDirectoryForUser(userId);
 
     // Send rejection email (non-blocking) - don't let email failures cause a 500
     try {
@@ -1051,49 +1156,87 @@ app.on("POST", routes("/admin/users"), async (c) => {
       return c.json({ success: false, error: 'User with this email already exists' }, 409);
     }
 
-    const generatedPassword = `BS_${Math.random().toString(36).slice(-8)}!`;
-    const finalPassword = providedPassword || generatedPassword;
-    const passwordHash = await bcrypt.hash(finalPassword, 10);
-
     const nameParts = name.split(/\s+/).filter(Boolean);
     const firstName = nameParts[0] || name;
     const lastName = nameParts.length > 1 ? nameParts.slice(1).join(' ') : '';
 
-    const { data: newUser, error: createError } = await supabase
-      .from('users')
-      .insert({
-        email,
-        password_hash: passwordHash,
+    const generatedPassword = `BS_${Math.random().toString(36).slice(-8)}!`;
+    const finalPassword = providedPassword || generatedPassword;
+    const passwordHash = await bcrypt.hash(finalPassword, 10);
+
+    // Create Supabase Auth user so frontend signInWithPassword works with invite credentials.
+    const { data: authCreateData, error: authCreateError } = await supabase.auth.admin.createUser({
+      email,
+      password: finalPassword,
+      email_confirm: true,
+      user_metadata: {
         name,
         first_name: firstName,
         last_name: lastName,
         role,
-        profile_complete: false,
-        mentee_application_status: role === 'mentee' ? 'approved' : 'none',
-        mentor_application_status: role === 'mentor' ? 'approved' : 'none',
-        is_active: true,
-      })
-      .select('*')
-      .single();
+      },
+    });
 
-    if (createError) throw createError;
-
-    if (role === 'member') {
-      await supabase
-        .from('directory_members')
-        .insert({
-          user_id: newUser.id,
-          first_name: firstName,
-          last_name: lastName,
-          email,
-          area_of_work: 'Community Member',
-          current_role: 'Community Member',
-          organization: 'Bahujan Scholars',
-          comment: '',
-          member_role: 'member',
-          is_visible: true,
-        });
+    if (authCreateError) {
+      const authErrorMessage = authCreateError.message || 'Failed to create auth user';
+      if (/already|exists|registered/i.test(authErrorMessage)) {
+        return c.json({ success: false, error: 'User with this email already exists' }, 409);
+      }
+      throw authCreateError;
     }
+
+    const authUserId = authCreateData?.user?.id;
+    if (!authUserId) {
+      throw new Error('Failed to create auth user');
+    }
+
+    const userPayload = {
+      email,
+      password_hash: passwordHash,
+      name,
+      first_name: firstName,
+      last_name: lastName,
+      role,
+      profile_complete: false,
+      mentee_application_status: role === 'mentee' ? 'approved' : 'none',
+      mentor_application_status: role === 'mentor' ? 'approved' : 'none',
+      is_active: true,
+      email_verified: true,
+    };
+
+    const { data: existingProfile } = await supabase
+      .from('users')
+      .select('id')
+      .eq('id', authUserId)
+      .maybeSingle();
+
+    let newUser: any = null;
+
+    if (existingProfile) {
+      const { data: updatedUser, error: updateError } = await supabase
+        .from('users')
+        .update(userPayload)
+        .eq('id', authUserId)
+        .select('*')
+        .single();
+
+      if (updateError) throw updateError;
+      newUser = updatedUser;
+    } else {
+      const { data: insertedUser, error: createError } = await supabase
+        .from('users')
+        .insert({
+          id: authUserId,
+          ...userPayload,
+        })
+        .select('*')
+        .single();
+
+      if (createError) throw createError;
+      newUser = insertedUser;
+    }
+
+    await syncDirectoryForUser(newUser.id);
 
     const appBaseUrl = (Deno.env.get('APP_BASE_URL') || 'https://bahujanscholars.org').replace(/\/$/, '');
     const loginUrl = `${appBaseUrl}/login`;
@@ -1477,6 +1620,8 @@ app.on("PATCH", routes("/admin/users/:id/full"), async (c) => {
 
     if (fullUserError) throw fullUserError;
 
+    await syncDirectoryForUser(userId);
+
     return c.json({ success: true, user: fullUser });
   } catch (err) {
     console.error('❌ Error in full user update:', err);
@@ -1504,6 +1649,8 @@ app.on("PATCH", routes("/users/:id"), async (c) => {
       .single();
 
     if (error) throw error;
+
+    await syncDirectoryForUser(userId);
 
     return c.json({ success: true, user: updatedUser });
   } catch (err) {
@@ -1808,6 +1955,27 @@ app.on("GET", routes("/admin/directory"), async (c) => {
   } catch (error) {
     console.error('❌ Error fetching admin directory:', error);
     return c.json({ success: false, error: 'Failed to fetch directory' }, 500);
+  }
+});
+
+// Resync directory projection from users + role profiles
+app.on("POST", routes("/admin/directory/resync"), async (c) => {
+  try {
+    const authHeader = c.req.header('Authorization');
+    if (!authHeader) {
+      return c.json({ success: false, error: 'Unauthorized' }, 401);
+    }
+
+    const results = await syncDirectoryForAllUsers();
+
+    return c.json({
+      success: true,
+      message: 'Directory resync complete',
+      results,
+    });
+  } catch (error) {
+    console.error('❌ Error resyncing directory:', error);
+    return c.json({ success: false, error: 'Failed to resync directory' }, 500);
   }
 });
 

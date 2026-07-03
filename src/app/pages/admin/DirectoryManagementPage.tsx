@@ -10,6 +10,7 @@ export default function AdminDirectoryManagementPage() {
   const navigate = useNavigate();
   const [members, setMembers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [syncing, setSyncing] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [showMappingModal, setShowMappingModal] = useState(false);
@@ -170,6 +171,30 @@ export default function AdminDirectoryManagementPage() {
     }
   };
 
+  const handleResyncDirectory = async () => {
+    setSyncing(true);
+    try {
+      const resyncResp = await adminAPI.resyncDirectory();
+      if (!resyncResp?.success) {
+        toast.error(resyncResp?.error || 'Failed to resync directory');
+        return;
+      }
+
+      const refreshed = await directoryAPI.getMembers({ includeHidden: true });
+      if (refreshed.success) setMembers(refreshed.members || []);
+
+      const summary = resyncResp.results
+        ? `Synced ${resyncResp.results.processed} users`
+        : 'Directory resynced successfully';
+      toast.success(summary);
+    } catch (err) {
+      console.error('Resync error:', err);
+      toast.error('Failed to resync directory');
+    } finally {
+      setSyncing(false);
+    }
+  };
+
   const filteredMembers = members.filter((member) => {
     if (!searchQuery.trim()) return true;
 
@@ -210,6 +235,13 @@ export default function AdminDirectoryManagementPage() {
             <p className="text-gray-600">Manage imported directory entries, review profiles, and keep the member directory clean.</p>
           </div>
           <div className="flex items-center gap-2">
+            <button
+              onClick={handleResyncDirectory}
+              disabled={syncing}
+              className="inline-flex items-center gap-2 px-4 py-2.5 border border-gray-300 bg-white text-gray-700 rounded-lg hover:bg-gray-50 font-semibold disabled:opacity-60"
+            >
+              {syncing ? 'Syncing...' : 'Sync From Users'}
+            </button>
             <button onClick={() => setShowUploadModal(true)} className="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 font-semibold">
               <Upload className="w-4 h-4" />
               Upload CSV
