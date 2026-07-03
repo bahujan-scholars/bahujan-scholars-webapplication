@@ -48,7 +48,7 @@ export default function ScholarDirectoryPage() {
   useEffect(() => {
     const loadMembers = async () => {
       try {
-        const response = await directoryAPI.getMembers({ includeHidden: true, allowMockFallback: false });
+        const response = await directoryAPI.getMembers({ includeHidden: true });
         if (response.success) {
           setMembers(response.members || []);
         } else {

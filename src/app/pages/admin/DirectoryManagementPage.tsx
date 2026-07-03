@@ -20,7 +20,6 @@ export default function AdminDirectoryManagementPage() {
   const [rawCsvRows, setRawCsvRows] = useState<any[]>([]);
   const [columnMapping, setColumnMapping] = useState<{[k:string]: string}>({});
   const [defaultValues, setDefaultValues] = useState<{[k:string]: string}>({});
-  const [seeding, setSeeding] = useState(false);
 
   useEffect(() => {
     const fetchMembers = async () => {
@@ -171,25 +170,6 @@ export default function AdminDirectoryManagementPage() {
     }
   };
 
-  const handleSeedDirectory = async () => {
-    setSeeding(true);
-    try {
-      const resp = await adminAPI.seedDirectory();
-      if (resp && resp.success) {
-        toast.success('Directory seeded');
-        const refreshed = await directoryAPI.getMembers({ includeHidden: true });
-        if (refreshed.success) setMembers(refreshed.members || []);
-      } else {
-        toast.error(resp.error || 'Seeding failed');
-      }
-    } catch (err) {
-      console.error('Seed error:', err);
-      toast.error('Seeding failed');
-    } finally {
-      setSeeding(false);
-    }
-  };
-
   const filteredMembers = members.filter((member) => {
     if (!searchQuery.trim()) return true;
 
@@ -234,7 +214,6 @@ export default function AdminDirectoryManagementPage() {
               <Upload className="w-4 h-4" />
               Upload CSV
             </button>
-            <button onClick={handleSeedDirectory} className="px-4 py-2.5 border border-gray-300 bg-white rounded-lg hover:bg-gray-50 font-semibold text-gray-700">{seeding ? 'Seeding...' : 'Seed Directory'}</button>
           </div>
         </div>
 

@@ -6,61 +6,6 @@ const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsI
 
 const API_BASE_URL = `https://${projectId}.supabase.co/functions/v1/make-server-929e102c`;
 
-// ============================================================================
-// MOCK DATA FOR LOCAL FALLBACK
-// ============================================================================
-
-const MOCK_DIRECTORY_MEMBERS = [
-  {
-    id: '1',
-    first_name: 'Priya',
-    last_name: 'Sharma',
-    name: 'Dr. Priya Sharma',
-    email: 'priya.sharma@example.com',
-    institution: 'Stanford University',
-    degree: 'PhD in Computer Science',
-    field: 'Artificial Intelligence',
-    country: 'United States',
-    city: 'Stanford, CA',
-    year: '2020',
-    linkedIn: 'https://linkedin.com/in/priyasharma',
-    member_role: 'mentor',
-    is_visible: true
-  },
-  {
-    id: '2',
-    first_name: 'Rajesh',
-    last_name: 'Kumar',
-    name: 'Rajesh Kumar',
-    email: 'rajesh.kumar@example.com',
-    institution: 'MIT',
-    degree: 'PhD in Economics',
-    field: 'Development Economics',
-    country: 'United States',
-    city: 'Cambridge, MA',
-    year: '2019',
-    linkedIn: 'https://linkedin.com/in/rajeshkumar',
-    member_role: 'mentee',
-    is_visible: true
-  },
-  {
-    id: '3',
-    first_name: 'Anjali',
-    last_name: 'Desai',
-    name: 'Dr. Anjali Desai',
-    email: 'anjali.desai@example.com',
-    institution: 'University of Oxford',
-    degree: 'DPhil in Public Policy',
-    field: 'Social Policy',
-    country: 'United Kingdom',
-    city: 'Oxford',
-    year: '2021',
-    linkedIn: 'https://linkedin.com/in/anjalidesai',
-    member_role: 'member',
-    is_visible: true
-  }
-];
-
 const MOCK_ADMIN_STATS = {
   success: true,
   stats: {
@@ -527,20 +472,6 @@ export const adminAPI = {
     }
   },
 
-  // Seed sample directory data
-  seedDirectory: async () => {
-    try {
-      return await apiRequest('/admin/seed-directory', {
-        method: 'POST',
-      });
-    } catch (error) {
-      return {
-        success: false,
-        error: error instanceof Error ? error.message : 'Failed to seed directory'
-      };
-    }
-  },
-
   // Get admin stats
   getStats: async () => {
     try {
@@ -596,20 +527,15 @@ export const adminAPI = {
 
 export const directoryAPI = {
   // Get all directory members
-  getMembers: async (options: { includeHidden?: boolean; allowMockFallback?: boolean } = {}) => {
+  getMembers: async (options: { includeHidden?: boolean } = {}) => {
     try {
       return await apiRequest(options.includeHidden ? '/admin/directory' : '/directory');
     } catch (error) {
-      if (options.allowMockFallback === false) {
-        return {
-          success: false,
-          error: error instanceof Error ? error.message : 'Failed to load directory members',
-          members: []
-        };
-      }
-
-      console.log('Using mock directory members');
-      return { success: true, members: MOCK_DIRECTORY_MEMBERS };
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Failed to load directory members',
+        members: []
+      };
     }
   },
 
@@ -618,9 +544,11 @@ export const directoryAPI = {
     try {
       return await apiRequest(`/directory/${memberId}`);
     } catch (error) {
-      console.log('Using mock member data');
-      const member = MOCK_DIRECTORY_MEMBERS.find(m => m.id === memberId);
-      return { success: true, member: member || null };
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Failed to load member',
+        member: null
+      };
     }
   },
 
@@ -641,8 +569,7 @@ export const directoryAPI = {
         body: JSON.stringify(data),
       });
     } catch (error) {
-      console.log('Mock: Member updated locally');
-      return { success: true, message: 'Member updated (local mode)' };
+      return { success: false, error: error instanceof Error ? error.message : 'Failed to update member' };
     }
   },
 
@@ -653,8 +580,7 @@ export const directoryAPI = {
         method: 'DELETE',
       });
     } catch (error) {
-      console.log('Mock: Member deleted locally');
-      return { success: true, message: 'Member deleted (local mode)' };
+      return { success: false, error: error instanceof Error ? error.message : 'Failed to delete member' };
     }
   },
 };
