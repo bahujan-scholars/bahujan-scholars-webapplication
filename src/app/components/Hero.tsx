@@ -45,7 +45,7 @@ export function Hero() {
                   width={1080}
                   height={720}
                   loading="eager"
-                  fetchPriority="high"
+                  fetchpriority="high"
                 />
               </picture>
             </div>

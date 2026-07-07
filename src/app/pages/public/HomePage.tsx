@@ -143,7 +143,7 @@ export default function HomePage() {
                 alt="South Asian academics collaboration and learning"
                 className="relative w-full h-[360px] object-cover rounded-2xl shadow-2xl"
                 loading="eager"
-                fetchPriority="high"
+                fetchpriority="high"
                 sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 45vw"
               />
             </div>
