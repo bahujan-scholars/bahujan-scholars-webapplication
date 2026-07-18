@@ -1,10 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AdminLayout } from '@/app/components/AdminLayout';
 import { adminAPI, directoryAPI } from '@/app/utils/api';
 import { toast } from 'sonner';
 import Papa from 'papaparse';
-import { Eye, Search, Trash2, Upload, Users, AlertCircle, CheckCircle, ChevronDown } from 'lucide-react';
+import { Eye, Search, Trash2, Upload, Users, AlertCircle, CheckCircle, ChevronDown, X } from 'lucide-react';
 
 export default function AdminDirectoryManagementPage() {
   const navigate = useNavigate();
@@ -21,7 +21,10 @@ export default function AdminDirectoryManagementPage() {
   const [rawCsvRows, setRawCsvRows] = useState<any[]>([]);
   const [columnMapping, setColumnMapping] = useState<{[k:string]: string}>({});
   const [mappedPreview, setMappedPreview] = useState<any[]>([]);
+  const [showAllPreviewRows, setShowAllPreviewRows] = useState(false);
   const [expandedErrors, setExpandedErrors] = useState<Set<number>>(new Set());
+  const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+  const dropdownRefs = useRef<{[k:string]: HTMLDivElement | null}>({});
 
   useEffect(() => {
     const fetchMembers = async () => {
@@ -48,6 +51,7 @@ export default function AdminDirectoryManagementPage() {
       setRawCsvRows([]);
       setColumnMapping({});
       setMappedPreview([]);
+      setShowAllPreviewRows(false);
     }
   };
 
@@ -103,42 +107,95 @@ export default function AdminDirectoryManagementPage() {
 
     setUploading(true);
     try {
-      Papa.parse(selectedFile, {
-        header: true,
-        skipEmptyLines: true,
-        complete: (results) => {
-          const headers = results.meta.fields || [];
-          const rows = results.data || [];
+      const reader = new FileReader();
+      
+      reader.onload = (e) => {
+        try {
+          const content = e.target?.result as string;
           
-          if (headers.length === 0 || rows.length === 0) {
-            toast.error('CSV file is empty');
-            setUploading(false);
+          // Detect if file might be UTF-16 by checking for null bytes
+          const isUTF16 = content.charCodeAt(0) === 0xFF || content.charCodeAt(0) === 0xFE || 
+                         (content.length > 1 && content.charCodeAt(1) === 0);
+          
+          if (isUTF16) {
+            // For UTF-16 files, we need to re-read as ArrayBuffer and decode properly
+            const arrayReader = new FileReader();
+            arrayReader.onload = (ae) => {
+              const arrayBuffer = ae.target?.result as ArrayBuffer;
+              const view = new Uint8Array(arrayBuffer);
+              
+              // Detect byte order mark
+              let encoding = 'utf-8';
+              if (view[0] === 0xFF && view[1] === 0xFE) {
+                encoding = 'utf-16le';
+              } else if (view[0] === 0xFE && view[1] === 0xFF) {
+                encoding = 'utf-16be';
+              }
+              
+              const decoder = new TextDecoder(encoding);
+              const decodedContent = decoder.decode(arrayBuffer);
+              
+              parseCSVContent(decodedContent);
+            };
+            arrayReader.readAsArrayBuffer(selectedFile);
             return;
           }
-
-          setCsvHeaders(headers as string[]);
-          setRawCsvRows(rows);
           
-          const inferred = inferColumnMapping(headers as string[]);
-          setColumnMapping(inferred);
-          
-          const mapped = rows.map((row: any) => getMappedRow(row, inferred));
-          setMappedPreview(mapped);
-          
-          setShowUploadModal(false);
-          setShowPreviewModal(true);
-          setUploading(false);
-        },
-        error: (error) => {
-          toast.error(`CSV parse error: ${error.message}`);
+          // For regular UTF-8 files, parse directly
+          parseCSVContent(content);
+        } catch (err) {
+          console.error('FileReader error:', err);
+          toast.error('Failed to read file');
           setUploading(false);
         }
-      });
+      };
+      
+      reader.readAsText(selectedFile, 'UTF-8');
     } catch (err) {
       console.error('handleParseCSV error', err);
       toast.error('Failed to parse file');
       setUploading(false);
     }
+  };
+
+  const parseCSVContent = (content: string) => {
+    Papa.parse(content, {
+      header: true,
+      skipEmptyLines: true,
+      complete: (results) => {
+        let headers = (results.meta.fields || []) as string[];
+        const rows = results.data || [];
+        
+        // Sanitize headers: remove BOM, trim whitespace, filter empty
+        headers = headers
+          .map((h) => (h || '').replace(/^\uFEFF/, '').trim())
+          .filter((h) => h.length > 0);
+        
+        if (headers.length === 0 || rows.length === 0) {
+          toast.error('CSV file is empty or has no valid columns');
+          setUploading(false);
+          return;
+        }
+
+        setCsvHeaders(headers);
+        setRawCsvRows(rows);
+        
+        const inferred = inferColumnMapping(headers);
+        setColumnMapping(inferred);
+        
+        const mapped = rows.map((row: any) => getMappedRow(row, inferred));
+        setMappedPreview(mapped);
+        setShowAllPreviewRows(false);
+        
+        setShowUploadModal(false);
+        setShowPreviewModal(true);
+        setUploading(false);
+      },
+      error: (error) => {
+        toast.error(`CSV parse error: ${error.message}`);
+        setUploading(false);
+      }
+    });
   };
 
   const handleConfirmImport = async () => {
@@ -154,14 +211,13 @@ export default function AdminDirectoryManagementPage() {
       }
     });
 
-    if (invalidRows.length > 0) {
-      toast.error(`${invalidRows.length} row(s) have validation errors`);
-      return;
-    }
-
     if (validRows.length === 0) {
       toast.error('No valid rows to import');
       return;
+    }
+
+    if (invalidRows.length > 0) {
+      toast(`${invalidRows.length} row(s) have validation errors and will be skipped`);
     }
 
     setUploading(true);
@@ -196,6 +252,43 @@ export default function AdminDirectoryManagementPage() {
     setColumnMapping((prev) => ({ ...prev, [target]: header }));
     const mapped = rawCsvRows.map((row: any) => getMappedRow(row, { ...columnMapping, [target]: header }));
     setMappedPreview(mapped);
+    setOpenDropdown(null);
+  };
+
+  const CustomHeaderSelect = ({ target, value }: { target: string; value: string }) => {
+    const isOpen = openDropdown === target;
+    
+    return (
+      <div className="relative" ref={(el) => el && (dropdownRefs.current[target] = el)}>
+        <button
+          onClick={() => setOpenDropdown(isOpen ? null : target)}
+          className="w-full px-2 py-2 border border-gray-300 rounded text-sm bg-white text-left flex items-center justify-between hover:bg-gray-50 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+        >
+          <span className="truncate text-gray-900">{value ? `${value.substring(0, 25)}${value.length > 25 ? '...' : ''}` : '-- auto detect --'}</span>
+          <ChevronDown className="w-4 h-4 text-gray-400 flex-shrink-0" />
+        </button>
+        {isOpen && (
+          <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-300 rounded shadow-lg z-50 max-h-48 overflow-y-auto">
+            <button
+              onClick={() => handleColumnMappingChange(target, '')}
+              className="w-full text-left px-3 py-2 hover:bg-emerald-50 text-sm text-gray-900 border-b"
+            >
+              -- auto detect --
+            </button>
+            {csvHeaders.map((header) => (
+              <button
+                key={header}
+                onClick={() => handleColumnMappingChange(target, header)}
+                className={`w-full text-left px-3 py-2 hover:bg-emerald-50 text-sm ${ value === header ? 'bg-emerald-100 text-emerald-900 font-semibold' : 'text-gray-900'}`}
+                title={header}
+              >
+                {header}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    );
   };
 
   const handleDeleteMember = async (memberId: string) => {
@@ -426,10 +519,7 @@ export default function AdminDirectoryManagementPage() {
                   {['firstName', 'lastName', 'email', 'organization', 'areaOfWork', 'currentRole', 'comment', 'role'].map((target) => (
                     <div key={target}>
                       <label className="block text-xs font-medium text-gray-700 mb-1 capitalize">{target.replace(/([A-Z])/g, ' $1')}</label>
-                      <select value={columnMapping[target] || ''} onChange={(e) => handleColumnMappingChange(target, e.target.value)} className="w-full px-2 py-1 border border-gray-300 rounded text-xs focus:ring-2 focus:ring-emerald-500">
-                        <option value="">-- auto --</option>
-                        {csvHeaders.map((h) => <option key={h} value={h}>{h}</option>)}
-                      </select>
+                      <CustomHeaderSelect target={target} value={columnMapping[target] || ''} />
                     </div>
                   ))}
                 </div>
@@ -437,7 +527,9 @@ export default function AdminDirectoryManagementPage() {
 
               {/* Preview Table */}
               <div className="mb-6">
-                <h3 className="text-sm font-semibold text-gray-900 mb-3">Data Preview (first 10 rows)</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-3">
+                  Data Preview ({showAllPreviewRows ? 'all rows' : 'first 10 rows'})
+                </h3>
                 <div className="overflow-x-auto border border-gray-200 rounded-lg">
                   <table className="w-full text-xs">
                     <thead className="bg-gray-100 border-b">
@@ -452,7 +544,7 @@ export default function AdminDirectoryManagementPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {mappedPreview.slice(0, 10).map((row, idx) => {
+                      {(showAllPreviewRows ? mappedPreview : mappedPreview.slice(0, 10)).map((row, idx) => {
                         const { valid, errors } = validateRow(row, idx);
                         return (
                           <tr key={idx} className={valid ? 'bg-white border-b' : 'bg-red-50 border-b'}>
@@ -485,7 +577,18 @@ export default function AdminDirectoryManagementPage() {
                     </tbody>
                   </table>
                 </div>
-                {mappedPreview.length > 10 && <p className="text-xs text-gray-600 mt-2">Showing 10 of {mappedPreview.length} rows</p>}
+                {mappedPreview.length > 10 && (
+                  <div className="mt-3 flex justify-center">
+                    <button
+                      type="button"
+                      onClick={() => setShowAllPreviewRows((prev) => !prev)}
+                      className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-700 hover:text-emerald-800"
+                    >
+                      <ChevronDown className={`w-4 h-4 transition-transform ${showAllPreviewRows ? 'rotate-180' : ''}`} />
+                      {showAllPreviewRows ? 'Show first 10 rows' : `Show all ${mappedPreview.length} rows`}
+                    </button>
+                  </div>
+                )}
               </div>
 
               {/* Summary */}
@@ -507,7 +610,7 @@ export default function AdminDirectoryManagementPage() {
               <div className="flex gap-3 justify-end">
                 <button onClick={() => { setShowPreviewModal(false); setShowUploadModal(true); }} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Back</button>
                 <button onClick={() => { setShowPreviewModal(false); setSelectedFile(null); setCsvHeaders([]); setRawCsvRows([]); setColumnMapping({}); setMappedPreview([]); }} className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">Cancel</button>
-                <button onClick={handleConfirmImport} disabled={uploading || mappedPreview.filter((r, i) => !validateRow(r, i).valid).length > 0} className="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 disabled:opacity-50">{uploading ? 'Importing...' : 'Confirm & Import'}</button>
+                <button onClick={handleConfirmImport} disabled={uploading || mappedPreview.length === 0} className="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 disabled:opacity-50">{uploading ? 'Importing...' : 'Confirm & Import'}</button>
               </div>
             </div>
           </div>

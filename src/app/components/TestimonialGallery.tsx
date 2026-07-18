@@ -420,7 +420,7 @@ export default function TestimonialGallery({ mode = "full" }: TestimonialGallery
 
                             {/* Remaining 6 - shown on click */}
                             {showAllWebinars && (
-                                <div className="grid md:grid-cols-2 gap-6 mb-6">
+                                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
                                     <div className="bg-white rounded-2xl shadow-sm border border-emerald-100 p-5 sm:p-6 hover:shadow-md transition-all">
                                         <div className="flex items-start gap-4 mb-4"><div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-sky-100 text-sky-800 flex items-center justify-center font-bold text-lg flex-shrink-0 border-2 border-sky-200">VA</div><Quote className="w-8 h-8 text-sky-600 opacity-60 ml-auto" /></div>
                                         <p className={`text-gray-700 leading-relaxed ${!expandedTestimonials.has("webinar-4") ? "line-clamp-3" : ""}`}>In the times of the Information and the gradually Disinformation Age, developments of 'nodes' have also been noticed.</p>
@@ -491,6 +491,18 @@ export default function TestimonialGallery({ mode = "full" }: TestimonialGallery
                                             </div>
                                         )}
                                         <div className="mt-4 pt-4 border-t border-gray-100 font-semibold text-gray-900">Shaitsta Patel, Assistant Professor, UC San Diego</div>
+                                    </div>
+
+                                    <div className="bg-white rounded-2xl shadow-sm border border-emerald-100 p-5 sm:p-6 hover:shadow-md transition-all">
+                                        <div className="flex items-start gap-4 mb-4"><div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-teal-100 text-teal-800 flex items-center justify-center font-bold text-lg flex-shrink-0 border-2 border-teal-200">GP</div><Quote className="w-8 h-8 text-teal-600 opacity-60 ml-auto" /></div>
+                                        <p className={`text-gray-700 leading-relaxed ${!expandedTestimonials.has("webinar-10") ? "line-clamp-3" : ""}`}>As a faculty member, participating in the Bahujan Scholars webinar and personalized mentoring initiatives has been profoundly inspiring.</p>
+                                        <button onClick={() => toggleTestimonial("webinar-10")} className="inline-flex items-center gap-1 text-emerald-700 hover:text-emerald-800 font-semibold text-[13px] transition-colors mt-2">{expandedTestimonials.has("webinar-10") ? <><ChevronUp className="w-3.5 h-3.5" />Read Less</> : <><ChevronDown className="w-3.5 h-3.5" />Read More</>}</button>
+                                        {expandedTestimonials.has("webinar-10") && (
+                                            <div className="mt-4 pt-4 border-t border-gray-100">
+                                                <p className="text-gray-700 text-[14px] leading-relaxed">Witnessing the immense intellectual energy of these scholars highlights why structured mentorship support is so critical. The programs do more than provide academic and professional guidance; they actively cultivate transformative networking opportunities and build vital social capital for students and scholars navigating spaces historically closed to them. For underrepresented scholars, bridging these systemic gaps turns individual potential into social transformation. I am proud to contribute to the mentorship initiative that does not just democratize access to quality higher education, but builds a global network for scholars from Bahujan communities.</p>
+                                            </div>
+                                        )}
+                                        <div className="mt-4 pt-4 border-t border-gray-100 font-semibold text-gray-900">Gaurav Pathania, Faculty at Eastern Mennonite University</div>
                                     </div>
                                 </div>
                             )}

@@ -9,7 +9,7 @@ import neelaveniPhoto from "@/assets/photo-neelaveni.webp";
 interface TeamMember {
   name: string;
   role: string;
-  image: any;
+  image?: any;
   preview: string;
   highlights: string[];
   fullBio: string[];
@@ -79,6 +79,21 @@ export default function BackgroundPage() {
         "Neelaveni Ambati is the Website Developer for Bahujan Scholars, responsible for designing and building the organization's online presence. With expertise in UI/UX design and WordPress development, she brings a strong eye for layout, usability, and visual communication to her work. Neelaveni currently manages the website's development and server deployment, ensuring the platform effectively serves the Bahujan Scholars community."
       ],
       credentials: []
+    },
+    {
+      name: "Sanket Shinde",
+      role: "Outreach Coordinator",
+      preview: "BA Social Science (Honours) student at Azim Premji University, Bengaluru, with a minor in Technology for Social Good.",
+      highlights: [
+        "Research focus: Ambedkarite hip-hop and rap as anti-caste cultural resistance",
+        "Committed to knowledge accessibility for Bahujan communities",
+        "Actively engages and supports students from diverse backgrounds"
+      ],
+      fullBio: [
+        "Sanket Shinde is a BA Social Science (Honours) student at Azim Premji University, Bengaluru, with a minor in Technology for Social Good. His research focuses on Ambedkarite hip-hop and rap as forms of cultural resistance and anti-caste expression.",
+        "He believes in countering the situatedness of knowledge by spreading knowledge to the Bahujan communities. He is committed to making knowledge more accessible and has been actively involved in reaching and engaging with students from diverse backgrounds."
+      ],
+      credentials: ["Azim Premji University", "Technology for Social Good"]
     }
   ];
 
@@ -113,16 +128,27 @@ export default function BackgroundPage() {
                 {/* Photo */}
                 <div className="flex items-center justify-center p-6 bg-gradient-to-br from-slate-50 to-white">
                   <div className="relative w-32 h-32 flex-shrink-0">
-                    <img
-                      src={member.image}
-                      alt={member.name}
-                      className={`w-full h-full object-cover rounded-full ${index === 1 ? "object-top" : ""}`}
-                      style={
-                        index === 0 ? { objectPosition: '65% center' } :
-                        index === 2 ? { objectPosition: 'center 30%' } :
-                        undefined
-                      }
-                    />
+                    {member.image ? (
+                      <img
+                        src={member.image}
+                        alt={member.name}
+                        className={`w-full h-full object-cover rounded-full ${index === 1 ? "object-top" : ""}`}
+                        style={
+                          index === 0 ? { objectPosition: '65% center' } :
+                          index === 2 ? { objectPosition: 'center 30%' } :
+                          undefined
+                        }
+                      />
+                    ) : (
+                      <div className="w-full h-full rounded-full bg-gradient-to-br from-emerald-100 to-teal-200 text-teal-900 flex items-center justify-center font-bold text-3xl">
+                        {member.name
+                          .split(' ')
+                          .filter(Boolean)
+                          .slice(0, 2)
+                          .map((part) => part[0])
+                          .join('')}
+                      </div>
+                    )}
                     {/* Gradient Overlay */}
                     <div className="absolute inset-0 bg-gradient-to-t from-gray-900/10 to-transparent rounded-full"></div>
                   </div>

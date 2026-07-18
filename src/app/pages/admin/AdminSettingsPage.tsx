@@ -67,6 +67,16 @@ export default function AdminSettingsPage() {
     setSettings(prev => ({ ...prev, [key]: value }));
   };
 
+  const updateNumericSetting = (key: 'maxMenteesPerMentor' | 'sessionDuration', value: string, fallback: number) => {
+    const parsed = Number.parseInt(value, 10);
+    if (!Number.isFinite(parsed)) {
+      updateSetting(key, fallback);
+      return;
+    }
+
+    updateSetting(key, parsed);
+  };
+
   return (
     <AdminLayout>
       <div className="max-w-5xl mx-auto px-6 py-8">
@@ -240,7 +250,7 @@ export default function AdminSettingsPage() {
                   <input
                     type="number"
                     value={settings.maxMenteesPerMentor}
-                    onChange={(e) => updateSetting('maxMenteesPerMentor', parseInt(e.target.value))}
+                    onChange={(e) => updateNumericSetting('maxMenteesPerMentor', e.target.value, defaultSettings.maxMenteesPerMentor)}
                     className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
                     min="1"
                     max="20"
@@ -254,7 +264,7 @@ export default function AdminSettingsPage() {
                   <input
                     type="number"
                     value={settings.sessionDuration}
-                    onChange={(e) => updateSetting('sessionDuration', parseInt(e.target.value))}
+                    onChange={(e) => updateNumericSetting('sessionDuration', e.target.value, defaultSettings.sessionDuration)}
                     className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
                     min="15"
                     step="15"

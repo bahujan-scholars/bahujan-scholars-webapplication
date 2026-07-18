@@ -117,6 +117,55 @@ function profileRecord(value: any): Record<string, any> {
   return {};
 }
 
+async function getPlatformSettings() {
+  try {
+    const { data, error } = await supabase
+      .from('platform_settings')
+      .select('settings')
+      .eq('id', 'default')
+      .maybeSingle();
+
+    if (error) {
+      console.warn('⚠️ Failed to read platform settings, using defaults:', error.message);
+      return DEFAULT_PLATFORM_SETTINGS;
+    }
+
+    return { ...DEFAULT_PLATFORM_SETTINGS, ...(data?.settings || {}) };
+  } catch (err) {
+    console.warn('⚠️ Platform settings unavailable, using defaults:', err);
+    return DEFAULT_PLATFORM_SETTINGS;
+  }
+}
+
+async function getRequesterUser(authHeader?: string): Promise<{ id: string; role: string } | null> {
+  if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
+
+  const token = authHeader.substring(7);
+  let userId = await verifyToken(token);
+
+  if (!userId) {
+    const { data: authData, error: authError } = await supabase.auth.getUser(token);
+    if (!authError && authData?.user?.id) {
+      userId = authData.user.id;
+    }
+  }
+
+  if (!userId) return null;
+
+  const { data: user, error } = await supabase
+    .from('users')
+    .select('id, role')
+    .eq('id', userId)
+    .maybeSingle();
+
+  if (error || !user) return null;
+
+  return {
+    id: user.id,
+    role: String(user.role || '').toLowerCase(),
+  };
+}
+
 async function syncDirectoryForUser(userId: string): Promise<{ synced: boolean; action: 'upserted' | 'deleted' | 'skipped'; reason?: string }> {
   const { data: userWithProfiles, error: userError } = await supabase
     .from('users')
@@ -380,9 +429,17 @@ app.on("POST", routes("/signup"), async (c) => {
     // Hash password
     const passwordHash = await bcrypt.hash(password, 10);
 
-    // Determine application status based on role
-    const menteeStatus = role === 'mentee' ? 'pending' : 'none';
-    const mentorStatus = role === 'mentor' ? 'pending' : 'none';
+    const platformSettings = await getPlatformSettings();
+    const autoApproveMentors = Boolean(platformSettings.autoApproveMentors);
+    const autoApproveMentees = Boolean(platformSettings.autoApproveMentees);
+
+    // Determine application status based on role and live admin settings
+    const menteeStatus = role === 'mentee' ? (autoApproveMentees ? 'approved' : 'pending') : 'none';
+    const mentorStatus = role === 'mentor' ? (autoApproveMentors ? 'approved' : 'pending') : 'none';
+    const profileComplete =
+      role === 'member' ||
+      (role === 'mentor' && autoApproveMentors) ||
+      (role === 'mentee' && autoApproveMentees);
 
     // Create user
     const { data: newUser, error: userError } = await supabase
@@ -394,7 +451,7 @@ app.on("POST", routes("/signup"), async (c) => {
         first_name: firstName,
         last_name: lastName,
         role: role,
-        profile_complete: role === 'member', // Members are complete immediately
+        profile_complete: profileComplete,
         mentee_application_status: menteeStatus,
         mentor_application_status: mentorStatus,
       })
@@ -420,15 +477,24 @@ app.on("POST", routes("/signup"), async (c) => {
         console.error('❌ Mentor profile creation error:', mentorError);
       }
 
-      // Send admin notification, but do not block signup on email provider failures
-      try {
-        await sendEmail(
-          'admin@bahujanscholars.org',
-          'New Mentor Application',
-          `<p>New mentor application from ${firstName} ${lastName} (${email})</p>`
-        );
-      } catch (emailError) {
-        console.warn('⚠️ Mentor admin notification failed (non-blocking):', emailError);
+      if (autoApproveMentors) {
+        await supabase
+          .from('mentor_profiles')
+          .update({ approved_date: new Date().toISOString() })
+          .eq('user_id', newUser.id);
+      }
+
+      // Admin notifications follow live settings
+      if (platformSettings.emailNotifications && platformSettings.mentorApprovalNotify) {
+        try {
+          await sendEmail(
+            platformSettings.supportEmail || 'admin@bahujanscholars.org',
+            'New Mentor Application',
+            `<p>New mentor application from ${firstName} ${lastName} (${email})</p>`
+          );
+        } catch (emailError) {
+          console.warn('⚠️ Mentor admin notification failed (non-blocking):', emailError);
+        }
       }
     }
 
@@ -453,15 +519,24 @@ app.on("POST", routes("/signup"), async (c) => {
         console.error('❌ Mentee profile creation error:', menteeError);
       }
 
-      // Send admin notification, but do not block signup on email provider failures
-      try {
-        await sendEmail(
-          'admin@bahujanscholars.org',
-          'New Mentee Application',
-          `<p>New mentee application from ${firstName} ${lastName} (${email})</p>`
-        );
-      } catch (emailError) {
-        console.warn('⚠️ Mentee admin notification failed (non-blocking):', emailError);
+      if (autoApproveMentees) {
+        await supabase
+          .from('mentee_profiles')
+          .update({ approved_date: new Date().toISOString() })
+          .eq('user_id', newUser.id);
+      }
+
+      // Admin notifications follow live settings
+      if (platformSettings.emailNotifications && platformSettings.menteeApprovalNotify) {
+        try {
+          await sendEmail(
+            platformSettings.supportEmail || 'admin@bahujanscholars.org',
+            'New Mentee Application',
+            `<p>New mentee application from ${firstName} ${lastName} (${email})</p>`
+          );
+        } catch (emailError) {
+          console.warn('⚠️ Mentee admin notification failed (non-blocking):', emailError);
+        }
       }
     }
 
@@ -481,6 +556,25 @@ app.on("POST", routes("/signup"), async (c) => {
           member_role: 'member',
           is_visible: true
         });
+
+      if (platformSettings.emailNotifications && platformSettings.newUserNotify) {
+        try {
+          await sendEmail(
+            platformSettings.supportEmail || 'admin@bahujanscholars.org',
+            'New Community Member Signup',
+            `<p>New community member signup from ${firstName} ${lastName} (${email})</p>`
+          );
+        } catch (emailError) {
+          console.warn('⚠️ New member admin notification failed (non-blocking):', emailError);
+        }
+      }
+    }
+
+    // Keep directory in sync for all roles, especially when auto-approval is enabled
+    try {
+      await syncDirectoryForUser(newUser.id);
+    } catch (syncErr) {
+      console.warn('⚠️ Directory sync after signup failed (non-blocking):', syncErr);
     }
 
     // Generate token
@@ -666,8 +760,15 @@ app.on("POST", routes("/auth/sync-signup-profile"), async (c) => {
     const name = metadata.name || profile.name || `${firstName} ${lastName}`.trim();
     const email = (authUser.email || '').toLowerCase();
 
-    const menteeStatus = role === 'mentee' ? 'pending' : 'none';
-    const mentorStatus = role === 'mentor' ? 'pending' : 'none';
+    const platformSettings = await getPlatformSettings();
+    const autoApproveMentors = Boolean(platformSettings.autoApproveMentors);
+    const autoApproveMentees = Boolean(platformSettings.autoApproveMentees);
+    const menteeStatus = role === 'mentee' ? (autoApproveMentees ? 'approved' : 'pending') : 'none';
+    const mentorStatus = role === 'mentor' ? (autoApproveMentors ? 'approved' : 'pending') : 'none';
+    const profileComplete =
+      role === 'member' ||
+      (role === 'mentor' && autoApproveMentors) ||
+      (role === 'mentee' && autoApproveMentees);
 
     const { error: userError } = await supabase
       .from('users')
@@ -678,7 +779,7 @@ app.on("POST", routes("/auth/sync-signup-profile"), async (c) => {
         first_name: firstName,
         last_name: lastName,
         role,
-        profile_complete: role === 'member',
+        profile_complete: profileComplete,
         mentee_application_status: menteeStatus,
         mentor_application_status: mentorStatus,
         email_verified: Boolean(authUser.email_confirmed_at),
@@ -1738,23 +1839,47 @@ app.on("POST", routes("/admin/import-directory"), async (c) => {
       skipped: 0,
       errors: [] as string[]
     };
+    const seenEmailsInBatch = new Set<string>();
 
     for (const member of members) {
       try {
         const { firstName, lastName, email, areaOfWork, currentRole, organization, comment, role } = member;
+        const normalizedEmail = String(email || '').trim().toLowerCase();
 
-        // Check for duplicates (same name AND same email)
-        const { data: existing } = await supabase
+        if (!normalizedEmail) {
+          results.errors.push(`${firstName || 'Unknown'} ${lastName || 'Member'}: Missing email`);
+          continue;
+        }
+
+        if (seenEmailsInBatch.has(normalizedEmail)) {
+          results.skipped++;
+          console.log(`⏭️  Skipped duplicate in upload batch: ${normalizedEmail}`);
+          continue;
+        }
+
+        // Check for duplicates in directory by email only (case-insensitive)
+        const { data: existingDirectoryEmail } = await supabase
           .from('directory_members')
           .select('id')
-          .eq('email', email.toLowerCase())
-          .eq('first_name', firstName)
-          .eq('last_name', lastName)
-          .single();
+          .ilike('email', normalizedEmail)
+          .maybeSingle();
 
-        if (existing) {
+        if (existingDirectoryEmail) {
           results.skipped++;
-          console.log(`⏭️  Skipped duplicate: ${firstName} ${lastName} (${email})`);
+          console.log(`⏭️  Skipped existing directory email: ${normalizedEmail}`);
+          continue;
+        }
+
+        // Also skip if email already exists as a platform user
+        const { data: existingUserEmail } = await supabase
+          .from('users')
+          .select('id')
+          .ilike('email', normalizedEmail)
+          .maybeSingle();
+
+        if (existingUserEmail) {
+          results.skipped++;
+          console.log(`⏭️  Skipped existing user email: ${normalizedEmail}`);
           continue;
         }
 
@@ -1764,7 +1889,7 @@ app.on("POST", routes("/admin/import-directory"), async (c) => {
           .insert({
             first_name: firstName,
             last_name: lastName,
-            email: email.toLowerCase(),
+            email: normalizedEmail,
             area_of_work: areaOfWork,
             current_role: currentRole,
             organization: organization,
@@ -1778,6 +1903,7 @@ app.on("POST", routes("/admin/import-directory"), async (c) => {
           results.errors.push(`${firstName} ${lastName}: ${insertError.message}`);
         } else {
           results.imported++;
+          seenEmailsInBatch.add(normalizedEmail);
           console.log(`✅ Imported: ${firstName} ${lastName}`);
         }
 
@@ -1869,15 +1995,29 @@ app.on("POST", routes("/admin/import-users"), async (c) => {
     if (!users || !Array.isArray(users)) return c.json({ success: false, error: 'Invalid users array' }, 400);
 
     const results = { created: 0, skipped: 0, errors: [] as string[] };
+    const seenEmailsInBatch = new Set<string>();
 
     for (const u of users) {
       try {
         const email = (u.email || '').trim().toLowerCase();
         if (!email) { results.errors.push('Missing email'); continue; }
 
-        // Check existing in users table
-        const { data: existingUser } = await supabase.from('users').select('id').eq('email', email).maybeSingle();
+        if (seenEmailsInBatch.has(email)) {
+          results.skipped++;
+          continue;
+        }
+
+        // Check existing in users table (case-insensitive)
+        const { data: existingUser } = await supabase.from('users').select('id').ilike('email', email).maybeSingle();
         if (existingUser) { results.skipped++; continue; }
+
+        // Prevent duplicate account import when email already exists in directory entries
+        const { data: existingDirectoryEmail } = await supabase
+          .from('directory_members')
+          .select('id')
+          .ilike('email', email)
+          .maybeSingle();
+        if (existingDirectoryEmail) { results.skipped++; continue; }
 
         const password = u.password || Math.random().toString(36).slice(-10);
         const password_hash = await bcrypt.hash(password, 10);
@@ -1914,6 +2054,7 @@ app.on("POST", routes("/admin/import-users"), async (c) => {
         }
 
         results.created++;
+        seenEmailsInBatch.add(email);
 
         // Optionally send onboarding email (best-effort)
         try {
@@ -2068,16 +2209,29 @@ app.on("POST", routes("/admin/seed-directory"), async (c) => {
 // Get directory members
 app.on("GET", routes("/directory"), async (c) => {
   try {
+    const platformSettings = await getPlatformSettings();
     const authHeader = c.req.header('Authorization');
-    if (!authHeader) {
+    const requester = await getRequesterUser(authHeader);
+
+    if (!requester && !platformSettings.memberDirectoryPublic) {
       return c.json({ success: false, error: 'Unauthorized' }, 401);
     }
 
-    const { data: members, error } = await supabase
+    let query = supabase
       .from('directory_members')
       .select('*')
       .eq('is_visible', true)
       .order('created_at', { ascending: false });
+
+    if (requester?.role === 'mentor' && !platformSettings.mentorCanViewAllMentees) {
+      query = query.neq('member_role', 'mentee');
+    }
+
+    if (requester?.role === 'mentee' && !platformSettings.menteeCanSearchMentors) {
+      query = query.eq('user_id', requester.id);
+    }
+
+    const { data: members, error } = await query;
 
     if (error) throw error;
 
@@ -2093,9 +2247,11 @@ app.on("GET", routes("/directory"), async (c) => {
 app.on("GET", routes("/directory/:id"), async (c) => {
   try {
     const memberId = c.req.param('id');
+    const platformSettings = await getPlatformSettings();
     const authHeader = c.req.header('Authorization');
+    const requester = await getRequesterUser(authHeader);
     
-    if (!authHeader) {
+    if (!requester && !platformSettings.memberDirectoryPublic) {
       return c.json({ success: false, error: 'Unauthorized' }, 401);
     }
 
@@ -2106,6 +2262,14 @@ app.on("GET", routes("/directory/:id"), async (c) => {
       .single();
 
     if (error) throw error;
+
+    if (requester?.role === 'mentor' && !platformSettings.mentorCanViewAllMentees && member?.member_role === 'mentee') {
+      return c.json({ success: false, error: 'Forbidden' }, 403);
+    }
+
+    if (requester?.role === 'mentee' && !platformSettings.menteeCanSearchMentors && member?.user_id !== requester.id) {
+      return c.json({ success: false, error: 'Forbidden' }, 403);
+    }
 
     return c.json({ success: true, member });
 
@@ -2337,9 +2501,26 @@ app.on("PUT", routes("/admin/settings"), async (c) => {
     }
 
     const body = await c.req.json();
-    const settings = { ...DEFAULT_PLATFORM_SETTINGS, ...(body.settings || {}) };
 
-    const { data, error } = await supabase
+    const { data: existing, error: existingError } = await supabase
+      .from('platform_settings')
+      .select('settings')
+      .eq('id', 'default')
+      .maybeSingle();
+
+    if (existingError) throw existingError;
+
+    const settings = {
+      ...DEFAULT_PLATFORM_SETTINGS,
+      ...(existing?.settings || {}),
+      ...(body.settings || {})
+    };
+
+    let data: any = null;
+    let error: any = null;
+
+    // Some environments may not have `updated_at` on platform_settings.
+    ({ data, error } = await supabase
       .from('platform_settings')
       .upsert({
         id: 'default',
@@ -2347,7 +2528,15 @@ app.on("PUT", routes("/admin/settings"), async (c) => {
         updated_at: new Date().toISOString()
       })
       .select('settings')
-      .single();
+      .single());
+
+    if (error && String(error.message || '').toLowerCase().includes('updated_at')) {
+      ({ data, error } = await supabase
+        .from('platform_settings')
+        .upsert({ id: 'default', settings })
+        .select('settings')
+        .single());
+    }
 
     if (error) throw error;
 

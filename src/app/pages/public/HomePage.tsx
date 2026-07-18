@@ -188,11 +188,11 @@ export default function HomePage() {
                 <p className="text-gray-700 leading-relaxed text-base">
                   Our webinars have engaged over{" "}
                   <span className="font-bold text-emerald-800">
-                    1,300 live participants
+                    1,500+ live participants
                   </span>
                   , with an additional{" "}
                   <span className="font-bold text-emerald-800">
-                    2,400+ viewers
+                    3,100+ viewers
                   </span>{" "}
                   accessing recordings via our YouTube channel.
                 </p>
