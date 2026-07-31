@@ -5,6 +5,7 @@ import { Link, useNavigate } from "react-router-dom";
 import bharatPhoto from "@/assets/photo-bharat.webp";
 import poojaPhoto from "@/assets/photo-pooja.webp";
 import neelaveniPhoto from "@/assets/photo-neelaveni.webp";
+import sanketPhoto from "@/assets/photo-sanket.jpeg";
 
 interface TeamMember {
   name: string;
@@ -65,6 +66,22 @@ export default function BackgroundPage() {
       credentials: ["National Law University Patna", "University of Arizona Law"]
     },
     {
+      name: "Sanket Shinde",
+      role: "Outreach Coordinator",
+      image: sanketPhoto,
+      preview: "BA Social Science (Honours) student at Azim Premji University, Bengaluru, with a minor in Technology for Social Good.",
+      highlights: [
+        "Research focus: Ambedkarite hip-hop and rap as anti-caste cultural resistance",
+        "Committed to knowledge accessibility for Bahujan communities",
+        "Actively engages and supports students from diverse backgrounds"
+      ],
+      fullBio: [
+        "Sanket Shinde is a BA Social Science (Honours) student at Azim Premji University, Bengaluru, with a minor in Technology for Social Good. His research focuses on Ambedkarite hip-hop and rap as forms of cultural resistance and anti-caste expression.",
+        "He believes in countering the situatedness of knowledge by spreading knowledge to the Bahujan communities. He is committed to making knowledge more accessible and has been actively involved in reaching and engaging with students from diverse backgrounds."
+      ],
+      credentials: ["Azim Premji University", "Technology for Social Good"]
+    },
+    {
       name: "Neelaveni Ambati",
       role: "Website Developer",
       image: neelaveniPhoto,
@@ -79,21 +96,6 @@ export default function BackgroundPage() {
         "Neelaveni Ambati is the Website Developer for Bahujan Scholars, responsible for designing and building the organization's online presence. With expertise in UI/UX design and WordPress development, she brings a strong eye for layout, usability, and visual communication to her work. Neelaveni currently manages the website's development and server deployment, ensuring the platform effectively serves the Bahujan Scholars community."
       ],
       credentials: []
-    },
-    {
-      name: "Sanket Shinde",
-      role: "Outreach Coordinator",
-      preview: "BA Social Science (Honours) student at Azim Premji University, Bengaluru, with a minor in Technology for Social Good.",
-      highlights: [
-        "Research focus: Ambedkarite hip-hop and rap as anti-caste cultural resistance",
-        "Committed to knowledge accessibility for Bahujan communities",
-        "Actively engages and supports students from diverse backgrounds"
-      ],
-      fullBio: [
-        "Sanket Shinde is a BA Social Science (Honours) student at Azim Premji University, Bengaluru, with a minor in Technology for Social Good. His research focuses on Ambedkarite hip-hop and rap as forms of cultural resistance and anti-caste expression.",
-        "He believes in countering the situatedness of knowledge by spreading knowledge to the Bahujan communities. He is committed to making knowledge more accessible and has been actively involved in reaching and engaging with students from diverse backgrounds."
-      ],
-      credentials: ["Azim Premji University", "Technology for Social Good"]
     }
   ];
 
@@ -135,7 +137,8 @@ export default function BackgroundPage() {
                         className={`w-full h-full object-cover rounded-full ${index === 1 ? "object-top" : ""}`}
                         style={
                           index === 0 ? { objectPosition: '65% center' } :
-                          index === 2 ? { objectPosition: 'center 30%' } :
+                          index === 2 ? { objectPosition: 'center 0%' } :
+                          index === 3 ? { objectPosition: 'center 30%' } :
                           undefined
                         }
                       />
