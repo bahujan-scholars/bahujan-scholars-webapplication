@@ -212,21 +212,6 @@ export function MemberLayout({ children }: { children: React.ReactNode }) {
             </Link>
           </div>
 
-          {/* SCHOLAR DIRECTORY */}
-          <div>
-            <Link
-              to="/member/directory"
-              className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 ${
-                isActive('/member/directory')
-                  ? 'bg-blue-800 text-white shadow-md'
-                  : 'hover:bg-blue-800/50 text-blue-50 hover:text-white'
-              }`}
-            >
-              <Users className="w-5 h-5 flex-shrink-0" />
-              <span className="text-sm font-medium">Scholar Directory</span>
-            </Link>
-          </div>
-
           {/* PRIMARY CTA - APPLY */}
           <div className="pt-4 border-t border-blue-700">
             <Link

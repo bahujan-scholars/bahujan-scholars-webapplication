@@ -254,6 +254,17 @@ const webinarTestimonials: WebinarTestimonial[] = [
     },
 ];
 
+// Fits any aspect ratio: the whole image is shown over a blurred copy of itself.
+// `fill` keeps the hand-cropped look for photos prepared to fill the frame.
+function VideoThumbnail({ src, alt, fill }: { src: string; alt: string; fill: boolean }) {
+    return (
+        <>
+            {!fill && <img src={src} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover blur-xl scale-110 opacity-60" />}
+            <img src={src} alt={alt} className={`relative w-full h-full ${fill ? "object-cover" : "object-contain"}`} />
+        </>
+    );
+}
+
 export default function TestimonialGallery({ mode = "full" }: TestimonialGalleryProps) {
     const sectionRef = useRef<HTMLElement>(null);
     const [expandedTestimonials, setExpandedTestimonials] = useState<Set<string>>(new Set());
@@ -402,21 +413,17 @@ export default function TestimonialGallery({ mode = "full" }: TestimonialGallery
                                                 <iframe src={video.embedUrl} className="w-full h-full" allow="autoplay" allowFullScreen></iframe>
                                             ) : (
                                                 <>
-                                                    {photoSrc ? (
-                                                        <img src={photoSrc} alt={displayName} className="w-full h-full object-cover" />
-                                                    ) : (
-                                                        <iframe src={video.embedUrl} className="w-full h-full" allow="autoplay" allowFullScreen></iframe>
-                                                    )}
-                                                    {photoSrc && (
-                                                        <>
-                                                            <div className="absolute inset-0 bg-black/30 group-hover:bg-black/40 transition-all"></div>
-                                                            <div className="absolute inset-0 flex items-center justify-center">
-                                                                <div className="w-16 h-16 rounded-full bg-red-600 group-hover:bg-red-700 flex items-center justify-center shadow-xl transition-all group-hover:scale-110">
-                                                                    <Play className="w-7 h-7 text-white fill-white ml-1" />
-                                                                </div>
-                                                            </div>
-                                                        </>
-                                                    )}
+                                                    <VideoThumbnail
+                                                        src={photoSrc || `https://drive.google.com/thumbnail?id=${video.id}&sz=w640`}
+                                                        alt={displayName}
+                                                        fill={displayName === "Akansha Tanwar" || displayName === "Tasnim Bharmal"}
+                                                    />
+                                                    <div className="absolute inset-0 bg-black/20 group-hover:bg-black/30 transition-all"></div>
+                                                    <div className="absolute inset-0 flex items-center justify-center">
+                                                        <div className="w-16 h-16 rounded-full bg-red-600 group-hover:bg-red-700 flex items-center justify-center shadow-xl transition-all group-hover:scale-110">
+                                                            <Play className="w-7 h-7 text-white fill-white ml-1" />
+                                                        </div>
+                                                    </div>
                                                 </>
                                             )}
                                         </div>
