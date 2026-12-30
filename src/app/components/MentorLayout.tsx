@@ -39,7 +39,6 @@ export function MentorLayout({ children }: { children: React.ReactNode }) {
   // Menu items as per specification
   const menuItems = [
     { to: '/mentor', icon: Home, label: 'Home', exact: true },
-    { to: '/mentor/directory', icon: Users, label: 'Online Directory' },
     { to: '/mentor/opportunities', icon: Briefcase, label: 'Share Opportunities' },
     { to: '/mentor/consultation', icon: MessageCircle, label: 'Consultation' },
     { to: '/mentor/event-resources', icon: Calendar, label: 'Event Resources' },

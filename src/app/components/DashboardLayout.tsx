@@ -48,7 +48,6 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     { name: 'Events', to: '/events-upcoming', icon: Calendar, tooltip: 'View upcoming events' },
     { name: 'Resources', to: '/resources', icon: BookOpen, tooltip: 'Access learning resources' },
     { name: 'Opportunities', to: '/opportunities-board', icon: Briefcase, tooltip: 'Explore opportunities' },
-    { name: 'Members Directory', to: '/directory/members', icon: Users, tooltip: 'Browse members and connect' },
   ];
 
   // Mentee Dashboard navigation (for 1-on-1 mentees)
@@ -58,7 +57,6 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     { name: 'Progress Tracker', to: '/mentorship/progress', icon: TrendingUp, tooltip: 'Track your progress' },
     { name: 'Resources', to: '/resources', icon: BookOpen, tooltip: 'Access learning resources' },
     { name: 'Events', to: '/events-upcoming', icon: Calendar, tooltip: 'View upcoming events' },
-    { name: 'Members Directory', to: '/directory/members', icon: Users, tooltip: 'Browse members and connect' },
   ];
 
   // Mentor Dashboard navigation

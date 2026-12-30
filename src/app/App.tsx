@@ -53,7 +53,6 @@ const RecordingsPage              = lazy(() => import('@/app/pages/mentee/Record
 const MenteeProgressTrackerPage   = lazy(() => import('@/app/pages/mentee/ProgressTrackerPage'));
 const MenteeResourcesPage         = lazy(() => import('@/app/pages/mentee/ResourcesPage'));
 const MenteeOpportunitiesPage     = lazy(() => import('@/app/pages/mentee/OpportunitiesPage'));
-const MenteeScholarDirectoryPage  = lazy(() => import('@/app/pages/mentee/ScholarDirectoryPage'));
 const MenteeMentorMessagesPage    = lazy(() => import('@/app/pages/mentee/MentorMessagesPage'));
 const MenteeAnnouncementsPage     = lazy(() => import('@/app/pages/mentee/AnnouncementsPage'));
 
@@ -94,7 +93,6 @@ const EventsResourcesPage        = lazy(() => import('@/app/pages/admin/EventsRe
 const CoursesManagementPage      = lazy(() => import('@/app/pages/admin/CoursesManagementPage'));
 const CourseProposalsPage        = lazy(() => import('@/app/pages/admin/CourseProposalsPage'));
 const CommunityOpportunitiesPage = lazy(() => import('@/app/pages/admin/CommunityOpportunitiesPage'));
-const AdminScholarDirectoryPage  = lazy(() => import('@/app/pages/admin/ScholarDirectoryPage'));
 const ScholarProfilePage         = lazy(() => import('@/app/pages/admin/ScholarProfilePage'));
 const AdminMessagesPage          = lazy(() => import('@/app/pages/admin/MessagesPage'));
 const ReportsAnalyticsPage       = lazy(() => import('@/app/pages/admin/ReportsAnalyticsPage'));
@@ -107,14 +105,12 @@ const MemberGroupMentoringUpcomingPage    = lazy(() => import('@/app/pages/membe
 const MemberSessionRecordingsPage         = lazy(() => import('@/app/pages/member/SessionRecordingsPage'));
 const MemberResourcesPage                 = lazy(() => import('@/app/pages/member/MemberResourcesPage'));
 const MemberOpportunitiesPage             = lazy(() => import('@/app/pages/member/OpportunitiesPage'));
-const MemberScholarDirectoryPage          = lazy(() => import('@/app/pages/member/ScholarDirectoryPage'));
 const ApplyForMentorshipPage              = lazy(() => import('@/app/pages/member/ApplyForMentorshipPage'));
 const MemberProfilePage                   = lazy(() => import('@/app/pages/member/MemberProfilePage'));
 const VideoViewerPage                     = lazy(() => import('@/app/pages/member/VideoViewerPage'));
 
 // Mentor
 const MentorHomePage         = lazy(() => import('@/app/pages/mentor/MentorHomePage'));
-const MentorDirectoryPage    = lazy(() => import('@/app/pages/mentor/DirectoryPage'));
 const MentorOpportunitiesPage = lazy(() => import('@/app/pages/mentor/OpportunitiesPage'));
 const MentorConsultationPage = lazy(() => import('@/app/pages/mentor/ConsultationPage'));
 const MentorEventResourcesPage = lazy(() => import('@/app/pages/mentor/EventResourcesPage'));
@@ -124,10 +120,6 @@ const MentorProfilePage      = lazy(() => import('@/app/pages/mentor/ProfilePage
 const ProposeCoursePage      = lazy(() => import('@/app/pages/mentor/ProposeCoursePage'));
 
 // Directory
-const DirectoryWelcomePage       = lazy(() => import('@/app/pages/directory/DirectoryWelcomePage'));
-const MembersDirectoryPage       = lazy(() => import('@/app/pages/directory/MembersDirectoryPage'));
-const MemberProfileDetailPage    = lazy(() => import('@/app/pages/directory/MemberProfilePage'));
-const AdminDirectoryManagementPage = lazy(() => import('@/app/pages/admin/DirectoryManagementPage'));
 
 // Shared fallback shown while lazy chunks load
 function PageLoader() {
@@ -199,7 +191,7 @@ export default function App() {
           <Route path="/mentee/resources/all" element={<ProtectedRoute><MenteeResourcesPage /></ProtectedRoute>} />
           <Route path="/mentee/resources/saved" element={<ProtectedRoute><MenteeResourcesPage /></ProtectedRoute>} />
           <Route path="/mentee/opportunities" element={<ProtectedRoute><MenteeOpportunitiesPage /></ProtectedRoute>} />
-          <Route path="/mentee/directory" element={<ProtectedRoute><MenteeScholarDirectoryPage /></ProtectedRoute>} />
+          <Route path="/mentee/directory" element={<Navigate to="/" replace />} />
           <Route path="/mentee/messages/mentor" element={<ProtectedRoute><MenteeMentorMessagesPage /></ProtectedRoute>} />
           <Route path="/mentee/messages/announcements" element={<ProtectedRoute><MenteeAnnouncementsPage /></ProtectedRoute>} />
           <Route path="/mentee/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
@@ -250,7 +242,7 @@ export default function App() {
           <Route path="/admin/courses-management" element={<ProtectedRoute><CoursesManagementPage /></ProtectedRoute>} />
           <Route path="/admin/course-proposals" element={<ProtectedRoute><CourseProposalsPage /></ProtectedRoute>} />
           <Route path="/admin/opportunities" element={<ProtectedRoute><CommunityOpportunitiesPage /></ProtectedRoute>} />
-          <Route path="/admin/directory" element={<ProtectedRoute><AdminScholarDirectoryPage /></ProtectedRoute>} />
+          <Route path="/admin/directory" element={<Navigate to="/" replace />} />
           <Route path="/admin/profile/:id" element={<ProtectedRoute><ScholarProfilePage /></ProtectedRoute>} />
           <Route path="/admin/messages" element={<ProtectedRoute><AdminMessagesPage /></ProtectedRoute>} />
           <Route path="/admin/reports-analytics" element={<ProtectedRoute><ReportsAnalyticsPage /></ProtectedRoute>} />
@@ -263,7 +255,7 @@ export default function App() {
           <Route path="/member/recordings" element={<MemberSessionRecordingsPage />} />
           <Route path="/member/resources/articles" element={<MemberResourcesPage />} />
           <Route path="/member/opportunities/fellowships" element={<MemberOpportunitiesPage />} />
-          <Route path="/member/directory" element={<MemberScholarDirectoryPage />} />
+          <Route path="/member/directory" element={<Navigate to="/" replace />} />
           <Route path="/member/apply/mentoring" element={<ApplyForMentorshipPage />} />
           <Route path="/member/apply/scholar" element={<ApplyForMentorshipPage />} />
           <Route path="/member/profile" element={<MemberProfilePage />} />
@@ -272,7 +264,7 @@ export default function App() {
 
           {/* Mentor Routes */}
           <Route path="/mentor" element={<MentorHomePage />} />
-          <Route path="/mentor/directory" element={<MentorDirectoryPage />} />
+          <Route path="/mentor/directory" element={<Navigate to="/" replace />} />
           <Route path="/mentor/opportunities" element={<MentorOpportunitiesPage />} />
           <Route path="/mentor/consultation" element={<MentorConsultationPage />} />
           <Route path="/mentor/event-resources" element={<MentorEventResourcesPage />} />
@@ -282,10 +274,10 @@ export default function App() {
           <Route path="/mentor/propose-course" element={<ProposeCoursePage />} />
           
           {/* Directory Routes */}
-          <Route path="/directory" element={<DirectoryWelcomePage />} />
-          <Route path="/directory/members" element={<MembersDirectoryPage />} />
-          <Route path="/directory/member/:id" element={<MemberProfileDetailPage />} />
-          <Route path="/admin/directory-management" element={<ProtectedRoute><AdminDirectoryManagementPage /></ProtectedRoute>} />
+          <Route path="/directory" element={<Navigate to="/" replace />} />
+          <Route path="/directory/members" element={<Navigate to="/" replace />} />
+          <Route path="/directory/member/:id" element={<Navigate to="/" replace />} />
+          <Route path="/admin/directory-management" element={<Navigate to="/" replace />} />
           
           {/* Catch-all route */}
           <Route path="*" element={<Navigate to="/" replace />} />

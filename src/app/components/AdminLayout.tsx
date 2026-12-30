@@ -86,19 +86,6 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
             <span className="text-sm font-medium">User Management</span>
           </Link>
 
-          {/* Directory Management */}
-          <Link
-            to="/admin/directory-management"
-            className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 ${
-              isActive('/admin/directory-management')
-                ? 'bg-blue-800 text-white shadow-md'
-                : 'hover:bg-blue-800/50 text-blue-50 hover:text-white'
-            }`}
-          >
-            <Upload className="w-5 h-5 flex-shrink-0" />
-            <span className="text-sm font-medium">Directory Management</span>
-          </Link>
-
           {/* Admin Controls */}
           <Link
             to="/admin/settings"

@@ -159,12 +159,6 @@ export function PublicLayout({
                           Mentoring Model
                         </Link>
                         <Link
-                          to="/about#directory"
-                          className="block px-4 py-2 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-800 transition-colors"
-                        >
-                          Directory
-                        </Link>
-                        <Link
                           to="/about#why-bahujan-scholars"
                           className="block px-4 py-2 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-800 transition-colors"
                         >
@@ -485,12 +479,6 @@ export function PublicLayout({
                       className="block hover:text-white"
                     >
                       Why Bahujan Scholars
-                    </Link>
-                    <Link
-                      to="/about#directory"
-                      className="block hover:text-white"
-                    >
-                      Directory
                     </Link>
                   </div>
                 </div>
@@ -599,12 +587,6 @@ export function PublicLayout({
                           Mentoring Model
                         </Link>
                         <Link
-                          to="/about#directory"
-                          className="block px-4 py-2 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-800 transition-colors"
-                        >
-                          Online Directory
-                        </Link>
-                        <Link
                           to="/about#why-bahujan-scholars"
                           className="block px-4 py-2 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-800 transition-colors"
                         >
@@ -925,12 +907,6 @@ export function PublicLayout({
                       className="block hover:text-white"
                     >
                       Why Bahujan Scholars
-                    </Link>
-                    <Link
-                      to="/about#directory"
-                      className="block hover:text-white"
-                    >
-                      Directory
                     </Link>
                   </div>
                 </div>

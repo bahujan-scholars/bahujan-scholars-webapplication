@@ -22,7 +22,6 @@ import { ImageWithFallback } from "@/app/components/figma/ImageWithFallback";
 import { PublicLayout } from "@/app/components/PublicLayout";
 import TestimonialGallery from "@/app/components/TestimonialGallery";
 import { useEffect, useState } from "react";
-import heroImage from "@/assets/hero-optimized.webp";
 
 export default function HomePage() {
   const [showMore, setShowMore] = useState(false);
@@ -89,7 +88,7 @@ export default function HomePage() {
                     lacks. The Bahujan Scholars network, which
                     began as a WhatsApp group, aims to connect
                     Bahujan scholars globally. This rapidly
-                    growing network of 140 members includes
+                    growing network of 160+ members includes
                     graduate students, faculty, and independent
                     scholars. Its purpose is to foster
                     mentorship, support scholars from Bahujan
@@ -135,17 +134,16 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Right: Image */}
+            {/* Right: MVP demo */}
             <div className="relative animate-slide-in-right">
               <div className="absolute inset-0 bg-gradient-to-br from-emerald-700/20 to-red-800/20 rounded-2xl blur-3xl"></div>
-              <img
-                src={heroImage}
-                alt="South Asian academics collaboration and learning"
-                className="relative w-full h-[360px] object-cover rounded-2xl shadow-2xl"
-                loading="eager"
-                fetchpriority="high"
-                sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 45vw"
-              />
+              <iframe
+                src="https://drive.google.com/file/d/1gG6AXxuFojjLTj2lmdCoFjJGQQrVSQsi/preview"
+                title="Bahujan Scholars MVP demo"
+                className="relative w-full aspect-video rounded-2xl shadow-2xl bg-black"
+                allow="autoplay; fullscreen"
+                allowFullScreen
+              ></iframe>
             </div>
           </div>
         </div>
@@ -188,11 +186,11 @@ export default function HomePage() {
                 <p className="text-gray-700 leading-relaxed text-base">
                   Our webinars have engaged over{" "}
                   <span className="font-bold text-emerald-800">
-                    1,500+ live participants
+                    1900+ live participants
                   </span>
                   , with an additional{" "}
                   <span className="font-bold text-emerald-800">
-                    3,100+ viewers
+                    4100+ viewers
                   </span>{" "}
                   accessing recordings via our YouTube channel.
                 </p>
@@ -211,12 +209,12 @@ export default function HomePage() {
                 <p className="text-gray-700 leading-relaxed text-base">
                   Our network comprises{" "}
                   <span className="font-bold text-[#22409A]">
-                    150+ international Bahujan scholars
+                    160+ international Bahujan scholars
                   </span>{" "}
                   connected via our core communication hub and
                   over{" "}
                   <span className="font-bold text-[#22409A]">
-                    170 mentors
+                    210+ mentors
                   </span>{" "}
                   registered for our one-on-one mentoring
                   program.

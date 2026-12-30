@@ -135,38 +135,6 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Bahujan Scholars Directory Section */}
-      <section className="py-6 lg:py-8 bg-white" id="directory">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl border-2 border-blue-100 shadow-lg p-8 lg:p-10">
-            <div className="flex items-start gap-4 mb-4">
-              <div className="w-12 h-12 bg-gradient-to-br from-blue-600 to-indigo-700 rounded-xl flex items-center justify-center flex-shrink-0">
-                <Users className="w-6 h-6 text-white" />
-              </div>
-              <div className="flex-1">
-                <h2 className="text-2xl lg:text-3xl font-bold text-gray-900 mb-3">
-                  Bahujan Scholars Directory
-                </h2>
-                <p className="text-gray-700 leading-relaxed mb-6">
-                  This directory was created to facilitate engagement, information exchange, and collaboration 
-                  between members of the network. It is a confidential and protected resource; as such, we ask 
-                  that you do not distribute its data for any unsolicited reasons. For more information, please 
-                  review our{' '}
-                  <Link 
-                    to="/privacy-policy" 
-                    className="text-blue-700 hover:text-blue-800 font-semibold underline transition-colors"
-                  >
-                    Privacy Policy
-                  </Link>.
-                </p>
-                <span className="inline-flex items-center gap-2 px-6 py-3 bg-gray-300 text-gray-500 font-semibold rounded-lg cursor-not-allowed select-none">
-                  🚀 Coming Soon
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* Why Bahujan Scholars Section */}
       <section className="py-6 lg:py-8 bg-gradient-to-br from-emerald-50 via-teal-50 to-emerald-50 text-gray-900 relative overflow-hidden" id="why-bahujan-scholars">
