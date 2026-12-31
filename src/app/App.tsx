@@ -39,9 +39,7 @@ const CompleteProfilePage        = lazy(() => import('@/app/pages/public/Complet
 
 // Dashboard
 const MenteeDashboardPage         = lazy(() => import('@/app/pages/dashboard/MenteeDashboardPage'));
-const MenteeComingSoonPage         = lazy(() => import('@/app/pages/mentee/ComingSoonPage'));
-const MentorDashboardPage         = lazy(() => import('@/app/pages/dashboard/MentorDashboardPage'));
-const MemberHomePage              = lazy(() => import('@/app/pages/dashboard/MemberHomePage'));
+const ComingSoonPage         = lazy(() => import('@/app/pages/mentee/ComingSoonPage'));
 const MenteeApplicationStatusPage = lazy(() => import('@/app/pages/dashboard/MenteeApplicationStatusPage'));
 const ProfilePage                 = lazy(() => import('@/app/pages/dashboard/ProfilePage'));
 
@@ -58,67 +56,26 @@ const MenteeMentorMessagesPage    = lazy(() => import('@/app/pages/mentee/Mentor
 const MenteeAnnouncementsPage     = lazy(() => import('@/app/pages/mentee/AnnouncementsPage'));
 
 // Mentorship
-const MentorshipApplicationPage  = lazy(() => import('@/app/pages/mentorship/MentorshipApplicationPage'));
-const MentorMatchingPage         = lazy(() => import('@/app/pages/mentorship/MentorMatchingPage'));
-const MentorshipDashboardPage    = lazy(() => import('@/app/pages/mentorship/MentorshipDashboardPage'));
-const ProgressTrackerPage        = lazy(() => import('@/app/pages/mentorship/ProgressTrackerPage'));
-const GroupSessionsPage          = lazy(() => import('@/app/pages/mentorship/GroupSessionsPage'));
-const GroupRecordingsPage        = lazy(() => import('@/app/pages/mentorship/GroupRecordingsPage'));
 
 // Meeting
 const ZoomMeetingPage = lazy(() => import('@/app/pages/meeting/ZoomMeetingPage'));
 
 // Admin
-const AdminDashboardPage         = lazy(() => import('@/app/pages/admin/AdminDashboardPage'));
 const NewAdminDashboard          = lazy(() => import('@/app/pages/admin/NewAdminDashboard'));
 const CreateUserPage             = lazy(() => import('@/app/pages/admin/CreateUserPage'));
 const UserManagementPage         = lazy(() => import('@/app/pages/admin/UserManagementPage'));
 const AdminSettingsPage          = lazy(() => import('@/app/pages/admin/AdminSettingsPage'));
-const MentorshipMonitoringPage   = lazy(() => import('@/app/pages/admin/MentorshipMonitoringPage'));
-const ContentManagementPage      = lazy(() => import('@/app/pages/admin/ContentManagementPage'));
 const PendingMentorsPage         = lazy(() => import('@/app/pages/admin/PendingMentorsPage'));
 const PendingMenteesPage         = lazy(() => import('@/app/pages/admin/PendingMenteesPage'));
-const MatchingSystemPage         = lazy(() => import('@/app/pages/admin/MatchingSystemPage'));
-const ActiveMentorshipsPage      = lazy(() => import('@/app/pages/admin/ActiveMentorshipsPage'));
-const CommunityMembersPage       = lazy(() => import('@/app/pages/admin/CommunityMembersPage'));
-const ProgressTrackingPage       = lazy(() => import('@/app/pages/admin/ProgressTrackingPage'));
-const MentorsManagementPage      = lazy(() => import('@/app/pages/admin/MentorsManagementPage'));
-const MenteesManagementPage      = lazy(() => import('@/app/pages/admin/MenteesManagementPage'));
-const GroupMentoringAdminPage    = lazy(() => import('@/app/pages/admin/GroupMentoringAdminPage'));
-const CreateGroupMentoringPage   = lazy(() => import('@/app/pages/admin/CreateGroupMentoringPage'));
-const GroupMentoringViewPage     = lazy(() => import('@/app/pages/admin/GroupMentoringViewPage'));
-const OneToOneMentoringPage      = lazy(() => import('@/app/pages/admin/OneToOneMentoringPage'));
-const MentorshipDetailsPage      = lazy(() => import('@/app/pages/admin/MentorshipDetailsPage'));
-const RepositoryManagementPage   = lazy(() => import('@/app/pages/admin/RepositoryManagementPage'));
-const EventsResourcesPage        = lazy(() => import('@/app/pages/admin/EventsResourcesPage'));
-const CoursesManagementPage      = lazy(() => import('@/app/pages/admin/CoursesManagementPage'));
-const CourseProposalsPage        = lazy(() => import('@/app/pages/admin/CourseProposalsPage'));
-const CommunityOpportunitiesPage = lazy(() => import('@/app/pages/admin/CommunityOpportunitiesPage'));
 const ScholarProfilePage         = lazy(() => import('@/app/pages/admin/ScholarProfilePage'));
 const AdminMessagesPage          = lazy(() => import('@/app/pages/admin/MessagesPage'));
-const ReportsAnalyticsPage       = lazy(() => import('@/app/pages/admin/ReportsAnalyticsPage'));
 const SettingsPage               = lazy(() => import('@/app/pages/admin/SettingsPage'));
-const BusinessSettingsPage       = lazy(() => import('@/app/pages/admin/BusinessSettingsPage'));
 
 // Member
-const MemberEventsPage                    = lazy(() => import('@/app/pages/member/EventsPage'));
-const MemberGroupMentoringUpcomingPage    = lazy(() => import('@/app/pages/member/GroupMentoringUpcomingPage'));
-const MemberSessionRecordingsPage         = lazy(() => import('@/app/pages/member/SessionRecordingsPage'));
-const MemberResourcesPage                 = lazy(() => import('@/app/pages/member/MemberResourcesPage'));
-const MemberOpportunitiesPage             = lazy(() => import('@/app/pages/member/OpportunitiesPage'));
-const ApplyForMentorshipPage              = lazy(() => import('@/app/pages/member/ApplyForMentorshipPage'));
 const MemberProfilePage                   = lazy(() => import('@/app/pages/member/MemberProfilePage'));
-const VideoViewerPage                     = lazy(() => import('@/app/pages/member/VideoViewerPage'));
 
 // Mentor
-const MentorHomePage         = lazy(() => import('@/app/pages/mentor/MentorHomePage'));
-const MentorOpportunitiesPage = lazy(() => import('@/app/pages/mentor/OpportunitiesPage'));
-const MentorConsultationPage = lazy(() => import('@/app/pages/mentor/ConsultationPage'));
-const MentorEventResourcesPage = lazy(() => import('@/app/pages/mentor/EventResourcesPage'));
-const MentorRepositoryPage   = lazy(() => import('@/app/pages/mentor/RepositoryPage'));
-const MentorCoursesPage      = lazy(() => import('@/app/pages/mentor/CoursesPage'));
 const MentorProfilePage      = lazy(() => import('@/app/pages/mentor/ProfilePage'));
-const ProposeCoursePage      = lazy(() => import('@/app/pages/mentor/ProposeCoursePage'));
 
 // Directory
 
@@ -175,26 +132,26 @@ export default function App() {
 
           {/* Authenticated Routes */}
           <Route path="/dashboard" element={<ProtectedRoute><MenteeDashboardPage /></ProtectedRoute>} />
-          <Route path="/mentor-dashboard" element={<ProtectedRoute><MentorDashboardPage /></ProtectedRoute>} />
-          <Route path="/member-home" element={<ProtectedRoute><MemberHomePage /></ProtectedRoute>} />
+          <Route path="/mentor-dashboard" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
+          <Route path="/member-home" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
           <Route path="/mentee-application-status" element={<ProtectedRoute><MenteeApplicationStatusPage /></ProtectedRoute>} />
           
           {/* Mentee-Specific Routes */}
           <Route path="/mentee" element={<ProtectedRoute><MenteeDashboardPage /></ProtectedRoute>} />
-          <Route path="/mentee/my-mentor" element={<ProtectedRoute><MenteeComingSoonPage /></ProtectedRoute>} />
-          <Route path="/mentee/sessions/upcoming" element={<ProtectedRoute><MenteeComingSoonPage /></ProtectedRoute>} />
-          <Route path="/mentee/sessions/past" element={<ProtectedRoute><MenteeComingSoonPage /></ProtectedRoute>} />
-          <Route path="/mentee/webinars/upcoming" element={<ProtectedRoute><MenteeComingSoonPage /></ProtectedRoute>} />
-          <Route path="/mentee/webinars/recordings" element={<ProtectedRoute><MenteeComingSoonPage /></ProtectedRoute>} />
-          <Route path="/mentee/progress-tracker" element={<ProtectedRoute requiresProgram><MenteeComingSoonPage /></ProtectedRoute>} />
-          <Route path="/mentee/group-sessions/upcoming" element={<ProtectedRoute><MenteeComingSoonPage /></ProtectedRoute>} />
-          <Route path="/mentee/group-sessions/recordings" element={<ProtectedRoute><MenteeComingSoonPage /></ProtectedRoute>} />
-          <Route path="/mentee/resources/all" element={<ProtectedRoute><MenteeComingSoonPage /></ProtectedRoute>} />
-          <Route path="/mentee/resources/saved" element={<ProtectedRoute><MenteeComingSoonPage /></ProtectedRoute>} />
-          <Route path="/mentee/opportunities" element={<ProtectedRoute><MenteeComingSoonPage /></ProtectedRoute>} />
+          <Route path="/mentee/my-mentor" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
+          <Route path="/mentee/sessions/upcoming" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
+          <Route path="/mentee/sessions/past" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
+          <Route path="/mentee/webinars/upcoming" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
+          <Route path="/mentee/webinars/recordings" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
+          <Route path="/mentee/progress-tracker" element={<ProtectedRoute requiresProgram><ComingSoonPage /></ProtectedRoute>} />
+          <Route path="/mentee/group-sessions/upcoming" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
+          <Route path="/mentee/group-sessions/recordings" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
+          <Route path="/mentee/resources/all" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
+          <Route path="/mentee/resources/saved" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
+          <Route path="/mentee/opportunities" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
           <Route path="/mentee/directory" element={<Navigate to="/" replace />} />
-          <Route path="/mentee/messages/mentor" element={<ProtectedRoute><MenteeComingSoonPage /></ProtectedRoute>} />
-          <Route path="/mentee/messages/announcements" element={<ProtectedRoute><MenteeComingSoonPage /></ProtectedRoute>} />
+          <Route path="/mentee/messages/mentor" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
+          <Route path="/mentee/messages/announcements" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
           <Route path="/mentee/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
           <Route path="/mentee/settings" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
           
@@ -204,12 +161,12 @@ export default function App() {
           <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
 
           {/* Mentorship Routes */}
-          <Route path="/mentorship/apply" element={<ProtectedRoute><MentorshipApplicationPage /></ProtectedRoute>} />
-          <Route path="/mentorship/matching" element={<ProtectedRoute><MentorMatchingPage /></ProtectedRoute>} />
-          <Route path="/mentorship/dashboard" element={<ProtectedRoute requiresProgram><MentorshipDashboardPage /></ProtectedRoute>} />
-          <Route path="/mentorship/progress" element={<ProtectedRoute requiresProgram><ProgressTrackerPage /></ProtectedRoute>} />
-          <Route path="/mentorship/group-sessions" element={<ProtectedRoute><GroupSessionsPage /></ProtectedRoute>} />
-          <Route path="/mentorship/group-recordings" element={<ProtectedRoute><GroupRecordingsPage /></ProtectedRoute>} /> 
+          <Route path="/mentorship/apply" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
+          <Route path="/mentorship/matching" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
+          <Route path="/mentorship/dashboard" element={<ProtectedRoute requiresProgram><ComingSoonPage /></ProtectedRoute>} />
+          <Route path="/mentorship/progress" element={<ProtectedRoute requiresProgram><ComingSoonPage /></ProtectedRoute>} />
+          <Route path="/mentorship/group-sessions" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
+          <Route path="/mentorship/group-recordings" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} /> 
           
           {/* Redirect old routes to new ones */}
           <Route path="/group-sessions" element={<Navigate to="/mentorship/group-sessions" replace />} />
@@ -217,62 +174,62 @@ export default function App() {
 
           {/* Admin Routes */}
           <Route path="/admin" element={<ProtectedRoute><NewAdminDashboard /></ProtectedRoute>} />
-          <Route path="/admin/old-dashboard" element={<ProtectedRoute><AdminDashboardPage /></ProtectedRoute>} />
+          <Route path="/admin/old-dashboard" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
           <Route path="/admin/create-user" element={<ProtectedRoute><CreateUserPage /></ProtectedRoute>} />
           <Route path="/admin/user-management" element={<ProtectedRoute><UserManagementPage /></ProtectedRoute>} />
           <Route path="/admin/settings" element={<ProtectedRoute><AdminSettingsPage /></ProtectedRoute>} />
-          <Route path="/admin/monitoring" element={<ProtectedRoute><MentorshipMonitoringPage /></ProtectedRoute>} />
-          <Route path="/admin/content" element={<ProtectedRoute><ContentManagementPage /></ProtectedRoute>} />
+          <Route path="/admin/monitoring" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
+          <Route path="/admin/content" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
           <Route path="/admin/pending-mentors" element={<ProtectedRoute><PendingMentorsPage /></ProtectedRoute>} />
           <Route path="/admin/pending-mentees" element={<ProtectedRoute><PendingMenteesPage /></ProtectedRoute>} />
-          <Route path="/admin/matching-system" element={<ProtectedRoute><MatchingSystemPage /></ProtectedRoute>} />
-          <Route path="/admin/active-mentorships" element={<ProtectedRoute><ActiveMentorshipsPage /></ProtectedRoute>} />
-          <Route path="/admin/community-members" element={<ProtectedRoute><CommunityMembersPage /></ProtectedRoute>} />
-          <Route path="/admin/progress-tracking" element={<ProtectedRoute><ProgressTrackingPage /></ProtectedRoute>} />
-          <Route path="/admin/mentors-management" element={<ProtectedRoute><MentorsManagementPage /></ProtectedRoute>} />
-          <Route path="/admin/mentees-management" element={<ProtectedRoute><MenteesManagementPage /></ProtectedRoute>} />
-          <Route path="/admin/group-mentoring" element={<ProtectedRoute><GroupMentoringAdminPage /></ProtectedRoute>} />
-          <Route path="/admin/group-mentoring/create" element={<ProtectedRoute><CreateGroupMentoringPage /></ProtectedRoute>} />
-          <Route path="/admin/group-mentoring/:id" element={<ProtectedRoute><GroupMentoringViewPage /></ProtectedRoute>} />
-          <Route path="/admin/group-mentoring/:id/edit" element={<ProtectedRoute><CreateGroupMentoringPage /></ProtectedRoute>} />
-          <Route path="/admin/create-group-mentoring" element={<ProtectedRoute><CreateGroupMentoringPage /></ProtectedRoute>} />
-          <Route path="/admin/one-to-one-mentoring" element={<ProtectedRoute><OneToOneMentoringPage /></ProtectedRoute>} />
-          <Route path="/admin/one-to-one-mentoring/:id" element={<ProtectedRoute><MentorshipDetailsPage /></ProtectedRoute>} />
-          <Route path="/admin/repository-management" element={<ProtectedRoute><RepositoryManagementPage /></ProtectedRoute>} />
-          <Route path="/admin/events-resources" element={<ProtectedRoute><EventsResourcesPage /></ProtectedRoute>} />
-          <Route path="/admin/courses-management" element={<ProtectedRoute><CoursesManagementPage /></ProtectedRoute>} />
-          <Route path="/admin/course-proposals" element={<ProtectedRoute><CourseProposalsPage /></ProtectedRoute>} />
-          <Route path="/admin/opportunities" element={<ProtectedRoute><CommunityOpportunitiesPage /></ProtectedRoute>} />
+          <Route path="/admin/matching-system" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
+          <Route path="/admin/active-mentorships" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
+          <Route path="/admin/community-members" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
+          <Route path="/admin/progress-tracking" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
+          <Route path="/admin/mentors-management" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
+          <Route path="/admin/mentees-management" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
+          <Route path="/admin/group-mentoring" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
+          <Route path="/admin/group-mentoring/create" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
+          <Route path="/admin/group-mentoring/:id" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
+          <Route path="/admin/group-mentoring/:id/edit" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
+          <Route path="/admin/create-group-mentoring" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
+          <Route path="/admin/one-to-one-mentoring" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
+          <Route path="/admin/one-to-one-mentoring/:id" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
+          <Route path="/admin/repository-management" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
+          <Route path="/admin/events-resources" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
+          <Route path="/admin/courses-management" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
+          <Route path="/admin/course-proposals" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
+          <Route path="/admin/opportunities" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
           <Route path="/admin/directory" element={<Navigate to="/" replace />} />
           <Route path="/admin/profile/:id" element={<ProtectedRoute><ScholarProfilePage /></ProtectedRoute>} />
-          <Route path="/admin/messages" element={<ProtectedRoute><AdminMessagesPage /></ProtectedRoute>} />
-          <Route path="/admin/reports-analytics" element={<ProtectedRoute><ReportsAnalyticsPage /></ProtectedRoute>} />
-          <Route path="/admin/business-settings" element={<ProtectedRoute><BusinessSettingsPage /></ProtectedRoute>} />
+          <Route path="/admin/messages" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
+          <Route path="/admin/reports-analytics" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
+          <Route path="/admin/business-settings" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
 
           {/* Member Routes (Community Member Experience) */}
-          <Route path="/member" element={<MemberHomePage />} />
-          <Route path="/member/events" element={<MemberEventsPage />} />
-          <Route path="/member/group-mentoring/upcoming" element={<MemberGroupMentoringUpcomingPage />} />
-          <Route path="/member/recordings" element={<MemberSessionRecordingsPage />} />
-          <Route path="/member/resources/articles" element={<MemberResourcesPage />} />
-          <Route path="/member/opportunities/fellowships" element={<MemberOpportunitiesPage />} />
+          <Route path="/member" element={<ComingSoonPage />} />
+          <Route path="/member/events" element={<ComingSoonPage />} />
+          <Route path="/member/group-mentoring/upcoming" element={<ComingSoonPage />} />
+          <Route path="/member/recordings" element={<ComingSoonPage />} />
+          <Route path="/member/resources/articles" element={<ComingSoonPage />} />
+          <Route path="/member/opportunities/fellowships" element={<ComingSoonPage />} />
           <Route path="/member/directory" element={<Navigate to="/" replace />} />
-          <Route path="/member/apply/mentoring" element={<ApplyForMentorshipPage />} />
-          <Route path="/member/apply/scholar" element={<ApplyForMentorshipPage />} />
+          <Route path="/member/apply/mentoring" element={<ComingSoonPage />} />
+          <Route path="/member/apply/scholar" element={<ComingSoonPage />} />
           <Route path="/member/profile" element={<MemberProfilePage />} />
           <Route path="/member/settings" element={<MemberProfilePage />} />
-          <Route path="/member/video-viewer" element={<VideoViewerPage />} />
+          <Route path="/member/video-viewer" element={<ComingSoonPage />} />
 
           {/* Mentor Routes */}
-          <Route path="/mentor" element={<MentorHomePage />} />
+          <Route path="/mentor" element={<ComingSoonPage />} />
           <Route path="/mentor/directory" element={<Navigate to="/" replace />} />
-          <Route path="/mentor/opportunities" element={<MentorOpportunitiesPage />} />
-          <Route path="/mentor/consultation" element={<MentorConsultationPage />} />
-          <Route path="/mentor/event-resources" element={<MentorEventResourcesPage />} />
-          <Route path="/mentor/repository" element={<MentorRepositoryPage />} />
-          <Route path="/mentor/courses" element={<MentorCoursesPage />} />
+          <Route path="/mentor/opportunities" element={<ComingSoonPage />} />
+          <Route path="/mentor/consultation" element={<ComingSoonPage />} />
+          <Route path="/mentor/event-resources" element={<ComingSoonPage />} />
+          <Route path="/mentor/repository" element={<ComingSoonPage />} />
+          <Route path="/mentor/courses" element={<ComingSoonPage />} />
           <Route path="/mentor/profile" element={<MentorProfilePage />} />
-          <Route path="/mentor/propose-course" element={<ProposeCoursePage />} />
+          <Route path="/mentor/propose-course" element={<ComingSoonPage />} />
           
           {/* Directory Routes */}
           <Route path="/directory" element={<Navigate to="/" replace />} />
