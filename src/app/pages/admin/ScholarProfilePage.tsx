@@ -215,7 +215,7 @@ export default function ScholarProfilePage() {
         const response = await (directoryAPI as any).getMemberFullProfile(id);
         if (!response.success || !response.directoryMember) {
           toast.error('Member not found');
-          navigate('/admin/directory-management');
+          navigate('/admin');
           return;
         }
 
@@ -225,7 +225,7 @@ export default function ScholarProfilePage() {
         setProfileData(response.profileData ?? null);
       } catch (error) {
         toast.error('Failed to load member profile');
-        navigate('/admin/directory-management');
+        navigate('/admin');
       } finally {
         setLoading(false);
       }
@@ -321,7 +321,7 @@ export default function ScholarProfilePage() {
       <div className="max-w-6xl mx-auto p-6">
         <div className="mb-6">
           <button
-            onClick={() => navigate('/admin/directory-management')}
+            onClick={() => navigate('/admin')}
             className="flex items-center gap-2 text-gray-600 hover:text-gray-900 font-semibold"
           >
             <ArrowLeft className="w-4 h-4" />

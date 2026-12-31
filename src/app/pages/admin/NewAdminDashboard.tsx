@@ -202,24 +202,6 @@ export default function NewAdminDashboard() {
             <div className="flex items-center text-blue-700 font-semibold">Manage Users</div>
           </Link>
 
-          <Link
-            to="/admin/directory-management"
-            className="bg-gradient-to-br from-emerald-50 to-emerald-100 rounded-xl border border-emerald-200 p-6 hover:shadow-lg transition-all hover:scale-[1.02]"
-          >
-            <div className="flex items-start justify-between mb-4">
-              <div className="w-14 h-14 rounded-xl bg-emerald-600 flex items-center justify-center">
-                <Upload className="w-7 h-7 text-white" />
-              </div>
-              <span className="px-3 py-1 bg-emerald-600 text-white text-xs font-semibold rounded-full">
-                {loading ? '...' : stats.directoryMembers} Listed
-              </span>
-            </div>
-            <h3 className="text-xl font-bold text-gray-900 mb-2">Directory Management</h3>
-            <p className="text-gray-700 mb-4">
-              Upload, review, hide, and remove member directory records.
-            </p>
-            <div className="flex items-center text-emerald-700 font-semibold">Manage Directory</div>
-          </Link>
 
           <Link
             to="/admin/settings"

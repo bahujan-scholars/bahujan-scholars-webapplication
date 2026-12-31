@@ -257,10 +257,14 @@ const webinarTestimonials: WebinarTestimonial[] = [
 // Fits any aspect ratio: the whole image is shown over a blurred copy of itself.
 // `fill` keeps the hand-cropped look for photos prepared to fill the frame.
 function VideoThumbnail({ src, alt, fill }: { src: string; alt: string; fill: boolean }) {
+    const [failed, setFailed] = useState(false);
+    if (failed) {
+        return <div className="w-full h-full flex items-center justify-center bg-blue-900 text-white font-semibold px-4 text-center">{alt}</div>;
+    }
     return (
         <>
             {!fill && <img src={src} alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover blur-xl scale-110 opacity-60" />}
-            <img src={src} alt={alt} className={`relative w-full h-full ${fill ? "object-cover" : "object-contain"}`} />
+            <img src={src} alt={alt} onError={() => setFailed(true)} className={`relative w-full h-full ${fill ? "object-cover" : "object-contain"}`} />
         </>
     );
 }

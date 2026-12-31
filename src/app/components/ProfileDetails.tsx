@@ -61,14 +61,15 @@ export function ProfileDetails() {
   }, [user?.id]);
 
   const save = async () => {
-    if (!user || !config) return;
+    if (!user) return;
+    if (!name.trim()) { setMessage('Please enter your name.'); return; }
     setMessage('Saving...');
-    const account = await supabase.from('users').update({ name }).eq('id', user.id).select('id');
-    const profile = hasRow
+    const account = await supabase.from('users').update({ name: name.trim() }).eq('id', user.id).select('id');
+    const profile = config && hasRow
       ? await supabase.from(config.table).update(values).eq('user_id', user.id).select('user_id')
       : null;
     const failed = account.error || profile?.error || !account.data?.length || (profile && !profile.data?.length);
-    setMessage(failed ? 'Your changes were not saved. Please contact the admin.' : 'Saved.');
+    setMessage(failed ? 'Your changes were not saved. Please contact the admin.' : config && !hasRow ? 'Only your name was saved.' : 'Saved.');
   };
 
   if (!user) return null;
