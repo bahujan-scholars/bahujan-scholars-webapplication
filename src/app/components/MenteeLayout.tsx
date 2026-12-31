@@ -301,9 +301,6 @@ export function MenteeLayout({ children }: { children: React.ReactNode }) {
                 <span className="text-sm font-medium text-teal-100 group-hover:text-white transition-colors flex-1">
                   Messages
                 </span>
-                <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs font-bold rounded-full flex items-center justify-center">
-                  3
-                </span>
                 {messagesExpanded ? (
                   <ChevronDown className="w-4 h-4 text-blue-300 group-hover:text-white transition-colors" />
                 ) : (
@@ -322,9 +319,6 @@ export function MenteeLayout({ children }: { children: React.ReactNode }) {
                     }`}
                   >
                     <span>Mentor Messages</span>
-                    <span className="w-5 h-5 bg-red-500 text-white text-xs font-bold rounded-full flex items-center justify-center">
-                      2
-                    </span>
                   </Link>
                   <Link
                     to="/mentee/messages/announcements"
@@ -335,9 +329,6 @@ export function MenteeLayout({ children }: { children: React.ReactNode }) {
                     }`}
                   >
                     <span>Admin Announcements</span>
-                    <span className="w-5 h-5 bg-red-500 text-white text-xs font-bold rounded-full flex items-center justify-center">
-                      1
-                    </span>
                   </Link>
                 </div>
               )}
@@ -414,7 +405,6 @@ export function MenteeLayout({ children }: { children: React.ReactNode }) {
           <div className="flex items-center gap-3">
             <button className="relative hover:bg-gray-100 p-2 rounded-lg transition-colors">
               <Bell className="w-5 h-5" />
-              <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
             </button>
           </div>
         </header>

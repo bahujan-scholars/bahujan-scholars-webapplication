@@ -39,6 +39,7 @@ const CompleteProfilePage        = lazy(() => import('@/app/pages/public/Complet
 
 // Dashboard
 const MenteeDashboardPage         = lazy(() => import('@/app/pages/dashboard/MenteeDashboardPage'));
+const MenteeComingSoonPage         = lazy(() => import('@/app/pages/mentee/ComingSoonPage'));
 const MentorDashboardPage         = lazy(() => import('@/app/pages/dashboard/MentorDashboardPage'));
 const MemberHomePage              = lazy(() => import('@/app/pages/dashboard/MemberHomePage'));
 const MenteeApplicationStatusPage = lazy(() => import('@/app/pages/dashboard/MenteeApplicationStatusPage'));
@@ -180,20 +181,20 @@ export default function App() {
           
           {/* Mentee-Specific Routes */}
           <Route path="/mentee" element={<ProtectedRoute><MenteeDashboardPage /></ProtectedRoute>} />
-          <Route path="/mentee/my-mentor" element={<ProtectedRoute><MyMentorPage /></ProtectedRoute>} />
-          <Route path="/mentee/sessions/upcoming" element={<ProtectedRoute><UpcomingSessionsPage /></ProtectedRoute>} />
-          <Route path="/mentee/sessions/past" element={<ProtectedRoute><PastSessionsPage /></ProtectedRoute>} />
-          <Route path="/mentee/webinars/upcoming" element={<ProtectedRoute><UpcomingWebinarsPage /></ProtectedRoute>} />
-          <Route path="/mentee/webinars/recordings" element={<ProtectedRoute><RecordingsPage /></ProtectedRoute>} />
-          <Route path="/mentee/progress-tracker" element={<ProtectedRoute requiresProgram><MenteeProgressTrackerPage /></ProtectedRoute>} />
-          <Route path="/mentee/group-sessions/upcoming" element={<ProtectedRoute><GroupSessionsPage /></ProtectedRoute>} />
-          <Route path="/mentee/group-sessions/recordings" element={<ProtectedRoute><GroupRecordingsPage /></ProtectedRoute>} />
-          <Route path="/mentee/resources/all" element={<ProtectedRoute><MenteeResourcesPage /></ProtectedRoute>} />
-          <Route path="/mentee/resources/saved" element={<ProtectedRoute><MenteeResourcesPage /></ProtectedRoute>} />
-          <Route path="/mentee/opportunities" element={<ProtectedRoute><MenteeOpportunitiesPage /></ProtectedRoute>} />
+          <Route path="/mentee/my-mentor" element={<ProtectedRoute><MenteeComingSoonPage /></ProtectedRoute>} />
+          <Route path="/mentee/sessions/upcoming" element={<ProtectedRoute><MenteeComingSoonPage /></ProtectedRoute>} />
+          <Route path="/mentee/sessions/past" element={<ProtectedRoute><MenteeComingSoonPage /></ProtectedRoute>} />
+          <Route path="/mentee/webinars/upcoming" element={<ProtectedRoute><MenteeComingSoonPage /></ProtectedRoute>} />
+          <Route path="/mentee/webinars/recordings" element={<ProtectedRoute><MenteeComingSoonPage /></ProtectedRoute>} />
+          <Route path="/mentee/progress-tracker" element={<ProtectedRoute requiresProgram><MenteeComingSoonPage /></ProtectedRoute>} />
+          <Route path="/mentee/group-sessions/upcoming" element={<ProtectedRoute><MenteeComingSoonPage /></ProtectedRoute>} />
+          <Route path="/mentee/group-sessions/recordings" element={<ProtectedRoute><MenteeComingSoonPage /></ProtectedRoute>} />
+          <Route path="/mentee/resources/all" element={<ProtectedRoute><MenteeComingSoonPage /></ProtectedRoute>} />
+          <Route path="/mentee/resources/saved" element={<ProtectedRoute><MenteeComingSoonPage /></ProtectedRoute>} />
+          <Route path="/mentee/opportunities" element={<ProtectedRoute><MenteeComingSoonPage /></ProtectedRoute>} />
           <Route path="/mentee/directory" element={<Navigate to="/" replace />} />
-          <Route path="/mentee/messages/mentor" element={<ProtectedRoute><MenteeMentorMessagesPage /></ProtectedRoute>} />
-          <Route path="/mentee/messages/announcements" element={<ProtectedRoute><MenteeAnnouncementsPage /></ProtectedRoute>} />
+          <Route path="/mentee/messages/mentor" element={<ProtectedRoute><MenteeComingSoonPage /></ProtectedRoute>} />
+          <Route path="/mentee/messages/announcements" element={<ProtectedRoute><MenteeComingSoonPage /></ProtectedRoute>} />
           <Route path="/mentee/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
           <Route path="/mentee/settings" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
           
