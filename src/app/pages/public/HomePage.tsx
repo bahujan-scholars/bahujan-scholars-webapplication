@@ -138,7 +138,7 @@ export default function HomePage() {
             <div className="relative animate-slide-in-right">
               <div className="absolute inset-0 bg-gradient-to-br from-emerald-700/20 to-red-800/20 rounded-2xl blur-3xl"></div>
               <iframe
-                src="https://drive.google.com/file/d/1gG6AXxuFojjLTj2lmdCoFjJGQQrVSQsi/preview"
+                src="https://drive.google.com/file/d/1VwFGcpMVG18g3ZbCkIWwejKWFAEQ1XL3/preview"
                 title="Bahujan Scholars MVP demo"
                 className="relative w-full aspect-video rounded-2xl shadow-2xl bg-black"
                 allow="autoplay; fullscreen"
