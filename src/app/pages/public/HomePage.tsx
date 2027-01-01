@@ -22,9 +22,11 @@ import { ImageWithFallback } from "@/app/components/figma/ImageWithFallback";
 import { PublicLayout } from "@/app/components/PublicLayout";
 import TestimonialGallery from "@/app/components/TestimonialGallery";
 import { useEffect, useState } from "react";
+import mvpThumbnail from "@/assets/mvp-thumbnail.jpg";
 
 export default function HomePage() {
   const [showMore, setShowMore] = useState(false);
+  const [showMvpVideo, setShowMvpVideo] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -137,13 +139,33 @@ export default function HomePage() {
             {/* Right: MVP demo */}
             <div className="relative animate-slide-in-right">
               <div className="absolute inset-0 bg-gradient-to-br from-emerald-700/20 to-red-800/20 rounded-2xl blur-3xl"></div>
-              <iframe
-                src="https://drive.google.com/file/d/1VwFGcpMVG18g3ZbCkIWwejKWFAEQ1XL3/preview"
-                title="Bahujan Scholars MVP demo"
-                className="relative w-full aspect-video rounded-2xl shadow-2xl bg-black"
-                allow="autoplay; fullscreen"
-                allowFullScreen
-              ></iframe>
+              {showMvpVideo ? (
+                <iframe
+                  src="https://drive.google.com/file/d/1VwFGcpMVG18g3ZbCkIWwejKWFAEQ1XL3/preview?autoplay=1"
+                  title="Bahujan Scholars MVP demo"
+                  className="relative w-full aspect-video rounded-2xl shadow-2xl bg-black"
+                  allow="autoplay; fullscreen"
+                  allowFullScreen
+                ></iframe>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setShowMvpVideo(true)}
+                  aria-label="Play Bahujan Scholars MVP demo video"
+                  className="group relative block w-full aspect-video overflow-hidden rounded-2xl shadow-2xl bg-black"
+                >
+                  <img
+                    src={mvpThumbnail}
+                    alt="Bahujan Scholars Mentorship Platform MVP Preview"
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                  />
+                  <span className="absolute inset-0 flex items-center justify-center">
+                    <span className="flex h-16 w-16 items-center justify-center rounded-full bg-red-600/90 shadow-xl transition-transform duration-300 group-hover:scale-110">
+                      <span className="ml-1 h-0 w-0 border-y-[11px] border-l-[18px] border-y-transparent border-l-white" />
+                    </span>
+                  </span>
+                </button>
+              )}
             </div>
           </div>
         </div>
