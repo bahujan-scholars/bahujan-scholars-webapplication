@@ -11,10 +11,10 @@ import { useAuth } from '@/app/contexts/AuthContext';
 export function MenteeLayout({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [myMentoringExpanded, setMyMentoringExpanded] = useState(true);
-  const [groupMentoringExpanded, setGroupMentoringExpanded] = useState(true);
-  const [resourcesExpanded, setResourcesExpanded] = useState(true);
+  const [groupMentoringExpanded, setGroupMentoringExpanded] = useState(false);
+  const [resourcesExpanded, setResourcesExpanded] = useState(false);
   const [opportunitiesExpanded, setOpportunitiesExpanded] = useState(true);
-  const [messagesExpanded, setMessagesExpanded] = useState(true);
+  const [messagesExpanded, setMessagesExpanded] = useState(false);
   
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -32,9 +32,9 @@ export function MenteeLayout({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen bg-blue-50 flex">
+    <div className="h-svh overflow-hidden bg-blue-50 flex">
       {/* Fixed Left Sidebar */}
-      <aside className={`${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} md:translate-x-0 fixed md:static inset-y-0 left-0 z-50 w-72 bg-blue-900 text-white transition-transform duration-300 flex flex-col shadow-xl`}>
+      <aside className={`${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} md:translate-x-0 fixed md:sticky md:top-0 inset-y-0 left-0 z-50 h-svh w-72 shrink-0 overflow-hidden bg-blue-900 text-white transition-transform duration-300 flex flex-col shadow-xl`}>
         
         {/* Brand Area */}
         <div className="px-6 py-5 border-b border-blue-800">
@@ -97,7 +97,7 @@ export function MenteeLayout({ children }: { children: React.ReactNode }) {
               }`}
             >
               <User className="w-5 h-5 flex-shrink-0" />
-              <span className="text-sm font-medium">My Mentor</span>
+              <span className="text-sm font-medium">My Mentor</span><span className="ml-auto rounded-full bg-blue-800 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-blue-200">Soon</span>
             </Link>
 
             {/* My Sessions - Expandable */}
@@ -127,7 +127,7 @@ export function MenteeLayout({ children }: { children: React.ReactNode }) {
                         : 'hover:bg-teal-600/50/50 text-blue-50 hover:text-white'
                     }`}
                   >
-                    Upcoming Sessions
+                    Upcoming Sessions <span className="text-[10px] font-semibold uppercase tracking-wide text-blue-300">Soon</span>
                   </Link>
                   <Link
                     to="/mentee/sessions/past"
@@ -137,7 +137,7 @@ export function MenteeLayout({ children }: { children: React.ReactNode }) {
                         : 'hover:bg-teal-600/50/50 text-blue-50 hover:text-white'
                     }`}
                   >
-                    Past Sessions
+                    Past Sessions <span className="text-[10px] font-semibold uppercase tracking-wide text-blue-300">Soon</span>
                   </Link>
                 </div>
               )}
@@ -153,7 +153,7 @@ export function MenteeLayout({ children }: { children: React.ReactNode }) {
               }`}
             >
               <TrendingUp className="w-5 h-5 flex-shrink-0" />
-              <span className="text-sm font-medium">Progress Tracker</span>
+              <span className="text-sm font-medium">Progress Tracker</span><span className="ml-auto rounded-full bg-blue-800 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-blue-200">Soon</span>
             </Link>
           </div>
 
@@ -192,7 +192,7 @@ export function MenteeLayout({ children }: { children: React.ReactNode }) {
                         : 'hover:bg-teal-600/50/50 text-blue-50 hover:text-white'
                     }`}
                   >
-                    Upcoming Webinars
+                    Upcoming Webinars <span className="text-[10px] font-semibold uppercase tracking-wide text-blue-300">Soon</span>
                   </Link>
                   <Link
                     to="/mentee/webinars/recordings"
@@ -202,7 +202,7 @@ export function MenteeLayout({ children }: { children: React.ReactNode }) {
                         : 'hover:bg-teal-600/50/50 text-blue-50 hover:text-white'
                     }`}
                   >
-                    Recordings
+                    Recordings <span className="text-[10px] font-semibold uppercase tracking-wide text-blue-300">Soon</span>
                   </Link>
                 </div>
               )}
@@ -244,7 +244,7 @@ export function MenteeLayout({ children }: { children: React.ReactNode }) {
                         : 'hover:bg-teal-600/50/50 text-blue-50 hover:text-white'
                     }`}
                   >
-                    All Resources
+                    All Resources <span className="text-[10px] font-semibold uppercase tracking-wide text-blue-300">Soon</span>
                   </Link>
                   <Link
                     to="/mentee/resources/saved"
@@ -254,7 +254,7 @@ export function MenteeLayout({ children }: { children: React.ReactNode }) {
                         : 'hover:bg-teal-600/50/50 text-blue-50 hover:text-white'
                     }`}
                   >
-                    Saved Resources
+                    Saved Resources <span className="text-[10px] font-semibold uppercase tracking-wide text-blue-300">Soon</span>
                   </Link>
                 </div>
               )}
@@ -279,7 +279,7 @@ export function MenteeLayout({ children }: { children: React.ReactNode }) {
               }`}
             >
               <Briefcase className="w-5 h-5 flex-shrink-0" />
-              <span className="text-sm font-medium">Browse Opportunities</span>
+              <span className="text-sm font-medium">Browse Opportunities</span><span className="ml-auto rounded-full bg-blue-800 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-blue-200">Soon</span>
             </Link>
           </div>
 
@@ -318,7 +318,7 @@ export function MenteeLayout({ children }: { children: React.ReactNode }) {
                         : 'hover:bg-teal-600/50/50 text-blue-50 hover:text-white'
                     }`}
                   >
-                    <span>Mentor Messages</span>
+                    <span>Mentor Messages</span><span className="text-[10px] font-semibold uppercase tracking-wide text-blue-300">Soon</span>
                   </Link>
                   <Link
                     to="/mentee/messages/announcements"
@@ -328,7 +328,7 @@ export function MenteeLayout({ children }: { children: React.ReactNode }) {
                         : 'hover:bg-teal-600/50/50 text-blue-50 hover:text-white'
                     }`}
                   >
-                    <span>Admin Announcements</span>
+                    <span>Admin Announcements</span><span className="text-[10px] font-semibold uppercase tracking-wide text-blue-300">Soon</span>
                   </Link>
                 </div>
               )}
@@ -393,9 +393,9 @@ export function MenteeLayout({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex h-svh flex-col min-w-0 overflow-hidden">
         {/* Top bar - Mobile Menu Toggle */}
-        <header className="bg-white border-b border-gray-200 px-6 py-4 md:hidden flex items-center justify-between">
+        <header className="bg-white border-b border-gray-200 px-6 py-4 md:hidden flex items-center justify-between shrink-0">
           <button 
             onClick={() => setSidebarOpen(true)} 
             className="hover:bg-gray-100 p-2 rounded-lg transition-colors"
@@ -410,7 +410,7 @@ export function MenteeLayout({ children }: { children: React.ReactNode }) {
         </header>
 
         {/* Page Content */}
-        <main className="flex-1 p-6 overflow-y-auto bg-blue-50">
+        <main className="min-h-0 flex-1 p-6 overflow-y-auto bg-blue-50">
           {children}
         </main>
       </div>

@@ -101,9 +101,9 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50 flex">
+    <div className="h-svh overflow-hidden bg-gray-50 flex">
       {/* Sidebar */}
-      <aside className={`${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} md:translate-x-0 fixed md:static inset-y-0 left-0 z-50 w-64 bg-blue-900 text-white transition-transform duration-300 flex flex-col`}>
+      <aside className={`${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} md:translate-x-0 fixed md:sticky md:top-0 inset-y-0 left-0 z-50 h-svh w-64 shrink-0 overflow-hidden bg-blue-900 text-white transition-transform duration-300 flex flex-col`}>
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-blue-800 flex-shrink-0">
           <Link to="/" className="flex items-center gap-2 group">
@@ -467,7 +467,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex h-svh flex-col min-w-0 overflow-hidden">
         {/* Top bar */}
         <header className="bg-white border-b border-gray-200 px-6 py-4">
           <div className="flex items-center justify-between">
@@ -483,7 +483,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
         </header>
 
         {/* Page Content */}
-        <main className="flex-1 p-6 overflow-y-auto">
+        <main className="min-h-0 flex-1 p-6 overflow-y-auto">
           {children}
         </main>
       </div>
