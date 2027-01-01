@@ -65,11 +65,13 @@ export function ProfileDetails() {
     if (!name.trim()) { setMessage('Please enter your name.'); return; }
     setMessage('Saving...');
     const account = await supabase.from('users').update({ name: name.trim() }).eq('id', user.id).select('id');
-    const profile = config && hasRow
-      ? await supabase.from(config.table).update(values).eq('user_id', user.id).select('user_id')
+    const cleanValues = Object.fromEntries(Object.entries(values).filter(([, v]) => v !== ''));
+    const profile = config
+      ? await supabase.from(config.table).upsert({ user_id: user.id, ...cleanValues }, { onConflict: 'user_id' }).select('user_id')
       : null;
     const failed = account.error || profile?.error || !account.data?.length || (profile && !profile.data?.length);
-    setMessage(failed ? 'Your changes were not saved. Please contact the admin.' : config && !hasRow ? 'Only your name was saved.' : 'Saved.');
+    if (!failed && profile) setHasRow(true);
+    setMessage(failed ? `Your changes were not saved${profile?.error ? `: ${profile.error.message}` : '. Please contact the admin.'}` : 'Saved.');
   };
 
   if (!user) return null;
@@ -84,7 +86,7 @@ export function ProfileDetails() {
         <label className="text-sm font-medium text-gray-700">Name
           <input className={input} value={name} onChange={(e) => setName(e.target.value)} />
         </label>
-        {hasRow && config?.fields.map(([column, label, long]) => (
+        {config?.fields.map(([column, label, long]) => (
           <label key={column} className={`text-sm font-medium text-gray-700 ${long ? 'md:col-span-2' : ''}`}>{label}
             {long
               ? <textarea rows={3} className={input} value={values[column] ?? ''} onChange={(e) => setValues({ ...values, [column]: e.target.value })} />
@@ -92,7 +94,7 @@ export function ProfileDetails() {
           </label>
         ))}
       </div>
-      {config && !hasRow && <p className="mt-4 text-amber-700">No saved application details were found for this account.</p>}
+      {config && !hasRow && <p className="mt-4 text-amber-700">No saved application details were found for this account yet. Fill them in and press Save.</p>}
       <button onClick={save} className="mt-6 rounded-lg bg-emerald-700 px-6 py-2 font-semibold text-white">Save</button>
       {message && <p className="mt-3 text-sm text-gray-700">{message}</p>}
     </div>
