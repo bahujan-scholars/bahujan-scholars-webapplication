@@ -29,8 +29,8 @@ export function PlatformFeatures() {
     },
     {
       icon: GraduationCap,
-      title: "Courses & Event Materials",
-      description: "Access to recorded sessions, workshop materials, and structured learning pathways"
+      title: "Event Materials",
+      description: "Access to recorded sessions and workshop materials"
     }
   ];
 

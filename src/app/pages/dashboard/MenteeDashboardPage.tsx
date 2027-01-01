@@ -20,7 +20,6 @@ const PROFILE_FIELDS: [string, string][] = [
 const EXPLORE = [
   { to: '/events', icon: CalendarDays, title: 'Events', text: 'Upcoming talks and community sessions.' },
   { to: '/youtube', icon: PlayCircle, title: 'Watch sessions', text: 'Recordings and videos from the community.' },
-  { to: '/courses', icon: BookOpen, title: 'Courses', text: 'Browse courses open to scholars.' },
   { to: '/testimonials', icon: Users, title: 'Scholar stories', text: 'Hear from scholars who came before you.' },
 ];
 
@@ -123,7 +122,7 @@ export default function MenteeDashboardPage() {
 
         <section>
           <h2 className="text-lg font-semibold text-gray-900 mb-4">Explore Bahujan Scholars</h2>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {EXPLORE.map(({ to, icon: Icon, title, text }) => (
               <Link key={to} to={to} className="rounded-xl border border-gray-200 bg-white p-5 hover:border-blue-900 hover:shadow-md transition-all">
                 <Icon className="w-7 h-7 text-blue-900 mb-3" />

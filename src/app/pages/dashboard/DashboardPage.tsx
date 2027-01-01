@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 
 /**
  * DASHBOARD SCOPE:
- * This dashboard is only for 1-on-1 mentoring and course progress.
+ * This dashboard is only for 1-on-1 mentoring progress.
  * Group Mentoring activities live in the Group Mentoring Hub.
  */
 export default function DashboardPage() {
@@ -189,7 +189,7 @@ export default function DashboardPage() {
               : "Here's what's happening in your academic journey"}
           </p>
           <p className="text-sm text-gray-500">
-            This dashboard shows your personal mentoring and course progress. 
+            This dashboard shows your personal mentoring progress. 
             Group mentoring activities live in the Group Mentoring Hub.
           </p>
         </div>

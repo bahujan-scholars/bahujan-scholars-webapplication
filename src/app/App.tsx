@@ -15,7 +15,6 @@ const BackgroundPage             = lazy(() => import('@/app/pages/public/Backgro
 const PublicEventsPage           = lazy(() => import('@/app/pages/public/EventsPage'));
 const YouTubePage                = lazy(() => import('@/app/pages/public/YouTubePage'));
 const YouTubeDebugPage           = lazy(() => import('@/app/pages/public/YouTubeDebugPage'));
-const CoursesPreviewPage         = lazy(() => import('@/app/pages/public/CoursesPreviewPage'));
 const GetInvolvedPage            = lazy(() => import('@/app/pages/public/GetInvolvedPage'));
 const ContactPage                = lazy(() => import('@/app/pages/public/ContactPage'));
 const FAQPage                    = lazy(() => import('@/app/pages/public/FAQPage'));
@@ -105,7 +104,7 @@ export default function App() {
           <Route path="/events" element={<PublicEventsPage />} />
           <Route path="/youtube" element={<YouTubePage />} />
           <Route path="/youtube-debug" element={<YouTubeDebugPage />} />
-          <Route path="/courses" element={<CoursesPreviewPage />} />
+          <Route path="/courses" element={<Navigate to="/" replace />} />
           <Route path="/get-involved" element={<GetInvolvedPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/faq" element={<FAQPage />} />
@@ -143,7 +142,7 @@ export default function App() {
           <Route path="/mentee/sessions/past" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
           <Route path="/mentee/webinars/upcoming" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
           <Route path="/mentee/webinars/recordings" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
-          <Route path="/mentee/progress-tracker" element={<ProtectedRoute requiresProgram><ComingSoonPage /></ProtectedRoute>} />
+          <Route path="/mentee/progress-tracker" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
           <Route path="/mentee/group-sessions/upcoming" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
           <Route path="/mentee/group-sessions/recordings" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
           <Route path="/mentee/resources/all" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
@@ -163,8 +162,8 @@ export default function App() {
           {/* Mentorship Routes */}
           <Route path="/mentorship/apply" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
           <Route path="/mentorship/matching" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
-          <Route path="/mentorship/dashboard" element={<ProtectedRoute requiresProgram><ComingSoonPage /></ProtectedRoute>} />
-          <Route path="/mentorship/progress" element={<ProtectedRoute requiresProgram><ComingSoonPage /></ProtectedRoute>} />
+          <Route path="/mentorship/dashboard" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
+          <Route path="/mentorship/progress" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
           <Route path="/mentorship/group-sessions" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
           <Route path="/mentorship/group-recordings" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} /> 
           
@@ -197,8 +196,6 @@ export default function App() {
           <Route path="/admin/one-to-one-mentoring/:id" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
           <Route path="/admin/repository-management" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
           <Route path="/admin/events-resources" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
-          <Route path="/admin/courses-management" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
-          <Route path="/admin/course-proposals" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
           <Route path="/admin/opportunities" element={<ProtectedRoute><ComingSoonPage /></ProtectedRoute>} />
           <Route path="/admin/directory" element={<Navigate to="/" replace />} />
           <Route path="/admin/profile/:id" element={<ProtectedRoute><ScholarProfilePage /></ProtectedRoute>} />
@@ -227,9 +224,7 @@ export default function App() {
           <Route path="/mentor/consultation" element={<ComingSoonPage />} />
           <Route path="/mentor/event-resources" element={<ComingSoonPage />} />
           <Route path="/mentor/repository" element={<ComingSoonPage />} />
-          <Route path="/mentor/courses" element={<ComingSoonPage />} />
           <Route path="/mentor/profile" element={<MentorProfilePage />} />
-          <Route path="/mentor/propose-course" element={<ComingSoonPage />} />
           
           {/* Directory Routes */}
           <Route path="/directory" element={<Navigate to="/" replace />} />

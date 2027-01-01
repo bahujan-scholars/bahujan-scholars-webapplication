@@ -4,7 +4,7 @@ import { useAuth } from '@/app/contexts/AuthContext';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
-  requiresProgram?: boolean; // Requires 1-on-1 mentoring or course enrollment
+  requiresProgram?: boolean; // Requires 1-on-1 mentoring
 }
 
 /**
@@ -13,7 +13,7 @@ interface ProtectedRouteProps {
  * If requiresProgram is true:
  * - Only users with hasOneOnOneMentorship OR hasEnrolledCourses can access
  * - Mentors and admins always have access
- * - Others are redirected to Group Mentoring Hub
+ * - Others are redirected to the dashboard
  */
 export function ProtectedRoute({ children, requiresProgram = false }: ProtectedRouteProps) {
   const { user, isAuthenticated } = useAuth();
@@ -51,8 +51,8 @@ export function ProtectedRoute({ children, requiresProgram = false }: ProtectedR
         user?.role === 'admin';
 
       if (!hasProgramAccess) {
-        // User doesn't have program access, redirect to Group Mentoring Hub
-        navigate('/group-mentoring-hub');
+        // User doesn't have program access, redirect to the dashboard
+        navigate('/dashboard');
       }
     }
   }, [isAuthenticated, user, requiresProgram, navigate, location.pathname]);
